@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
   if (isLoginRateLimited(getClientKey(request))) return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
-  const user = authenticate(body.email ?? "", body.password ?? "");
+  const user = await authenticate(body.email ?? "", body.password ?? "");
   if (!user) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
   const response = NextResponse.json({ user: { id: user.id, name: user.name, role: user.role } });
