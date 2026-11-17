@@ -26,6 +26,7 @@ In a PostgreSQL-enabled environment, run:
 ```bash
 npm install
 npm run db:generate
+npm run db:validate
 npm run db:migrate -- --name initial_schema
 ```
 

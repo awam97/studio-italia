@@ -25,6 +25,8 @@ jobs:
         run: npm ci
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: Validate Prisma schema
+        run: npm run db:validate
       - name: Type check
         run: npm run typecheck
       - name: Production build
