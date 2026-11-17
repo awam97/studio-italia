@@ -7,6 +7,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ do
   const { documentId } = await params;
   const body = (await request.json()) as { status?: "APPROVED" | "REJECTED"; advisorNote?: string };
   if (body.status !== "APPROVED" && body.status !== "REJECTED") return NextResponse.json({ error: "Invalid review status" }, { status: 400 });
+  if (body.advisorNote !== undefined && (typeof body.advisorNote !== "string" || body.advisorNote.length > 1000)) return NextResponse.json({ error: "Advisor note is too long" }, { status: 400 });
   const document = await reviewDocument(documentId, body.status, body.advisorNote);
   return document ? NextResponse.json({ document }) : NextResponse.json({ error: "Document not found" }, { status: 404 });
 }

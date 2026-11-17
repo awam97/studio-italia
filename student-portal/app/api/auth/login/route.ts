@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { authenticate } from "../../../../lib/auth";
 import { createSession, sessionCookie } from "../../../../lib/session";
+import { getClientKey, isLoginRateLimited, validEmail } from "../../../../lib/security";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as { email?: string; password?: string };
+  if (!validEmail(body.email) || typeof body.password !== "string" || body.password.length < 8 || body.password.length > 200) {
+    return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+  }
+  if (isLoginRateLimited(getClientKey(request))) return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   const user = authenticate(body.email ?? "", body.password ?? "");
   if (!user) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
