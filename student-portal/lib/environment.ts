@@ -6,6 +6,7 @@ export function getEnvironmentIssues() {
     if (!process.env.APP_URL?.startsWith("https://")) issues.push("APP_URL must use HTTPS in production");
     if (!process.env.STRIPE_SECRET_KEY?.startsWith("sk_")) issues.push("STRIPE_SECRET_KEY is required in production");
     if (!process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) issues.push("STRIPE_WEBHOOK_SECRET is required in production");
+    if (process.env.STORAGE_PROVIDER !== "s3" || !process.env.S3_BUCKET || !process.env.S3_REGION) issues.push("S3 document storage is required in production");
   }
   return issues;
 }

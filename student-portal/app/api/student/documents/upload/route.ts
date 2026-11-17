@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { addDocument, getStudentApplication } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
+import { isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
 const maxBytes = 10 * 1024 * 1024;
@@ -21,9 +22,11 @@ export async function POST(request: Request) {
   const applicationId = application.id;
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const storageKey = `${randomUUID()}-${safeName}`;
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (process.env.NODE_ENV === "production" && !isS3StorageConfigured()) return NextResponse.json({ error: "Document storage is not configured" }, { status: 503 });
   const storageDirectory = path.join(process.cwd(), "storage", "documents");
-  await mkdir(storageDirectory, { recursive: true });
-  await writeFile(path.join(storageDirectory, storageKey), Buffer.from(await file.arrayBuffer()));
+  if (isS3StorageConfigured()) await uploadStoredDocument(storageKey, bytes, file.type);
+  else { await mkdir(storageDirectory, { recursive: true }); await writeFile(path.join(storageDirectory, storageKey), bytes); }
 
   await addDocument({ id: `document-${randomUUID()}`, applicationId, uploadedById: session.userId, name: file.name, storageKey, mimeType: file.type, sizeBytes: file.size, status: "PENDING_REVIEW" });
   return NextResponse.json({ success: true, status: "PENDING_REVIEW", name: file.name }, { status: 201 });

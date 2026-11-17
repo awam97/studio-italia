@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { getDocumentAccess } from "../../../../../lib/local-repository";
 import { getSession } from "../../../../../lib/session";
+import { isS3StorageConfigured, readStoredDocument } from "../../../../../lib/storage";
 
 export const runtime = "nodejs";
 
@@ -13,6 +14,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ doc
   const document = await getDocumentAccess(documentId, session.userId, session.role);
   if (!document?.storageKey) return NextResponse.json({ error: "Document not found" }, { status: 404 });
 
+  if (isS3StorageConfigured()) {
+    const file = await readStoredDocument(document.storageKey);
+    return file ? new NextResponse(file, { headers: { "Content-Type": document.mimeType ?? "application/octet-stream", "Content-Disposition": `inline; filename="${document.name.replace(/[^a-zA-Z0-9._-]/g, "_")}"`, "X-Content-Type-Options": "nosniff" } }) : NextResponse.json({ error: "Stored file not found" }, { status: 404 });
+  }
   const storageDirectory = path.resolve(process.cwd(), "storage", "documents");
   const filePath = path.resolve(storageDirectory, document.storageKey);
   if (!filePath.startsWith(`${storageDirectory}${path.sep}`)) return NextResponse.json({ error: "Invalid document path" }, { status: 400 });
