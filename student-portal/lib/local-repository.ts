@@ -146,3 +146,12 @@ export async function getUserNotifications(userId: string) {
   const data = await readLocalData();
   return data.notifications.filter((notification) => notification.userId === userId).sort((a, b) => b.id.localeCompare(a.id));
 }
+
+export async function markNotificationRead(userId: string, notificationId: string) {
+  const data = await readLocalData();
+  const notification = data.notifications.find((item) => item.id === notificationId && item.userId === userId);
+  if (!notification) return null;
+  notification.read = true;
+  await saveLocalData(data);
+  return notification;
+}

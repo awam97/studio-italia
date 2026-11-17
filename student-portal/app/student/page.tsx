@@ -1,5 +1,6 @@
 import { getStudentOverview } from "../../lib/local-repository";
 import { requireSession } from "../../lib/session";
+import PortalLogout from "../portal-logout";
 
 const journey = [
   { label: "Profile", state: "Complete", done: true },
@@ -26,7 +27,7 @@ export default async function StudentPage() {
         <p className="portal-help">Need help?<br /><a href="#messages">Contact your advisor →</a></p>
       </aside>
       <section className="portal-main">
-        <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><span className="notification">♢<i /></span><span className="avatar">AM</span><strong>Amina M.</strong><span>⌄</span></div></header>
+        <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><a className="notification" href="/notifications" aria-label="View notifications">♢<i /></a><span className="avatar">AM</span><strong>Amina M.</strong><PortalLogout /></div></header>
         <div className="portal-heading"><div><span className="portal-date">MONDAY, 17 NOVEMBER 2026</span><h1>Good morning, {firstName} <span>✦</span></h1><p>Your next step is ready when you are.</p></div><button className="secondary-button">Message advisor</button></div>
         <div className="portal-grid">
           <section>
