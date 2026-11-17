@@ -4,3 +4,6 @@ node_modules/
 .env
 storage/documents/
 data/*.db
+node_modules.*-backup/
+node_modules.*-failed/
+node_modules.partial-recovery/
