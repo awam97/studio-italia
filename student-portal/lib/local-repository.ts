@@ -39,6 +39,11 @@ export async function getStudentOverview(studentId: string) {
   };
 }
 
+export async function getStudentApplication(studentId: string) {
+  const data = await readLocalData();
+  return data.applications.find((item) => item.studentId === studentId) ?? null;
+}
+
 export async function getAdvisorStudents() {
   const data = await readLocalData();
   return data.users.filter((user) => user.role === "student").map((student) => ({
@@ -92,11 +97,13 @@ export async function getStudentAppointments(studentId: string) {
 
 export async function bookAppointment(input: { studentId: string; startsAt: string; endsAt: string }) {
   const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === input.studentId);
+  if (!application) return { conflict: false as const, error: "Application not found" };
   const start = new Date(input.startsAt);
   const end = new Date(input.endsAt);
   const conflict = data.appointments.some((appointment) => appointment.status === "BOOKED" && new Date(appointment.startsAt) < end && new Date(appointment.endsAt) > start);
   if (conflict) return { conflict: true as const };
-  const appointment = { id: `appointment-${Date.now()}`, applicationId: "application-001", studentId: input.studentId, advisorId: "advisor-001", startsAt: input.startsAt, endsAt: input.endsAt, status: "BOOKED" as const };
+  const appointment = { id: `appointment-${Date.now()}`, applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: input.startsAt, endsAt: input.endsAt, status: "BOOKED" as const };
   data.appointments.push(appointment);
   data.notifications.push({ id: `notification-${Date.now()}`, userId: "advisor-001", title: "Appointment booked", message: "A student booked a consulting call.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
@@ -135,9 +142,10 @@ export async function completePhasePayment(paymentId: string) {
   if (phase) phase.status = "COMPLETED";
   const nextPhase = data.phases.find((item) => item.applicationId === payment.applicationId && item.order === (phase?.order ?? 0) + 1);
   if (nextPhase) nextPhase.status = "CURRENT";
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: "student-001", title: "Payment confirmed", message: "Your next application phase is now active.", read: false });
+  const application = data.applications.find((item) => item.id === payment.applicationId);
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application?.studentId ?? "", title: "Payment confirmed", message: "Your next application phase is now active.", read: false });
   data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: "advisor-001", title: "Payment received", message: "A student payment activated a new phase.", read: false });
-  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: "student-001", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application?.studentId ?? "", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return payment;
 }

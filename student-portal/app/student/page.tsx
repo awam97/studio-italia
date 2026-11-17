@@ -11,8 +11,8 @@ const journey = [
 ];
 
 export default async function StudentPage() {
-  await requireSession("student");
-  const overview = await getStudentOverview("student-001");
+  const session = await requireSession("student");
+  const overview = await getStudentOverview(session.userId);
   const firstName = overview?.student?.name.split(" ")[0] ?? "Amina";
   const progress = overview?.application.progress ?? 47;
   const documents = overview?.documents ?? [];

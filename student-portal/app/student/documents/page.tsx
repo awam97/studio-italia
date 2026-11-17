@@ -2,8 +2,8 @@ import { getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 
 export default async function DocumentsPage() {
-  await requireSession("student");
-  const overview = await getStudentOverview("student-001");
+  const session = await requireSession("student");
+  const overview = await getStudentOverview(session.userId);
   const documents = overview?.documents ?? [];
 
   return (

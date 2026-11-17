@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { addDocument } from "../../../../../lib/local-repository";
+import { addDocument, getStudentApplication } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
@@ -16,7 +16,9 @@ export async function POST(request: Request) {
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
   if (file.size > maxBytes) return NextResponse.json({ error: "The file must be smaller than 10 MB" }, { status: 413 });
 
-  const applicationId = "application-001";
+  const application = await getStudentApplication(session.userId);
+  if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
+  const applicationId = application.id;
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const storageKey = `${randomUUID()}-${safeName}`;
   const storageDirectory = path.join(process.cwd(), "storage", "documents");

@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   const end = new Date(body.endsAt);
   if (start <= new Date() || end <= start || end.getTime() - start.getTime() > 2 * 60 * 60 * 1000) return NextResponse.json({ error: "Appointment time is invalid" }, { status: 400 });
   const result = await bookAppointment({ studentId: session.userId, startsAt: body.startsAt, endsAt: body.endsAt });
+  if ("error" in result) return NextResponse.json({ error: result.error }, { status: 404 });
   if (result.conflict) return NextResponse.json({ error: "That time is no longer available" }, { status: 409 });
   return NextResponse.json(result, { status: 201 });
 }
