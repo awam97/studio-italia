@@ -18,9 +18,10 @@ npm run dev
 
 Then open http://localhost:3000.
 
-## Phase 6: database foundation
+## Database foundation
 
-The local version uses SQLite so it does not require a separate database server. The production environment can use PostgreSQL later. Run:
+The production Prisma schema targets PostgreSQL. The local version does not require a database server and uses `data/studio-italia.json` through `lib/local-repository.ts`.
+In a PostgreSQL-enabled environment, run:
 
 ```bash
 npm install
@@ -30,7 +31,7 @@ npm run db:migrate -- --name initial_schema
 
 The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, notifications, and audit logs.
 
-Because the current Windows environment cannot run the Prisma schema engine, local development currently uses `data/studio-italia.json` through `lib/local-repository.ts`. This is intentionally a development fallback; Prisma remains the production persistence model.
+The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
 ## Checks
 
