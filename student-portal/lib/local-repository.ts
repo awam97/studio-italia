@@ -68,6 +68,7 @@ export async function getDocumentAccess(documentId: string, userId: string, role
 }
 
 export async function getAdvisorStudents() {
+  if (process.env.NODE_ENV === "production") return (await getAdvisorWorkspace()).students;
   const data = await readLocalData();
   return data.users.filter((user) => user.role === "student").map((student) => ({
     student,
