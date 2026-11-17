@@ -1,0 +1,42 @@
+CREATE TYPE "Role" AS ENUM ('STUDENT', 'ADVISOR_ADMIN');
+CREATE TYPE "ApplicationStatus" AS ENUM ('DRAFT', 'IN_PROGRESS', 'COMPLETED', 'PAUSED');
+CREATE TYPE "PhaseStatus" AS ENUM ('LOCKED', 'CURRENT', 'COMPLETED');
+CREATE TYPE "DocumentStatus" AS ENUM ('REQUIRED', 'PENDING_REVIEW', 'APPROVED', 'REJECTED');
+CREATE TYPE "AppointmentStatus" AS ENUM ('BOOKED', 'CANCELLED', 'COMPLETED');
+CREATE TYPE "PaymentStatus" AS ENUM ('REQUIRES_PAYMENT', 'PROCESSING', 'PAID', 'FAILED', 'REFUNDED');
+
+CREATE TABLE "User" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "email" TEXT NOT NULL, "passwordHash" TEXT NOT NULL, "role" "Role" NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "User_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Application" ("id" TEXT NOT NULL, "studentId" TEXT NOT NULL, "advisorId" TEXT, "status" "ApplicationStatus" NOT NULL DEFAULT 'DRAFT', "destination" TEXT NOT NULL DEFAULT 'Italy', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Application_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "ApplicationPhase" ("id" TEXT NOT NULL, "applicationId" TEXT NOT NULL, "name" TEXT NOT NULL, "order" INTEGER NOT NULL, "status" "PhaseStatus" NOT NULL DEFAULT 'LOCKED', "priceCents" INTEGER NOT NULL DEFAULT 0, "dueAt" TIMESTAMP(3), CONSTRAINT "ApplicationPhase_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Document" ("id" TEXT NOT NULL, "applicationId" TEXT NOT NULL, "uploadedById" TEXT NOT NULL, "reviewedById" TEXT, "name" TEXT NOT NULL, "storageKey" TEXT NOT NULL, "mimeType" TEXT NOT NULL, "sizeBytes" INTEGER NOT NULL, "status" "DocumentStatus" NOT NULL DEFAULT 'REQUIRED', "advisorNote" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "reviewedAt" TIMESTAMP(3), CONSTRAINT "Document_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Appointment" ("id" TEXT NOT NULL, "applicationId" TEXT NOT NULL, "studentId" TEXT NOT NULL, "advisorId" TEXT NOT NULL, "startsAt" TIMESTAMP(3) NOT NULL, "endsAt" TIMESTAMP(3) NOT NULL, "status" "AppointmentStatus" NOT NULL DEFAULT 'BOOKED', "meetingUrl" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Appointment_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Payment" ("id" TEXT NOT NULL, "applicationId" TEXT NOT NULL, "phaseId" TEXT NOT NULL, "amountCents" INTEGER NOT NULL, "currency" TEXT NOT NULL DEFAULT 'EUR', "status" "PaymentStatus" NOT NULL DEFAULT 'REQUIRES_PAYMENT', "providerRef" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "paidAt" TIMESTAMP(3), CONSTRAINT "Payment_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Notification" ("id" TEXT NOT NULL, "userId" TEXT NOT NULL, "title" TEXT NOT NULL, "message" TEXT NOT NULL, "readAt" TIMESTAMP(3), "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Notification_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "AuditLog" ("id" TEXT NOT NULL, "actorId" TEXT NOT NULL, "action" TEXT NOT NULL, "entity" TEXT NOT NULL, "entityId" TEXT NOT NULL, "metadata" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "AuditLog_pkey" PRIMARY KEY ("id"));
+
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+CREATE INDEX "Application_studentId_idx" ON "Application"("studentId");
+CREATE INDEX "Application_advisorId_idx" ON "Application"("advisorId");
+CREATE UNIQUE INDEX "ApplicationPhase_applicationId_order_key" ON "ApplicationPhase"("applicationId", "order");
+CREATE INDEX "Document_applicationId_status_idx" ON "Document"("applicationId", "status");
+CREATE INDEX "Appointment_advisorId_startsAt_idx" ON "Appointment"("advisorId", "startsAt");
+CREATE INDEX "Appointment_studentId_startsAt_idx" ON "Appointment"("studentId", "startsAt");
+CREATE UNIQUE INDEX "Payment_providerRef_key" ON "Payment"("providerRef");
+CREATE INDEX "Payment_applicationId_status_idx" ON "Payment"("applicationId", "status");
+CREATE INDEX "Notification_userId_readAt_idx" ON "Notification"("userId", "readAt");
+CREATE INDEX "AuditLog_entity_entityId_idx" ON "AuditLog"("entity", "entityId");
+CREATE INDEX "AuditLog_actorId_createdAt_idx" ON "AuditLog"("actorId", "createdAt");
+
+ALTER TABLE "Application" ADD CONSTRAINT "Application_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Application" ADD CONSTRAINT "Application_advisorId_fkey" FOREIGN KEY ("advisorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "ApplicationPhase" ADD CONSTRAINT "ApplicationPhase_applicationId_fkey" FOREIGN KEY ("applicationId") REFERENCES "Application"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Document" ADD CONSTRAINT "Document_applicationId_fkey" FOREIGN KEY ("applicationId") REFERENCES "Application"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Document" ADD CONSTRAINT "Document_uploadedById_fkey" FOREIGN KEY ("uploadedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Document" ADD CONSTRAINT "Document_reviewedById_fkey" FOREIGN KEY ("reviewedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_applicationId_fkey" FOREIGN KEY ("applicationId") REFERENCES "Application"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_advisorId_fkey" FOREIGN KEY ("advisorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_applicationId_fkey" FOREIGN KEY ("applicationId") REFERENCES "Application"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_phaseId_fkey" FOREIGN KEY ("phaseId") REFERENCES "ApplicationPhase"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Notification" ADD CONSTRAINT "Notification_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "AuditLog" ADD CONSTRAINT "AuditLog_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
