@@ -44,6 +44,11 @@ export async function getStudentApplication(studentId: string) {
   return data.applications.find((item) => item.studentId === studentId) ?? null;
 }
 
+export async function getLocalUser(userId: string) {
+  const data = await readLocalData();
+  return data.users.find((user) => user.id === userId) ?? null;
+}
+
 export async function getDocumentAccess(documentId: string, userId: string, role: LocalRole) {
   const data = await readLocalData();
   const document = data.documents.find((item) => item.id === documentId);
@@ -141,17 +146,19 @@ export async function createPhasePayment(studentId: string) {
   return payment;
 }
 
-export async function completePhasePayment(paymentId: string) {
+export async function completePhasePayment(paymentId: string, studentId?: string) {
   const data = await readLocalData();
   const payment = data.payments.find((item) => item.id === paymentId);
   if (!payment) return null;
+  const application = data.applications.find((item) => item.id === payment.applicationId);
+  if (studentId && application?.studentId !== studentId) return null;
+  if (payment.status === "PAID") return payment;
   payment.status = "PAID";
   payment.paidAt = new Date().toISOString();
   const phase = data.phases.find((item) => item.id === payment.phaseId);
   if (phase) phase.status = "COMPLETED";
   const nextPhase = data.phases.find((item) => item.applicationId === payment.applicationId && item.order === (phase?.order ?? 0) + 1);
   if (nextPhase) nextPhase.status = "CURRENT";
-  const application = data.applications.find((item) => item.id === payment.applicationId);
   data.notifications.push({ id: `notification-${Date.now()}`, userId: application?.studentId ?? "", title: "Payment confirmed", message: "Your next application phase is now active.", read: false });
   data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: "advisor-001", title: "Payment received", message: "A student payment activated a new phase.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application?.studentId ?? "", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });

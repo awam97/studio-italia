@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createPhasePayment, getStudentPayments } from "../../../../lib/local-repository";
+import { createPhasePayment, getLocalUser, getStudentPayments } from "../../../../lib/local-repository";
 import { createStripeCheckoutSession, getPaymentMode } from "../../../../lib/payments";
 import { requireSession } from "../../../../lib/session";
-import { demoUsers } from "../../../../lib/roles";
 
 export async function GET() {
   const session = await requireSession("student");
@@ -18,7 +17,7 @@ export async function POST() {
       paymentId: payment.id,
       amountCents: payment.amountCents,
       currency: payment.currency,
-      studentEmail: demoUsers.find((user) => user.id === session.userId)?.email ?? "student@example.com",
+      studentEmail: (await getLocalUser(session.userId))?.email ?? "student@example.com",
       phaseName: payment.phaseId,
     });
     return NextResponse.json({ payment, mode: "stripe", checkoutUrl: checkout?.url, message: "Secure checkout created" }, { status: 201 });
