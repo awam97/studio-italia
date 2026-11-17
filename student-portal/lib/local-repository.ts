@@ -249,6 +249,12 @@ export async function getUserNotifications(userId: string) {
 }
 
 export async function markNotificationRead(userId: string, notificationId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const notification = await prisma.notification.findFirst({ where: { id: notificationId, userId } });
+    if (!notification) return null;
+    await prisma.notification.update({ where: { id: notificationId }, data: { readAt: new Date() } });
+    return { id: notification.id, userId: notification.userId, title: notification.title, message: notification.message, read: true };
+  }
   const data = await readLocalData();
   const notification = data.notifications.find((item) => item.id === notificationId && item.userId === userId);
   if (!notification) return null;
