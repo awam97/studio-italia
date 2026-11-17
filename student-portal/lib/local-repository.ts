@@ -111,7 +111,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
 
 export async function reviewDocument(documentId: string, status: "APPROVED" | "REJECTED", advisorNote?: string, advisorId = "advisor-001") {
   if (process.env.NODE_ENV === "production") {
-    const document = await prisma.document.update({ where: { id: documentId }, data: { status, advisorNote, reviewedAt: new Date() } });
+    const document = await prisma.document.update({ where: { id: documentId }, data: { status, advisorNote, reviewedAt: new Date(), reviewedById: advisorId } });
     await prisma.notification.create({ data: { userId: document.uploadedById, title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.` } });
     await prisma.auditLog.create({ data: { actorId: advisorId, action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id } });
     return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
