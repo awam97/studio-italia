@@ -75,7 +75,17 @@ export async function getAdvisorStudents() {
   }));
 }
 
-export async function getAdvisorWorkspace() {
+export async function getAdvisorWorkspace(advisorId = "advisor-001") {
+  if (process.env.NODE_ENV === "production") {
+    const [users, pendingDocuments, upcomingAppointments, notifications, auditLogs] = await Promise.all([
+      prisma.user.findMany({ where: { role: "STUDENT" }, include: { applications: { include: { documents: true, payments: true } } } }),
+      prisma.document.findMany({ where: { status: "PENDING_REVIEW" } }),
+      prisma.appointment.findMany({ where: { status: "BOOKED" }, orderBy: { startsAt: "asc" } }),
+      prisma.notification.findMany({ where: { userId: advisorId }, orderBy: { createdAt: "desc" }, take: 5 }),
+      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+    ]);
+    return { students: users.map((student) => ({ student: { id: student.id, name: student.name, email: student.email, role: "student" as const }, application: student.applications[0] ? { id: student.applications[0].id, studentId: student.id, advisorId: student.applications[0].advisorId ?? "", status: student.applications[0].status, destination: student.applications[0].destination, progress: 0 } : undefined, documents: student.applications.flatMap((application) => application.documents).map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), payments: student.applications.flatMap((application) => application.payments).map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })) })), pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
+  }
   const data = await readLocalData();
   const students = data.users.filter((user) => user.role === "student").map((student) => {
     const application = data.applications.find((item) => item.studentId === student.id);
@@ -195,6 +205,23 @@ export async function createPhasePayment(studentId: string) {
 }
 
 export async function completePhasePayment(paymentId: string, studentId?: string) {
+  if (process.env.NODE_ENV === "production") {
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true, phase: true } });
+    if (!payment || (studentId && payment.application.studentId !== studentId)) return null;
+    if (payment.status === "PAID") return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
+    const nextPhase = await prisma.applicationPhase.findFirst({ where: { applicationId: payment.applicationId, order: payment.phase.order + 1 } });
+    const paidAt = new Date();
+    const updated = await prisma.$transaction(async (tx) => {
+      const result = await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", paidAt } });
+      await tx.applicationPhase.update({ where: { id: payment.phaseId }, data: { status: "COMPLETED" } });
+      if (nextPhase) await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
+      await tx.notification.create({ data: { userId: payment.application.studentId, title: "Payment confirmed", message: "Your next application phase is now active." } });
+      if (payment.application.advisorId) await tx.notification.create({ data: { userId: payment.application.advisorId, title: "Payment received", message: "A student payment activated a new phase." } });
+      await tx.auditLog.create({ data: { actorId: payment.application.studentId, action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id } });
+      return result;
+    });
+    return { id: updated.id, applicationId: updated.applicationId, phaseId: updated.phaseId, amountCents: updated.amountCents, currency: updated.currency, status: updated.status, createdAt: updated.createdAt.toISOString(), paidAt: updated.paidAt?.toISOString() };
+  }
   const data = await readLocalData();
   const payment = data.payments.find((item) => item.id === paymentId);
   if (!payment) return null;
