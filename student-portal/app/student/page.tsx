@@ -14,6 +14,8 @@ export default async function StudentPage() {
   const session = await requireSession("student");
   const overview = await getStudentOverview(session.userId);
   const firstName = overview?.student?.name.split(" ")[0] ?? "Amina";
+  const displayName = overview?.student?.name ?? "Student";
+  const initials = displayName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   const progress = overview?.application.progress ?? 47;
   const documents = overview?.documents ?? [];
   const notifications = overview?.notifications ?? [];
@@ -27,7 +29,7 @@ export default async function StudentPage() {
         <p className="portal-help">Need help?<br /><a href="#messages">Contact your advisor →</a></p>
       </aside>
       <section className="portal-main">
-        <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><a className="notification" href="/notifications" aria-label="View notifications">♢<i /></a><span className="avatar">AM</span><strong>Amina M.</strong><PortalLogout /></div></header>
+        <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><a className="notification" href="/notifications" aria-label="View notifications">♢<i /></a><span className="avatar">{initials}</span><strong>{displayName}</strong><PortalLogout /></div></header>
         <div className="portal-heading"><div><span className="portal-date">MONDAY, 17 NOVEMBER 2026</span><h1>Good morning, {firstName} <span>✦</span></h1><p>Your next step is ready when you are.</p></div><button className="secondary-button">Message advisor</button></div>
         <div className="portal-grid">
           <section>
