@@ -61,6 +61,8 @@ dependency installation, Prisma generation, type checking, production build, and
 The included `Dockerfile` builds the Next.js standalone server. Pass production secrets as
 runtime environment variables; do not bake `.env` files or uploaded documents into the image.
 
+See [OPERATIONS.md](./OPERATIONS.md) for the release and rollback runbook.
+
 ## Payment integration
 
 Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, configure
