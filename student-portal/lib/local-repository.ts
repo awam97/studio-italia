@@ -44,6 +44,15 @@ export async function getStudentApplication(studentId: string) {
   return data.applications.find((item) => item.studentId === studentId) ?? null;
 }
 
+export async function getDocumentAccess(documentId: string, userId: string, role: LocalRole) {
+  const data = await readLocalData();
+  const document = data.documents.find((item) => item.id === documentId);
+  if (!document) return null;
+  if (role === "advisor_admin") return document;
+  const application = data.applications.find((item) => item.id === document.applicationId);
+  return application?.studentId === userId ? document : null;
+}
+
 export async function getAdvisorStudents() {
   const data = await readLocalData();
   return data.users.filter((user) => user.role === "student").map((student) => ({
