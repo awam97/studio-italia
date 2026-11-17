@@ -51,6 +51,7 @@ p { color: var(--muted); line-height: 1.7; }
 .notification-item div { flex: 1; }
 .notification-item p { color: #778078; font-size: 13px; margin: 5px 0 0; }
 .notification-item > small { color: #778078; font-size: 11px; }
+.appointment-feedback { display: block; color: #a94c4c; font-size: 11px; margin-top: 6px; }
 .advisor-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
 .advisor-stat { padding: 22px; }
 .advisor-stat small { display: block; color: #778078; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
