@@ -55,6 +55,11 @@ npm run test:smoke
 The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.
 
+## Container deployment
+
+The included `Dockerfile` builds the Next.js standalone server. Pass production secrets as
+runtime environment variables; do not bake `.env` files or uploaded documents into the image.
+
 ## Payment integration
 
 Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, configure
