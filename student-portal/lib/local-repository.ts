@@ -59,6 +59,11 @@ export async function getLocalUser(userId: string) {
 }
 
 export async function getDocumentAccess(documentId: string, userId: string, role: LocalRole) {
+  if (process.env.NODE_ENV === "production") {
+    const document = await prisma.document.findUnique({ where: { id: documentId }, include: { application: true } });
+    if (!document || (role !== "advisor_admin" && document.application.studentId !== userId)) return null;
+    return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
+  }
   const data = await readLocalData();
   const document = data.documents.find((item) => item.id === documentId);
   if (!document) return null;
