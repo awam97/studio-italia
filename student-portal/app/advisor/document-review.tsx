@@ -13,5 +13,5 @@ export default function DocumentReview({ documentId }: { documentId: string }) {
     setBusy(false);
   }
 
-  return <div className="advisor-actions"><button className="text-action" disabled={busy} onClick={() => review("APPROVED")}>Approve</button><button className="text-action danger" disabled={busy} onClick={() => review("REJECTED")}>Reject</button>{message ? <small>{message}</small> : null}</div>;
+  return <div className="advisor-actions"><a className="text-action" href={`/api/documents/${documentId}/download`} target="_blank" rel="noreferrer">Open file</a><button className="text-action" disabled={busy} onClick={() => review("APPROVED")}>Approve</button><button className="text-action danger" disabled={busy} onClick={() => review("REJECTED")}>Reject</button>{message ? <small>{message}</small> : null}</div>;
 }
