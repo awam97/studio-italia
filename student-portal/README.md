@@ -38,6 +38,7 @@ Because the current Windows environment cannot run the Prisma schema engine, loc
 npm run typecheck
 npm run build
 npm run check:env
+npm run test:smoke
 ```
 
 ## Launch checklist
@@ -48,6 +49,7 @@ npm run check:env
 4. Configure the Stripe webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
 5. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only.
 6. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
+7. Run `npm run test:smoke` against the deployed URL after release.
 
 ## Payment integration
 
