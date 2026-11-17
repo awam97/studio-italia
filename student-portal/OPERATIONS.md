@@ -13,7 +13,7 @@
 1. Run `npm ci`.
 2. Run `npm run db:validate`.
 3. Run `npm run db:generate`.
-4. Run `npm run db:migrate -- --name initial_schema` against the deployment database.
+4. Run `npm run db:deploy` against the deployment database.
 5. Run `npm run typecheck` and `npm run build`.
 6. Deploy the container or Next.js standalone output.
 7. Configure Stripe webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`.

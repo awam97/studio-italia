@@ -30,6 +30,8 @@ npm run db:validate
 npm run db:migrate -- --name initial_schema
 ```
 
+For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively.
+
 The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, notifications, and audit logs.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
