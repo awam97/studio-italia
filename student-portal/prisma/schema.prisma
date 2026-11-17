@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADVISOR_ADMIN
+}
+
+enum ApplicationStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  PAUSED
+}
+
+enum PhaseStatus {
+  LOCKED
+  CURRENT
+  COMPLETED
+}
+
+enum DocumentStatus {
+  REQUIRED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  REQUIRES_PAYMENT
+  PROCESSING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id             String         @id @default(cuid())
+  name           String
+  email          String         @unique
+  passwordHash   String
+  role           Role
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  applications   Application[]  @relation("StudentApplications")
+  advisedApps    Application[]  @relation("AdvisorApplications")
+  uploadedDocs   Document[]     @relation("UploadedDocuments")
+  reviewedDocs   Document[]     @relation("ReviewedDocuments")
+  studentAppointments Appointment[] @relation("StudentAppointments")
+  advisorAppointments Appointment[] @relation("AdvisorAppointments")
+  notifications Notification[]
+  auditLogs      AuditLog[]
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  studentId   String
+  advisorId   String?
+  status      ApplicationStatus @default(DRAFT)
+  destination String            @default("Italy")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  student     User              @relation("StudentApplications", fields: [studentId], references: [id])
+  advisor     User?             @relation("AdvisorApplications", fields: [advisorId], references: [id])
+  phases      ApplicationPhase[]
+  documents   Document[]
+  appointments Appointment[]
+  payments    Payment[]
+
+  @@index([studentId])
+  @@index([advisorId])
+}
+
+model ApplicationPhase {
+  id            String      @id @default(cuid())
+  applicationId String
+  name          String
+  order         Int
+  status        PhaseStatus @default(LOCKED)
+  priceCents    Int         @default(0)
+  dueAt         DateTime?
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+
+  @@unique([applicationId, order])
+}
+
+model Document {
+  id            String         @id @default(cuid())
+  applicationId String
+  uploadedById  String
+  reviewedById  String?
+  name          String
+  storageKey    String
+  mimeType      String
+  sizeBytes     Int
+  status        DocumentStatus @default(REQUIRED)
+  advisorNote   String?
+  createdAt     DateTime       @default(now())
+  reviewedAt    DateTime?
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  uploadedBy    User           @relation("UploadedDocuments", fields: [uploadedById], references: [id])
+  reviewedBy    User?          @relation("ReviewedDocuments", fields: [reviewedById], references: [id])
+
+  @@index([applicationId, status])
+}
+
+model Appointment {
+  id            String            @id @default(cuid())
+  applicationId String
+  studentId     String
+  advisorId     String
+  startsAt      DateTime
+  endsAt        DateTime
+  status        AppointmentStatus @default(BOOKED)
+  meetingUrl    String?
+  createdAt     DateTime          @default(now())
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  student       User              @relation("StudentAppointments", fields: [studentId], references: [id])
+  advisor       User              @relation("AdvisorAppointments", fields: [advisorId], references: [id])
+
+  @@index([advisorId, startsAt])
+  @@index([studentId, startsAt])
+}
+
+model Payment {
+  id            String         @id @default(cuid())
+  applicationId String
+  phaseId       String
+  amountCents   Int
+  currency      String         @default("EUR")
+  status        PaymentStatus  @default(REQUIRES_PAYMENT)
+  providerRef   String?        @unique
+  createdAt     DateTime       @default(now())
+  paidAt        DateTime?
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  phase         ApplicationPhase @relation(fields: [phaseId], references: [id])
+
+  @@index([applicationId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  entity    String
+  entityId  String
+  metadata  String?
+  createdAt DateTime @default(now())
+  actor     User     @relation(fields: [actorId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+}

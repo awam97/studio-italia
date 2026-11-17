@@ -1,0 +1,141 @@
+{
+  "users": [
+    {
+      "id": "student-001",
+      "name": "Amina Mohammed",
+      "email": "student@studio-italia.local",
+      "role": "student"
+    },
+    {
+      "id": "advisor-001",
+      "name": "Giulia Conti",
+      "email": "advisor@studio-italia.local",
+      "role": "advisor_admin"
+    }
+  ],
+  "applications": [
+    {
+      "id": "application-001",
+      "studentId": "student-001",
+      "advisorId": "advisor-001",
+      "status": "IN_PROGRESS",
+      "destination": "Italy",
+      "progress": 47
+    }
+  ],
+  "documents": [
+    {
+      "id": "document-001",
+      "applicationId": "application-001",
+      "name": "Passport.pdf",
+      "status": "APPROVED"
+    },
+    {
+      "id": "document-002",
+      "applicationId": "application-001",
+      "name": "Diploma.pdf",
+      "status": "APPROVED"
+    },
+    {
+      "id": "document-003",
+      "applicationId": "application-001",
+      "name": "Proof of funds",
+      "status": "REQUIRED"
+    },
+    {
+      "id": "document-32d1210a-dc4d-4cd0-b372-8235b43ff373",
+      "applicationId": "application-001",
+      "uploadedById": "student-001",
+      "name": "proof.pdf",
+      "storageKey": "830bd943-917f-4e5d-aadc-002465a58645-proof.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 15,
+      "status": "PENDING_REVIEW"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notification-001",
+      "userId": "student-001",
+      "title": "University shortlist approved",
+      "message": "Your selected programs are now locked in.",
+      "read": false
+    }
+  ],
+  "appointments": [
+    {
+      "id": "appointment-1794954347083",
+      "applicationId": "application-001",
+      "studentId": "student-001",
+      "advisorId": "advisor-001",
+      "startsAt": "2026-11-20T10:30:00+01:00",
+      "endsAt": "2026-11-20T11:00:00+01:00",
+      "status": "BOOKED"
+    }
+  ],
+  "phases": [
+    {
+      "id": "phase-1",
+      "applicationId": "application-001",
+      "name": "Profile and eligibility",
+      "order": 1,
+      "status": "COMPLETED",
+      "priceCents": 0
+    },
+    {
+      "id": "phase-2",
+      "applicationId": "application-001",
+      "name": "University selection",
+      "order": 2,
+      "status": "COMPLETED",
+      "priceCents": 0
+    },
+    {
+      "id": "phase-3",
+      "applicationId": "application-001",
+      "name": "Document preparation",
+      "order": 3,
+      "status": "COMPLETED",
+      "priceCents": 49000
+    },
+    {
+      "id": "phase-4",
+      "applicationId": "application-001",
+      "name": "Visa application",
+      "order": 4,
+      "status": "CURRENT",
+      "priceCents": 49000
+    }
+  ],
+  "payments": [
+    {
+      "id": "payment-1794954465186",
+      "applicationId": "application-001",
+      "phaseId": "phase-3",
+      "amountCents": 49000,
+      "currency": "EUR",
+      "status": "PAID",
+      "createdAt": "2026-11-17T22:27:45.186Z",
+      "paidAt": "2026-11-17T22:27:48.005Z"
+    },
+    {
+      "id": "payment-1794955006396",
+      "applicationId": "application-001",
+      "phaseId": "phase-4",
+      "amountCents": 49000,
+      "currency": "EUR",
+      "status": "PROCESSING",
+      "createdAt": "2026-11-17T22:36:46.396Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "audit-1794955006396",
+      "actorId": "student-001",
+      "action": "PAYMENT_STARTED",
+      "entity": "Payment",
+      "entityId": "payment-1794955006396",
+      "createdAt": "2026-11-17T22:36:46.396Z"
+    }
+  ]
+}

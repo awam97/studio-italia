@@ -1,0 +1,48 @@
+# Studio Italia Student Portal
+
+Local learning project for the Studio Italia student application portal.
+
+## Phase 1
+
+This phase establishes a strict TypeScript Next.js application with the two approved roles:
+
+- Student
+- Advisor / Consultant — Admin
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## Phase 6: database foundation
+
+The local version uses SQLite so it does not require a separate database server. The production environment can use PostgreSQL later. Run:
+
+```bash
+npm install
+npm run db:generate
+npm run db:migrate -- --name initial_schema
+```
+
+The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, notifications, and audit logs.
+
+Because the current Windows environment cannot run the Prisma schema engine, local development currently uses `data/studio-italia.json` through `lib/local-repository.ts`. This is intentionally a development fallback; Prisma remains the production persistence model.
+
+## Checks
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Payment integration
+
+Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, configure
+`APP_URL`, `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET` in the server environment.
+The server creates Stripe Checkout Sessions and only activates the next application phase
+after the signed `checkout.session.completed` webhook is received. The local completion
+endpoint is disabled when `NODE_ENV=production`.

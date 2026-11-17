@@ -1,0 +1,45 @@
+import { getStudentOverview } from "../../lib/local-repository";
+import { requireSession } from "../../lib/session";
+
+const journey = [
+  { label: "Profile", state: "Complete", done: true },
+  { label: "University", state: "Complete", done: true },
+  { label: "Documents", state: "In progress", current: true },
+  { label: "Visa", state: "Upcoming" },
+  { label: "Arrival", state: "Upcoming" },
+];
+
+export default async function StudentPage() {
+  await requireSession("student");
+  const overview = await getStudentOverview("student-001");
+  const firstName = overview?.student?.name.split(" ")[0] ?? "Amina";
+  const progress = overview?.application.progress ?? 47;
+  const documents = overview?.documents ?? [];
+  const notifications = overview?.notifications ?? [];
+  return (
+    <main className="portal-shell">
+      <aside className="portal-sidebar">
+        <div className="portal-brand"><div className="portal-mark">S</div><div><strong>studio italia</strong><small>student portal</small></div></div>
+        <nav className="portal-nav" aria-label="Student navigation">
+          <a className="active" href="/student">⌂ <span>Overview</span></a><a href="/student/journey">◌ <span>My journey</span></a><a href="/student/documents">▣ <span>Documents</span><em>2</em></a><a href="/student/appointments">◷ <span>Appointments</span></a><a href="/student/payments">€ <span>Payments</span></a><a href="#messages">♧ <span>Messages</span></a>
+        </nav>
+        <p className="portal-help">Need help?<br /><a href="#messages">Contact your advisor →</a></p>
+      </aside>
+      <section className="portal-main">
+        <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><span className="notification">♢<i /></span><span className="avatar">AM</span><strong>Amina M.</strong><span>⌄</span></div></header>
+        <div className="portal-heading"><div><span className="portal-date">MONDAY, 17 NOVEMBER 2026</span><h1>Good morning, {firstName} <span>✦</span></h1><p>Your next step is ready when you are.</p></div><button className="secondary-button">Message advisor</button></div>
+        <div className="portal-grid">
+          <section>
+            <article className="portal-card progress-card" id="journey"><div className="card-heading"><h2>Your application journey</h2><a href="/student/journey">View full journey →</a></div><div className="progress-summary"><div><strong>{progress}%</strong><span>completed</span></div><small>Estimated arrival: Sep 2027</small></div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><div className="journey-steps">{journey.map((step) => <div className={`${step.done ? "done " : ""}${step.current ? "current" : ""}`} key={step.label}><b>{step.label}</b><small>{step.state}</small></div>)}</div></article>
+            <div className="portal-info-grid"><article className="portal-card next-action-card"><h2>Next action</h2><div className="next-action"><span>Due 22 November</span><h3>Upload your proof of funds</h3><p>We need your latest bank statement to complete the financial review.</p><a className="primary-button" href="/student/documents">Upload document <span>→</span></a></div></article><article className="portal-card" id="documents"><div className="card-heading"><h2>Recent documents</h2><a href="/student/documents">See all</a></div>{documents.map((document) => <DocumentRow key={document.id} name={document.name} date={document.status === "REQUIRED" ? "Required" : "Added 12 Nov"} status={document.status === "REQUIRED" ? "Action needed" : "Approved"} attention={document.status === "REQUIRED"} />)}</article></div>
+            <article className="portal-card support-card"><div className="card-heading"><h2>Support team</h2><a href="#messages">View team</a></div><div className="support-person"><span className="support-avatar">GC</span><p><strong>Giulia Conti</strong> · Lead advisor<br /><small>Usually replies within 1 business day</small></p><button className="secondary-button">Message</button></div></article>
+          </section>
+          <aside className="portal-right-column"><article className="portal-card call-card" id="appointments"><div className="card-heading"><h2>Upcoming call</h2><a href="/student/appointments">Calendar →</a></div><div className="call-detail"><span className="calendar-icon"><small>NOV</small><b>21</b></span><p><strong>Document review</strong><small>Thursday · 10:30 AM CET · 30 min</small></p></div><a className="primary-button" href="/student/appointments">View appointment</a></article><article className="portal-card updates-card"><h2>Latest updates</h2>{notifications.slice(0, 3).map((notification) => <Update key={notification.id} time="Recent" text={notification.title} detail={notification.message} />)}{notifications.length === 0 ? <p className="empty-updates">No new updates.</p> : null}<button className="secondary-button full-width">View all updates</button></article></aside>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function DocumentRow({ name, date, status, attention = false }: { name: string; date: string; status: string; attention?: boolean }) { return <div className="document-row"><div><span className="file-icon">▤</span><p><strong>{name}</strong><small>{date}</small></p></div><span className={`status-pill ${attention ? "attention" : ""}`}>{status}</span></div>; }
+function Update({ time, text, detail }: { time: string; text: string; detail: string }) { return <div className="update-row"><small>{time}</small><i /><p><strong>{text}</strong><span>{detail}</span></p></div>; }
