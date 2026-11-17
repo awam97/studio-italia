@@ -18,12 +18,16 @@ async function login(email, password) {
 
 const health = await request("/api/health");
 assert(health.status === 200, "health check failed");
+const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
+assert(unauthenticatedDownload.status === 401, "document download is not protected");
 
 const studentCookie = await login("student@studio-italia.local", "student123");
 const studentMe = await request("/api/auth/me", { headers: { cookie: studentCookie } });
 assert(studentMe.status === 200, "student session check failed");
 const studentNotifications = await request("/api/notifications", { headers: { cookie: studentCookie } });
 assert(studentNotifications.status === 200, "student notifications failed");
+const studentDocument = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download", { headers: { cookie: studentCookie } });
+assert(studentDocument.status === 200, "student document access failed");
 const invalidAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "not-a-date", endsAt: "not-a-date" }) });
 assert(invalidAppointment.status === 400, "appointment validation failed");
 const studentAdvisorAccess = await request("/api/advisor/students", { headers: { cookie: studentCookie } });
@@ -34,5 +38,7 @@ const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie
 assert(advisorPage.status === 200, "advisor page failed");
 const advisorStudents = await request("/api/advisor/students", { headers: { cookie: advisorCookie } });
 assert(advisorStudents.status === 200, "advisor students API failed");
+const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });
+assert(advisorPaymentSimulator.status === 307 || advisorPaymentSimulator.status === 401, "advisor reached student payment API");
 
-console.log("Smoke test passed: health, authentication, roles, notifications, validation, and advisor access.");
+console.log("Smoke test passed: health, authentication, roles, protected documents, payment ownership, notifications, and validation.");
