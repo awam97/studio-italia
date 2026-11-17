@@ -37,7 +37,17 @@ Because the current Windows environment cannot run the Prisma schema engine, loc
 ```bash
 npm run typecheck
 npm run build
+npm run check:env
 ```
+
+## Launch checklist
+
+1. Use PostgreSQL for `DATABASE_URL` and run the Prisma migration in the deployment environment.
+2. Set a random `SESSION_SECRET` with at least 32 characters.
+3. Set an HTTPS `APP_URL` and configure both Stripe secrets.
+4. Configure the Stripe webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
+5. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only.
+6. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
 
 ## Payment integration
 
