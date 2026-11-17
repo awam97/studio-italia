@@ -52,6 +52,9 @@ npm run test:smoke
 6. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
 7. Run `npm run test:smoke` against the deployed URL after release.
 
+The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
+dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.
+
 ## Payment integration
 
 Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, configure
