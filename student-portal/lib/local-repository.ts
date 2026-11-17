@@ -48,6 +48,23 @@ export async function getAdvisorStudents() {
   }));
 }
 
+export async function getAdvisorWorkspace() {
+  const data = await readLocalData();
+  const students = data.users.filter((user) => user.role === "student").map((student) => {
+    const application = data.applications.find((item) => item.studentId === student.id);
+    const documents = data.documents.filter((document) => document.applicationId === application?.id);
+    const payments = data.payments.filter((payment) => payment.applicationId === application?.id);
+    return { student, application, documents, payments };
+  });
+  return {
+    students,
+    pendingDocuments: data.documents.filter((document) => document.status === "PENDING_REVIEW"),
+    upcomingAppointments: data.appointments.filter((appointment) => appointment.status === "BOOKED").sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    notifications: data.notifications.filter((notification) => notification.userId === "advisor-001").slice(-5).reverse(),
+    auditLogs: data.auditLogs.slice(-8).reverse(),
+  };
+}
+
 export async function reviewDocument(documentId: string, status: "APPROVED" | "REJECTED", advisorNote?: string) {
   const data = await readLocalData();
   const document = data.documents.find((item) => item.id === documentId);
