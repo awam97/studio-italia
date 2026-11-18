@@ -37,7 +37,7 @@ export async function createStripeCheckoutSession(input: {
     success_url: `${appUrl}/student/payments?payment=success`,
     cancel_url: `${appUrl}/student/payments?payment=cancelled`,
     metadata: { paymentId: input.paymentId },
-  });
+  }, { idempotencyKey: `studio-italia-payment-${input.paymentId}` });
 }
 
 export function constructStripeEvent(payload: string, signature: string) {

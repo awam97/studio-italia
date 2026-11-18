@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     const paymentId = session.metadata?.paymentId;
-    if (paymentId) await completePhasePayment(paymentId);
+    if (paymentId && session.payment_status === "paid") await completePhasePayment(paymentId);
   }
 
   return NextResponse.json({ received: true });
