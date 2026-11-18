@@ -274,6 +274,22 @@ export async function createPhasePayment(studentId: string) {
   return payment;
 }
 
+export async function failPhasePayment(paymentId: string, studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true } });
+    if (!payment || payment.application.studentId !== studentId || payment.status !== "PROCESSING") return null;
+    const updated = await prisma.payment.update({ where: { id: payment.id }, data: { status: "FAILED" } });
+    return { id: updated.id, status: updated.status };
+  }
+  const data = await readLocalData();
+  const payment = data.payments.find((item) => item.id === paymentId);
+  const application = data.applications.find((item) => item.id === payment?.applicationId && item.studentId === studentId);
+  if (!payment || !application || payment.status !== "PROCESSING") return null;
+  payment.status = "FAILED";
+  await saveLocalData(data);
+  return { id: payment.id, status: payment.status };
+}
+
 export async function completePhasePayment(paymentId: string, studentId?: string) {
   if (process.env.NODE_ENV === "production") {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true, phase: true } });
