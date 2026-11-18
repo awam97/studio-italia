@@ -37,6 +37,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 8. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.
 9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
 10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`, then rerun the smoke test.
+11. Provision real Student and Advisor accounts with `npm run provision:user`, verify their access, back up the test database, and remove the demo dataset with the separately guarded `npm run purge:demo` command before opening the portal to real users.
 
 Without Stripe, the application can launch for onboarding, documents, appointments, notifications, and advisor workflows. The payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured.
 
@@ -61,3 +62,7 @@ Without Stripe, the application can launch for onboarding, documents, appointmen
 - Advisor: `advisor@studio-italia.local` / `advisor123`
 
 These accounts are for local demonstration only and must be replaced by real user provisioning before launch.
+
+### Production account transition
+
+Use the repository scripts rather than editing password hashes or role values directly in SQL. The provisioning script requires a role-specific confirmation token, enforces a 12-character minimum password, hashes credentials with scrypt, and does not update an existing account unless explicitly allowed. The demo purge script requires two independent confirmation variables, deletes related database records, and attempts to remove associated private-storage objects. Take a database and storage backup before running it.

@@ -14,6 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "node scripts/migrate-deploy.mjs",
     "db:seed": "node scripts/seed-demo.mjs",
+    "provision:user": "node scripts/provision-user.mjs",
+    "purge:demo": "node scripts/purge-demo.mjs",
     "db:studio": "prisma studio"
   },
   "dependencies": {

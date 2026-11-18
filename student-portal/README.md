@@ -47,6 +47,10 @@ For an existing production database, use `npm run db:deploy` to apply committed 
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 
+For launch provisioning, create real accounts with `npm run provision:user`. Set `PROVISION_USER_ROLE`, `PROVISION_USER_NAME`, `PROVISION_USER_EMAIL`, `PROVISION_USER_PASSWORD`, and the matching `PROVISION_USER_CONFIRM=STUDIO_ITALIA:<ROLE>` environment variable. For a student application, also set `PROVISION_CREATE_APPLICATION=true` and `PROVISION_ADVISOR_EMAIL` for an existing advisor. The script never overwrites an existing account unless `PROVISION_ALLOW_UPDATE=true` is explicitly set.
+
+After backing up the test database and verifying the real accounts, remove the demo dataset with `npm run purge:demo` only when both `PURGE_DEMO_DATA=true` and `PURGE_DEMO_CONFIRM=STUDIO_ITALIA_PURGE` are set. This command is intentionally destructive and must never be used against real student data.
+
 The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, and audit logs.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
