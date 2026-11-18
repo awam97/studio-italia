@@ -1,10 +1,10 @@
 # Studio Italia Student Portal
 
-Local learning project for the Studio Italia student application portal.
+Learning project and deployable portal for the Studio Italia student application workflow.
 
-## Phase 1
+## Current release
 
-This phase establishes a strict TypeScript Next.js application with the two approved roles:
+The portal uses a strict TypeScript Next.js application with the two approved roles:
 
 - Student
 - Advisor / Consultant — Admin
