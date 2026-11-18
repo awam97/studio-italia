@@ -128,6 +128,26 @@ export async function reviewDocument(documentId: string, status: "APPROVED" | "R
   return document;
 }
 
+export async function updateApplicationPhase(phaseId: string, status: "LOCKED" | "CURRENT" | "COMPLETED", advisorId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const phase = await prisma.applicationPhase.findUnique({ where: { id: phaseId }, include: { application: true } });
+    if (!phase || phase.application.advisorId !== advisorId) return null;
+    const updated = await prisma.applicationPhase.update({ where: { id: phaseId }, data: { status } });
+    await prisma.notification.create({ data: { userId: phase.application.studentId, title: "Application journey updated", message: `${updated.name} is now ${status.toLowerCase()}.` } });
+    await prisma.auditLog.create({ data: { actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phaseId } });
+    return { id: updated.id, applicationId: updated.applicationId, name: updated.name, order: updated.order, status: updated.status, priceCents: updated.priceCents };
+  }
+  const data = await readLocalData();
+  const phase = data.phases.find((item) => item.id === phaseId);
+  const application = data.applications.find((item) => item.id === phase?.applicationId && item.advisorId === advisorId);
+  if (!phase || !application) return null;
+  phase.status = status;
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.studentId, title: "Application journey updated", message: `${phase.name} is now ${status.toLowerCase()}.`, read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phase.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return phase;
+}
+
 export async function addDocument(document: LocalData["documents"][number]): Promise<void> {
   if (process.env.NODE_ENV === "production") {
     await prisma.document.create({ data: { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById ?? "", name: document.name, storageKey: document.storageKey ?? "", mimeType: document.mimeType ?? "application/octet-stream", sizeBytes: document.sizeBytes ?? 0, status: "PENDING_REVIEW" } });
