@@ -26,7 +26,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 1. Run `npm ci`.
 2. Run `npm run db:validate`.
 3. Run `npm run db:generate`.
-4. Run `npm run db:deploy` against the deployment database.
+4. Run `npm run db:deploy` against the deployment database. The command prefers `SUPABASE_DATABASE_URL` when it is set and applies all committed migrations, including the messaging migration.
 5. Run `npm run typecheck` and `npm run build`.
 6. Deploy the container or Next.js standalone output.
 7. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.

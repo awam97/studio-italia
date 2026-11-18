@@ -41,7 +41,7 @@ npm run db:validate
 npm run db:migrate -- --name initial_schema
 ```
 
-For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively.
+For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively. The wrapper prefers `SUPABASE_DATABASE_URL` and passes it to Prisma without exposing it in logs.
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 
