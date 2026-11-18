@@ -5,8 +5,12 @@ import { prisma } from "../../../lib/prisma";
 export async function GET() {
   const issues = getEnvironmentIssues();
   let database: "passed" | "failed" = "passed";
-  if (process.env.NODE_ENV === "production" && issues.length === 0) {
-    try { await prisma.$queryRaw`SELECT 1`; } catch { database = "failed"; }
+  if (process.env.NODE_ENV === "production") {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      const latestTable = await prisma.$queryRaw<Array<{ exists: boolean }>>`SELECT to_regclass('public."Message"') IS NOT NULL AS "exists"`;
+      if (!latestTable[0]?.exists) issues.push("Database migrations are incomplete; apply the committed Prisma migrations");
+    } catch { database = "failed"; }
   }
   if (database === "failed") issues.push("Database connection failed");
   return NextResponse.json({
