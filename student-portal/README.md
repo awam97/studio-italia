@@ -54,6 +54,7 @@ npm run test:smoke
 3. Set an HTTPS `APP_URL` and configure both Stripe secrets.
 4. Configure the Stripe webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
 5. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only.
+   Configure `DOCUMENT_MAX_BYTES` and `DOCUMENT_QUOTA_BYTES` to control per-file and per-student storage usage.
 6. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
 7. Run `npm run test:smoke` against the deployed URL after release.
 

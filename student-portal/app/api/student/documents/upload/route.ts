@@ -2,12 +2,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { addDocument, getStudentApplication } from "../../../../../lib/local-repository";
+import { addDocument, getStudentApplication, getStudentOverview } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
 import { isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
-const maxBytes = 10 * 1024 * 1024;
+const maxBytes = Number(process.env.DOCUMENT_MAX_BYTES ?? 5 * 1024 * 1024);
+const quotaBytes = Number(process.env.DOCUMENT_QUOTA_BYTES ?? 50 * 1024 * 1024);
 
 export async function POST(request: Request) {
   const session = await requireSession("student");
@@ -19,6 +20,9 @@ export async function POST(request: Request) {
 
   const application = await getStudentApplication(session.userId);
   if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
+  const overview = await getStudentOverview(session.userId);
+  const usedBytes = overview?.documents.reduce((total, document) => total + (document.sizeBytes ?? 0), 0) ?? 0;
+  if (usedBytes + file.size > quotaBytes) return NextResponse.json({ error: "Your document storage quota has been reached" }, { status: 413 });
   const applicationId = application.id;
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const storageKey = `${randomUUID()}-${safeName}`;
