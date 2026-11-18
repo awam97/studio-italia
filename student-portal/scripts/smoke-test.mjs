@@ -20,6 +20,8 @@ const health = await request("/api/health");
 assert(health.status === 200, "health check failed");
 const missingStripeSignature = await request("/api/stripe/webhook", { method: "POST", body: "{}" });
 assert(missingStripeSignature.status === 400, "Stripe webhook accepted a request without a signature");
+const unconfiguredStripe = await request("/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": "test-signature" }, body: "{}" });
+assert(unconfiguredStripe.status === 503, "unconfigured Stripe webhook did not fail safely");
 const malformedLogin = await request("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: "{bad-json" });
 assert(malformedLogin.status === 400, "malformed login body was not rejected");
 const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
