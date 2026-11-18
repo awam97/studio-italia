@@ -106,3 +106,10 @@ p { color: var(--muted); line-height: 1.7; }
 .message-conversation .card-heading h2 { margin: 5px 0 2px; }
 .message-conversation .muted-label { font-size: 10px; }
 @media (max-width: 950px) { .advisor-stat-grid { grid-template-columns: repeat(2, 1fr); } .advisor-grid { grid-template-columns: 1fr; } }
+.payment-history-card { margin-top: 22px; }
+.payment-history-card .card-heading { margin-bottom: 8px; }
+.payment-history-list { display: grid; }
+.payment-history-row { align-items: center; border-top: 1px solid var(--line); display: flex; justify-content: space-between; padding: 13px 0; }
+.payment-history-row strong, .payment-history-row small { display: block; }
+.payment-history-row strong { font-size: 12px; }
+.payment-history-row small { color: #9aa6b3; font-size: 10px; margin-top: 3px; }

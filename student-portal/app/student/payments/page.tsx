@@ -4,7 +4,12 @@ import { getPaymentMode } from "../../../lib/payments";
 import { requireSession } from "../../../lib/session";
 import PaymentAction from "./payment-action";
 
-const benefits = [["Eligibility and checklist review", "Advisor validates your visa pathway and requirements."], ["Document preparation support", "Guidance for forms, translations, and evidence."], ["Appointment preparation", "Final review before your consulate appointment."]];
+const benefits = [
+  ["Eligibility and checklist review", "Advisor validates your visa pathway and requirements."],
+  ["Document preparation support", "Guidance for forms, translations, and evidence."],
+  ["Appointment preparation", "Final review before your consulate appointment."],
+];
+
 export default async function PaymentsPage() {
   const session = await requireSession("student");
   const [{ payments, phases }, user] = await Promise.all([getStudentPayments(session.userId), getLocalUser(session.userId)]);
@@ -16,5 +21,61 @@ export default async function PaymentsPage() {
   const paymentMode = getPaymentMode();
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";
   const localPaymentMode = paymentsEnabled && paymentMode === "local-test";
-  return <PortalLayout role="student" name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Payments"><div className="portal-heading"><div><span className="portal-date">NEXT APPLICATION PHASE</span><h1>{currentPhase ? "Activate your next phase" : "Payment history"}</h1><p>{currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p></div><span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span></div>{currentPhase ? <div className="payment-layout"><article className="portal-card phase-details"><span className="phase-eyebrow">PHASE {currentPhase.order}</span><h2>{currentPhase.name}</h2><p>Personalized support from document check to appointment readiness.</p><strong className="payment-amount">{formattedAmount}</strong>{benefits.map(([title, description]) => <div className="benefit-row" key={title}><span>✓</span><div><strong>{title}</strong><small>{description}</small></div></div>)}</article><section><article className="portal-card order-summary"><h2>Order summary</h2><div className="summary-line"><span>{currentPhase.name}</span><strong>{formattedAmount}</strong></div><div className="summary-line"><span>VAT</span><span>Included</span></div><div className="summary-total"><span>Total due today</span><strong>{formattedAmount}</strong></div>{existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}<small className="secure-note">{paymentMode === "stripe" ? "Secure checkout · Stripe" : localPaymentMode ? "Local test payment" : "Online checkout pending setup"}</small></article><div className="activation-note"><strong>Activation rule</strong><p>When payment is confirmed, {currentPhase.name} will unlock automatically and your advisor will be notified.</p></div></section></div> : <article className="portal-card"><h2>No payment required</h2><p>Your current application phases are already paid or waiting for advisor action.</p></article>}</PortalLayout>;
+  const sortedPayments = payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return (
+    <PortalLayout role="student" name={name} initials={getInitials(name)} active="Payments">
+      <div className="portal-heading">
+        <div>
+          <span className="portal-date">NEXT APPLICATION PHASE</span>
+          <h1>{currentPhase ? "Activate your next phase" : "Payment history"}</h1>
+          <p>{currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p>
+        </div>
+        <span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span>
+      </div>
+
+      {currentPhase ? (
+        <div className="payment-layout">
+          <article className="portal-card phase-details">
+            <span className="phase-eyebrow">PHASE {currentPhase.order}</span>
+            <h2>{currentPhase.name}</h2>
+            <p>Personalized support from document check to appointment readiness.</p>
+            <strong className="payment-amount">{formattedAmount}</strong>
+            {benefits.map(([title, description]) => <div className="benefit-row" key={title}><span>✓</span><div><strong>{title}</strong><small>{description}</small></div></div>)}
+          </article>
+          <section>
+            <article className="portal-card order-summary">
+              <h2>Order summary</h2>
+              <div className="summary-line"><span>{currentPhase.name}</span><strong>{formattedAmount}</strong></div>
+              <div className="summary-line"><span>VAT</span><span>Included</span></div>
+              <div className="summary-total"><span>Total due today</span><strong>{formattedAmount}</strong></div>
+              {existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}
+              <small className="secure-note">{paymentMode === "stripe" ? "Secure checkout · Stripe" : localPaymentMode ? "Local test payment" : "Online checkout pending setup"}</small>
+            </article>
+            <div className="activation-note"><strong>Activation rule</strong><p>When payment is confirmed, {currentPhase.name} will unlock automatically and your advisor will be notified.</p></div>
+          </section>
+        </div>
+      ) : <article className="portal-card"><h2>No payment required</h2><p>Your current application phases are already paid or waiting for advisor action.</p></article>}
+
+      {sortedPayments.length ? <section className="portal-card payment-history-card"><div className="card-heading"><div><span className="phase-eyebrow">TRANSACTION HISTORY</span><h2>Payment history</h2></div><span className="muted-label">{sortedPayments.length} record{sortedPayments.length === 1 ? "" : "s"}</span></div><div className="payment-history-list">{sortedPayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{phases.find((phase) => phase.id === payment.phaseId)?.name ?? "Application phase"}</strong><small>{formatPaymentDate(payment.createdAt)} · {formatPaymentAmount(payment.amountCents, payment.currency)}</small></div><span className={`status-pill ${payment.status === "PAID" ? "" : "attention"}`}>{paymentStatusLabel(payment.status)}</span></div>)}</div></section> : null}
+    </PortalLayout>
+  );
+}
+
+function getInitials(name: string) {
+  return name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function formatPaymentDate(value: string) {
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+}
+
+function formatPaymentAmount(amountCents: number, currency: string) {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(amountCents / 100);
+}
+
+function paymentStatusLabel(status: string) {
+  if (status === "PAID") return "Paid";
+  if (status === "PROCESSING") return "Processing";
+  return status.toLowerCase();
 }
