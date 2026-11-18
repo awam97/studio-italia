@@ -136,7 +136,10 @@ export async function updateApplicationPhase(phaseId: string, status: "LOCKED" |
   if (process.env.NODE_ENV === "production") {
     const phase = await prisma.applicationPhase.findUnique({ where: { id: phaseId }, include: { application: true } });
     if (!phase || phase.application.advisorId !== advisorId) return null;
-    const updated = await prisma.applicationPhase.update({ where: { id: phaseId }, data: { status } });
+    const updated = await prisma.$transaction(async (tx) => {
+      if (status === "CURRENT") await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, status: "CURRENT", id: { not: phaseId } }, data: { status: "LOCKED" } });
+      return tx.applicationPhase.update({ where: { id: phaseId }, data: { status } });
+    });
     await prisma.notification.create({ data: { userId: phase.application.studentId, title: "Application journey updated", message: `${updated.name} is now ${status.toLowerCase()}.` } });
     await prisma.auditLog.create({ data: { actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phaseId } });
     return { id: updated.id, applicationId: updated.applicationId, name: updated.name, order: updated.order, status: updated.status, priceCents: updated.priceCents };
@@ -145,6 +148,7 @@ export async function updateApplicationPhase(phaseId: string, status: "LOCKED" |
   const phase = data.phases.find((item) => item.id === phaseId);
   const application = data.applications.find((item) => item.id === phase?.applicationId && item.advisorId === advisorId);
   if (!phase || !application) return null;
+  if (status === "CURRENT") data.phases.filter((item) => item.applicationId === phase.applicationId && item.id !== phaseId && item.status === "CURRENT").forEach((item) => { item.status = "LOCKED"; });
   phase.status = status;
   data.notifications.push({ id: `notification-${Date.now()}`, userId: application.studentId, title: "Application journey updated", message: `${phase.name} is now ${status.toLowerCase()}.`, read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phase.id, createdAt: new Date().toISOString() });
