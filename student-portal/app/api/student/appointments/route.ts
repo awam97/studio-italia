@@ -10,7 +10,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await requireSession("student");
-  const body = (await request.json()) as { startsAt?: string; endsAt?: string };
+  let body: { startsAt?: string; endsAt?: string };
+  try { body = (await request.json()) as { startsAt?: string; endsAt?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
   if (!validIsoDate(body.startsAt) || !validIsoDate(body.endsAt)) return NextResponse.json({ error: "Valid start and end times are required" }, { status: 400 });
   const start = new Date(body.startsAt);
   const end = new Date(body.endsAt);

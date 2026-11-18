@@ -5,7 +5,8 @@ import { requireSession } from "../../../../../lib/session";
 export async function PATCH(request: Request, { params }: { params: Promise<{ documentId: string }> }) {
   const session = await requireSession("advisor_admin");
   const { documentId } = await params;
-  const body = (await request.json()) as { status?: "APPROVED" | "REJECTED"; advisorNote?: string };
+  let body: { status?: "APPROVED" | "REJECTED"; advisorNote?: string };
+  try { body = (await request.json()) as { status?: "APPROVED" | "REJECTED"; advisorNote?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
   if (body.status !== "APPROVED" && body.status !== "REJECTED") return NextResponse.json({ error: "Invalid review status" }, { status: 400 });
   if (body.advisorNote !== undefined && (typeof body.advisorNote !== "string" || body.advisorNote.length > 1000)) return NextResponse.json({ error: "Advisor note is too long" }, { status: 400 });
   const document = await reviewDocument(documentId, body.status, body.advisorNote, session.userId);
