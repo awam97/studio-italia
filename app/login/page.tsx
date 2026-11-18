@@ -1,0 +1,19 @@
+import LoginForm from "./login-form";
+
+export default function LoginPage() {
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <span className="eyebrow">Studio Italia · Phase 2</span>
+        <h1>Welcome back</h1>
+        <p>Sign in to continue your application journey.</p>
+        <LoginForm />
+        <div className="demo-help">
+          <strong>Development demo accounts</strong>
+          <span>Student: student@studio-italia.local / student123</span>
+          <span>Advisor: advisor@studio-italia.local / advisor123</span>
+        </div>
+      </section>
+    </main>
+  );
+}

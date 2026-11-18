@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+storage/documents/
+data/*.db
+node_modules.*-backup/
+node_modules.*-failed/
+node_modules.partial-recovery/
