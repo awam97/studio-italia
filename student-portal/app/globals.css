@@ -72,6 +72,7 @@ p { color: var(--muted); line-height: 1.7; }
 .text-action.danger { color: #a94c4c; }
 .text-action:disabled { opacity: .55; cursor: wait; }
 .advisor-actions small { width: 100%; text-align: right; color: #778078; }
+.review-note-input { border: 1px solid #dce5df; border-radius: 6px; color: #42524b; font: inherit; font-size: 11px; min-width: 125px; padding: 6px 8px; }
 .empty-state { color: #778078; font-size: 13px; margin: 8px 0 0; }
 .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9a96e; flex: 0 0 auto; }
 @media (max-width: 950px) { .advisor-stat-grid { grid-template-columns: repeat(2, 1fr); } .advisor-grid { grid-template-columns: 1fr; } }
