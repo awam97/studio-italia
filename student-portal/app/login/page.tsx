@@ -8,11 +8,11 @@ export default function LoginPage() {
         <h1>Welcome back</h1>
         <p>Sign in to continue your application journey.</p>
         <LoginForm />
-        <div className="demo-help">
+        {process.env.NODE_ENV !== "production" ? <div className="demo-help">
           <strong>Development demo accounts</strong>
           <span>Student: student@studio-italia.local / student123</span>
           <span>Advisor: advisor@studio-italia.local / advisor123</span>
-        </div>
+        </div> : null}
       </section>
     </main>
   );
