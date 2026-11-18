@@ -1,4 +1,12 @@
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
+const studentCredentials = {
+  email: process.env.SMOKE_STUDENT_EMAIL ?? "student@studio-italia.local",
+  password: process.env.SMOKE_STUDENT_PASSWORD ?? "student123",
+};
+const advisorCredentials = {
+  email: process.env.SMOKE_ADVISOR_EMAIL ?? "advisor@studio-italia.local",
+  password: process.env.SMOKE_ADVISOR_PASSWORD ?? "advisor123",
+};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -33,7 +41,7 @@ assert(crossSiteLogin.status === 403, "cross-site login request was not rejected
 const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
 assert(unauthenticatedDownload.status === 401, "document download is not protected");
 
-const studentCookie = await login("student@studio-italia.local", "student123");
+const studentCookie = await login(studentCredentials.email, studentCredentials.password);
 const studentMe = await request("/api/auth/me", { headers: { cookie: studentCookie } });
 assert(studentMe.status === 200, "student session check failed");
 for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments", "/student/payments", "/student/messages", "/notifications"]) {
@@ -73,7 +81,7 @@ assert(studentAdvisorAccess.status === 307 || studentAdvisorAccess.status === 40
 const studentAdvisorPage = await request("/advisor", { headers: { cookie: studentCookie } });
 assert(studentAdvisorPage.status === 307 || studentAdvisorPage.status === 401, "student accessed advisor page");
 
-const advisorCookie = await login("advisor@studio-italia.local", "advisor123");
+const advisorCookie = await login(advisorCredentials.email, advisorCredentials.password);
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
 assert(advisorPage.status === 200, "advisor page failed");
 for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications"]) {
