@@ -292,15 +292,21 @@ export async function failPhasePayment(paymentId: string, studentId: string) {
   return { id: payment.id, status: payment.status };
 }
 
-export async function completePhasePayment(paymentId: string, studentId?: string) {
+type PaymentCompletion = { providerRef?: string; amountCents?: number; currency?: string };
+
+export async function completePhasePayment(paymentId: string, studentId?: string, completion?: PaymentCompletion) {
   if (process.env.NODE_ENV === "production") {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true, phase: true } });
     if (!payment || (studentId && payment.application.studentId !== studentId)) return null;
     if (payment.status === "PAID") return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
+    if (payment.status !== "PROCESSING") return null;
+    if (completion?.amountCents !== undefined && completion.amountCents !== payment.amountCents) return null;
+    if (completion?.currency && completion.currency.toLowerCase() !== payment.currency.toLowerCase()) return null;
+    if (completion?.providerRef && payment.providerRef && completion.providerRef !== payment.providerRef) return null;
     const nextPhase = await prisma.applicationPhase.findFirst({ where: { applicationId: payment.applicationId, order: payment.phase.order + 1 } });
     const paidAt = new Date();
     const updated = await prisma.$transaction(async (tx) => {
-      const result = await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", paidAt } });
+      const result = await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", paidAt, providerRef: completion?.providerRef ?? undefined } });
       await tx.applicationPhase.update({ where: { id: payment.phaseId }, data: { status: "COMPLETED" } });
       if (nextPhase) await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
       await tx.notification.create({ data: { userId: payment.application.studentId, title: "Payment confirmed", message: "Your next application phase is now active." } });
@@ -316,6 +322,7 @@ export async function completePhasePayment(paymentId: string, studentId?: string
   const application = data.applications.find((item) => item.id === payment.applicationId);
   if (studentId && application?.studentId !== studentId) return null;
   if (payment.status === "PAID") return payment;
+  if (payment.status !== "PROCESSING") return null;
   payment.status = "PAID";
   payment.paidAt = new Date().toISOString();
   const phase = data.phases.find((item) => item.id === payment.phaseId);
