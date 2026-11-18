@@ -5,9 +5,14 @@ if (process.env.NODE_ENV !== "production") {
 const required = ["SESSION_SECRET"];
 const missing = required.filter((key) => !process.env[key]);
 if (process.env.NODE_ENV === "production") {
-  for (const key of ["DATABASE_URL", "APP_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]) if (!process.env[key]) missing.push(key);
+  if (!process.env.DATABASE_URL && !process.env.SUPABASE_DATABASE_URL) missing.push("DATABASE_URL or SUPABASE_DATABASE_URL");
+  for (const key of ["APP_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]) if (!process.env[key]) missing.push(key);
   if (!process.env.APP_URL?.startsWith("https://")) console.error("APP_URL must use HTTPS in production");
-  if (!process.env.DATABASE_URL?.startsWith("postgres")) console.error("DATABASE_URL must use PostgreSQL in production");
+  const databaseUrl = process.env.SUPABASE_DATABASE_URL ?? process.env.DATABASE_URL;
+  if (!databaseUrl?.startsWith("postgres")) console.error("DATABASE_URL or SUPABASE_DATABASE_URL must use PostgreSQL in production");
+  const s3Ready = process.env.STORAGE_PROVIDER === "s3" && process.env.S3_BUCKET && process.env.S3_REGION;
+  const supabaseReady = process.env.STORAGE_PROVIDER === "supabase" && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.SUPABASE_STORAGE_BUCKET;
+  if (!s3Ready && !supabaseReady) missing.push("private document storage configuration");
 }
 if (missing.length) {
   console.error(`Missing environment variables: ${missing.join(", ")}`);
