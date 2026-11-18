@@ -72,7 +72,7 @@ npm run test:smoke
 4. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only. Set `STORAGE_PROVIDER=supabase` with a private Supabase bucket, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`, or configure S3-compatible storage.
    Configure `DOCUMENT_MAX_BYTES` and `DOCUMENT_QUOTA_BYTES` to control per-file and per-student storage usage.
 5. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
-6. Run `npm run test:smoke` against the deployed URL after release.
+6. Run `npm run test:smoke` against the deployed URL after release and confirm `/api/health` reports the expected payment mode (`disabled`, `test`, or `live`).
 
 The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.

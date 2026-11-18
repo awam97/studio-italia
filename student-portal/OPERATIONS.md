@@ -35,7 +35,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 6. Run `npm run typecheck` and `npm run build`.
 7. Deploy the container or Next.js standalone output.
 8. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.
-9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
+9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, the expected `payments` state (`disabled`, `test`, or `live`), and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
 10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`, then rerun the smoke test.
 11. Provision real Student and Advisor accounts with `npm run provision:user`, verify their access, back up the test database, and remove the demo dataset with the separately guarded `npm run purge:demo` command before opening the portal to real users.
 
