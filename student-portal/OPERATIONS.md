@@ -13,7 +13,7 @@
 For the current architecture, configure these server-side variables in the Vercel project (Production and Preview as appropriate):
 
 - `SUPABASE_DATABASE_URL` — pooled PostgreSQL connection string used by the application at runtime.
-- `MIGRATION_DATABASE_URL` — direct PostgreSQL connection string used by Prisma migrations; use Supabase’s direct database connection, not the transaction pooler.
+- `MIGRATION_DATABASE_URL` — direct PostgreSQL or Supabase session-pooler connection string used by Prisma migrations. Use port 5432; the session pooler is the IPv4-compatible option for Vercel builds. Do not use Supabase’s transaction pooler on port 6543 for migrations.
 - `MIGRATION_BASELINE_EXISTING_SCHEMA` — set to `1` for one production build only when the verified initial tables already exist but `_prisma_migrations` does not; the build marks the initial migration as applied and then runs the remaining migrations.
 - `MIGRATION_BASELINE_MIGRATION` — baseline migration name; keep the default unless the verified database baseline is different.
 - `SESSION_SECRET` — random value of at least 32 characters.
@@ -29,7 +29,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 1. Run `npm ci`.
 2. Run `npm run db:validate`.
 3. Run `npm run db:generate`.
-4. Production Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. Preview builds do not mutate the database. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `MIGRATION_DATABASE_URL` (direct PostgreSQL) and applies all committed migrations, including the messaging migration.
+4. Production Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. Preview builds do not mutate the database. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `MIGRATION_DATABASE_URL` (direct PostgreSQL or session pooler on port 5432) and applies all committed migrations, including the messaging migration.
 5. If an existing database contains the verified initial tables but no Prisma migration history, set `MIGRATION_BASELINE_EXISTING_SCHEMA=1` in Vercel Production for one successful build. Remove it afterward; future builds should run ordinary `prisma migrate deploy` without baselining.
 6. Run `npm run typecheck` and `npm run build`.
 7. Deploy the container or Next.js standalone output.

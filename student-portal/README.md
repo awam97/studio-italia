@@ -43,7 +43,7 @@ npm run db:validate
 npm run db:migrate -- --name initial_schema
 ```
 
-For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively. Set `MIGRATION_DATABASE_URL` to Supabase’s direct PostgreSQL connection (port 5432); keep the pooled `SUPABASE_DATABASE_URL` for application runtime queries. The wrapper passes the selected URL to Prisma without exposing it in logs.
+For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively. Set `MIGRATION_DATABASE_URL` to a direct PostgreSQL connection or Supabase’s IPv4-compatible session pooler (port 5432); keep the pooled `SUPABASE_DATABASE_URL` for application runtime queries. Do not use Supabase’s transaction pooler (port 6543) for Prisma migrations. The wrapper passes the selected URL to Prisma without exposing it in logs.
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 
