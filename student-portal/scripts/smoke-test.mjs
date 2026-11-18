@@ -18,6 +18,8 @@ async function login(email, password) {
 
 const health = await request("/api/health");
 assert(health.status === 200, "health check failed");
+const malformedLogin = await request("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: "{bad-json" });
+assert(malformedLogin.status === 400, "malformed login body was not rejected");
 const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
 assert(unauthenticatedDownload.status === 401, "document download is not protected");
 
@@ -34,6 +36,8 @@ const studentDocument = await request("/api/documents/document-32d1210a-dc4d-4cd
 assert(studentDocument.status === 200, "student document access failed");
 const invalidAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "not-a-date", endsAt: "not-a-date" }) });
 assert(invalidAppointment.status === 400, "appointment validation failed");
+const malformedAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: "{bad-json" });
+assert(malformedAppointment.status === 400, "malformed appointment body was not rejected");
 const invalidDurationAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T10:00:00+01:00", endsAt: "2026-11-20T11:00:00+01:00" }) });
 assert(invalidDurationAppointment.status === 400, "appointment duration validation failed");
 const studentAdvisorAccess = await request("/api/advisor/students", { headers: { cookie: studentCookie } });
