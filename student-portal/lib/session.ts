@@ -4,13 +4,22 @@ import { redirect } from "next/navigation";
 import type { Role } from "./roles";
 
 const cookieName = "studio-italia-session";
-const sessionSecret = process.env.SESSION_SECRET ?? "local-development-session-secret-change-before-launch";
 const sessionDurationSeconds = 60 * 60 * 8;
+const localSessionSecret = "local-development-session-secret-change-before-launch";
 
 type SessionPayload = { userId: string; role: Role; expiresAt: number };
 
+function getSessionSecret() {
+  const configuredSecret = process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!configuredSecret || configuredSecret.length < 32 || configuredSecret.includes("replace-with")) throw new Error("SESSION_SECRET is not configured for production");
+    return configuredSecret;
+  }
+  return configuredSecret ?? localSessionSecret;
+}
+
 function sign(value: string): string {
-  return createHmac("sha256", sessionSecret).update(value).digest("base64url");
+  return createHmac("sha256", getSessionSecret()).update(value).digest("base64url");
 }
 
 function encode(payload: SessionPayload): string {
@@ -26,6 +35,7 @@ function decode(token: string): SessionPayload | null {
   if (!valid) return null;
   try {
     const payload = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as SessionPayload;
+    if (!payload || typeof payload.userId !== "string" || !["student", "advisor_admin"].includes(payload.role) || !Number.isFinite(payload.expiresAt)) return null;
     return payload.expiresAt > Date.now() ? payload : null;
   } catch {
     return null;

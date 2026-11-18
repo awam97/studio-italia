@@ -46,6 +46,8 @@ const invalidDurationAppointment = await request("/api/student/appointments", { 
 assert(invalidDurationAppointment.status === 400, "appointment duration validation failed");
 const studentAdvisorAccess = await request("/api/advisor/students", { headers: { cookie: studentCookie } });
 assert(studentAdvisorAccess.status === 307 || studentAdvisorAccess.status === 401, "student accessed advisor API");
+const studentAdvisorPage = await request("/advisor", { headers: { cookie: studentCookie } });
+assert(studentAdvisorPage.status === 307 || studentAdvisorPage.status === 401, "student accessed advisor page");
 
 const advisorCookie = await login("advisor@studio-italia.local", "advisor123");
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
@@ -54,5 +56,9 @@ const advisorStudents = await request("/api/advisor/students", { headers: { cook
 assert(advisorStudents.status === 200, "advisor students API failed");
 const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });
 assert(advisorPaymentSimulator.status === 307 || advisorPaymentSimulator.status === 401, "advisor reached student payment API");
+const advisorStudentPage = await request("/student", { headers: { cookie: advisorCookie } });
+assert(advisorStudentPage.status === 307 || advisorStudentPage.status === 401, "advisor accessed student page");
+const malformedPhase = await request("/api/advisor/phases/phase-does-not-exist", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: "{bad-json" });
+assert(malformedPhase.status === 400, "malformed phase body was not rejected");
 
 console.log("Smoke test passed: health, authentication, roles, protected documents, payment ownership, notifications, and validation.");
