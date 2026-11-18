@@ -8,7 +8,7 @@ function getS3() {
 export async function uploadStoredDocument(key: string, body: Buffer, contentType: string) {
   const supabase = getSupabaseStorage();
   if (supabase) {
-    const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, { method: "POST", headers: { Authorization: `Bearer ${supabase.serviceKey}`, "Content-Type": contentType, "x-upsert": "false" }, body });
+    const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, { method: "POST", headers: { Authorization: `Bearer ${supabase.serviceKey}`, "Content-Type": contentType, "x-upsert": "false" }, body: new Uint8Array(body) });
     if (!response.ok) throw new Error(`Supabase Storage upload failed: ${response.status}`);
     return true;
   }
