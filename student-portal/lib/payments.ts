@@ -2,16 +2,28 @@ import Stripe from "stripe";
 
 export type PaymentMode = "local-test" | "stripe";
 
+function firstConfigured(...values: Array<string | undefined>) {
+  return values.find((value) => value?.trim())?.trim();
+}
+
+export function getConfiguredStripeSecretKey() {
+  return firstConfigured(process.env.STUDIO_ITALIA_STRIPE_SECRET_KEY, process.env.STRIPE_SECRET_KEY);
+}
+
+export function getConfiguredStripeWebhookSecret() {
+  return firstConfigured(process.env.STUDIO_ITALIA_STRIPE_WEBHOOK_SECRET, process.env.STRIPE_WEBHOOK_SECRET);
+}
+
 export function getPaymentMode(): PaymentMode {
   return isStripeConfigured() ? "stripe" : "local-test";
 }
 
 export function isStripeConfigured(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY?.startsWith("sk_") && process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"));
+  return Boolean(getConfiguredStripeSecretKey()?.startsWith("sk_") && getConfiguredStripeWebhookSecret()?.startsWith("whsec_"));
 }
 
 export function getStripeClient() {
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = getConfiguredStripeSecretKey();
   if (!secretKey?.startsWith("sk_")) return null;
   return new Stripe(secretKey, { apiVersion: "2026-10-28.endive" });
 }
@@ -46,7 +58,7 @@ export async function createStripeCheckoutSession(input: {
 
 export function constructStripeEvent(payload: string, signature: string) {
   const stripe = getStripeClient();
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const webhookSecret = getConfiguredStripeWebhookSecret();
   if (!stripe || !webhookSecret) return null;
   return stripe.webhooks.constructEvent(payload, signature, webhookSecret);
 }

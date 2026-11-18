@@ -93,8 +93,8 @@ export async function getDocumentAccess(documentId: string, userId: string, role
   return application?.studentId === userId ? document : null;
 }
 
-export async function getAdvisorStudents() {
-  if (process.env.NODE_ENV === "production") return (await getAdvisorWorkspace()).students;
+export async function getAdvisorStudents(advisorId = "advisor-001") {
+  if (process.env.NODE_ENV === "production") return (await getAdvisorWorkspace(advisorId)).students;
   const data = await readLocalData();
   return data.users.filter((user) => user.role === "student").map((student) => ({
     student,
@@ -315,18 +315,25 @@ export async function createPhasePayment(studentId: string) {
   return payment;
 }
 
-export async function failPhasePayment(paymentId: string, studentId: string) {
+export async function failPhasePayment(paymentId: string, studentId?: string) {
   if (process.env.NODE_ENV === "production") {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true } });
-    if (!payment || payment.application.studentId !== studentId || payment.status !== "PROCESSING") return null;
-    const updated = await prisma.payment.update({ where: { id: payment.id }, data: { status: "FAILED" } });
-    return { id: updated.id, status: updated.status };
+    if (!payment || (studentId && payment.application.studentId !== studentId) || payment.status !== "PROCESSING") return null;
+    const updated = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.payment.updateMany({ where: { id: payment.id, status: "PROCESSING" }, data: { status: "FAILED" } });
+      if (!claimed.count) return tx.payment.findUnique({ where: { id: payment.id } });
+      await tx.auditLog.create({ data: { actorId: payment.application.studentId, action: "PAYMENT_FAILED", entity: "Payment", entityId: payment.id } });
+      return tx.payment.findUnique({ where: { id: payment.id } });
+    });
+    return updated ? { id: updated.id, status: updated.status } : null;
   }
   const data = await readLocalData();
   const payment = data.payments.find((item) => item.id === paymentId);
-  const application = data.applications.find((item) => item.id === payment?.applicationId && item.studentId === studentId);
+  const application = data.applications.find((item) => item.id === payment?.applicationId);
+  if (studentId && application?.studentId !== studentId) return null;
   if (!payment || !application || payment.status !== "PROCESSING") return null;
   payment.status = "FAILED";
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application.studentId, action: "PAYMENT_FAILED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { id: payment.id, status: payment.status };
 }

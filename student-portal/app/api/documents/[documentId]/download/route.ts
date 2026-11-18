@@ -2,13 +2,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getDocumentAccess } from "../../../../../lib/local-repository";
-import { getSession } from "../../../../../lib/session";
+import { getAuthenticatedSession } from "../../../../../lib/session";
 import { isS3StorageConfigured, readStoredDocument } from "../../../../../lib/storage";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ documentId: string }> }) {
-  const session = await getSession();
+  const session = await getAuthenticatedSession();
   if (!session) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   const { documentId } = await params;
   const document = await getDocumentAccess(documentId, session.userId, session.role);

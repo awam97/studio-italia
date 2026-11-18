@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { prisma } from "./prisma";
 import type { Role } from "./roles";
 
 const cookieName = "studio-italia-session";
@@ -51,8 +52,16 @@ export async function getSession(): Promise<SessionPayload | null> {
   return token ? decode(token) : null;
 }
 
-export async function requireSession(expectedRole?: Role): Promise<SessionPayload> {
+export async function getAuthenticatedSession(): Promise<SessionPayload | null> {
   const session = await getSession();
+  if (!session || process.env.NODE_ENV !== "production") return session;
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true } });
+  const currentRole = user?.role === "STUDENT" ? "student" : user?.role === "ADVISOR_ADMIN" ? "advisor_admin" : null;
+  return currentRole === session.role ? session : null;
+}
+
+export async function requireSession(expectedRole?: Role): Promise<SessionPayload> {
+  const session = await getAuthenticatedSession();
   if (!session || (expectedRole && session.role !== expectedRole)) redirect("/login");
   return session;
 }

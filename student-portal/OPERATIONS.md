@@ -19,6 +19,7 @@ For the current architecture, configure these server-side variables in the Verce
 - `SESSION_SECRET` — random value of at least 32 characters.
 - `APP_URL` — the public HTTPS application URL.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` — optional until online payments are enabled; set both together.
+- `STUDIO_ITALIA_STRIPE_SECRET_KEY` and `STUDIO_ITALIA_STRIPE_WEBHOOK_SECRET` — optional account-specific overrides. Set both when Vercel’s managed Stripe integration is connected to a different sandbox; the application prefers these values over managed `STRIPE_*` variables.
 - `STORAGE_PROVIDER=supabase`.
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`.
 
@@ -44,7 +45,7 @@ Without Stripe, the application can launch for onboarding, documents, appointmen
 1. Sign in to the [Stripe Dashboard](https://dashboard.stripe.com/webhooks) and create a webhook endpoint for `https://studio-italia.vercel.app/api/stripe/webhook`.
 2. Subscribe the endpoint to `checkout.session.completed`.
 3. Copy the endpoint's signing secret (`whsec_...`) into the Vercel Production variable `STRIPE_WEBHOOK_SECRET`.
-4. Keep `STRIPE_SECRET_KEY` as the server-side secret key (`sk_test_...` for testing or `sk_live_...` for live payments). Do not use a publishable key or `STRIPE_MCP_KEY` for this variable.
+4. Keep `STRIPE_SECRET_KEY` as the server-side secret key (`sk_test_...` for testing or `sk_live_...` for live payments). If the Vercel-managed Stripe connection points to another sandbox, use the `STUDIO_ITALIA_STRIPE_*` overrides instead. Do not use a publishable key or `STRIPE_MCP_KEY` for the server secret.
 5. Redeploy the Production deployment and verify `/api/health` returns `status: "ok"`; do not test with a real payment until the webhook is receiving signed events.
 
 ## Rollback

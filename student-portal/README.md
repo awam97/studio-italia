@@ -90,6 +90,8 @@ See [LEARNING.md](./LEARNING.md) for the guided explanation of the architecture 
 
 Payments run in local test mode during development when Stripe is not configured. In production,
 online checkout remains unavailable until both Stripe secrets are configured.
+When Vercel’s managed Stripe integration is connected to another sandbox, set the account-specific
+`STUDIO_ITALIA_STRIPE_SECRET_KEY` and `STUDIO_ITALIA_STRIPE_WEBHOOK_SECRET` overrides; these take precedence.
 The server creates Stripe Checkout Sessions and only activates the next application phase
 after the signed `checkout.session.completed` webhook is received. The local completion
 endpoint is disabled when `NODE_ENV=production`.
