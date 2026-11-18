@@ -13,6 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ doc
   const { documentId } = await params;
   const document = await getDocumentAccess(documentId, session.userId, session.role);
   if (!document?.storageKey) return NextResponse.json({ error: "Document not found" }, { status: 404 });
+  if (process.env.NODE_ENV === "production" && !isS3StorageConfigured()) return NextResponse.json({ error: "Document storage is not configured" }, { status: 503 });
 
   if (isS3StorageConfigured()) {
     const file = await readStoredDocument(document.storageKey);

@@ -19,7 +19,8 @@ function matchesFileSignature(type: string, bytes: Buffer) {
 
 export async function POST(request: Request) {
   const session = await requireSession("student");
-  const form = await request.formData();
+  let form: FormData;
+  try { form = await request.formData(); } catch { return NextResponse.json({ error: "Invalid multipart form" }, { status: 400 }); }
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
