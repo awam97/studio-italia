@@ -5,6 +5,18 @@ import { prisma } from "./prisma";
 
 export type LocalRole = "student" | "advisor_admin";
 
+export type PortalMessage = {
+  id: string;
+  applicationId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: LocalRole;
+  recipientId: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+};
+
 export type LocalData = {
   users: Array<{ id: string; name: string; email: string; role: LocalRole }>;
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; destination: string; progress: number }>;
@@ -13,6 +25,7 @@ export type LocalData = {
   appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
   phases: Array<{ id: string; applicationId: string; name: string; order: number; status: "LOCKED" | "CURRENT" | "COMPLETED"; priceCents: number }>;
   payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; createdAt: string; paidAt?: string }>;
+  messages: Array<{ id: string; applicationId: string; senderId: string; recipientId: string; body: string; read: boolean; createdAt: string }>;
   auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
 };
 
@@ -352,6 +365,76 @@ export async function getUserNotifications(userId: string) {
   if (process.env.NODE_ENV === "production") return prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }).then((items) => items.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })));
   const data = await readLocalData();
   return data.notifications.filter((notification) => notification.userId === userId).sort((a, b) => b.id.localeCompare(a.id));
+}
+
+function mapLocalMessage(message: LocalData["messages"][number], data: LocalData): PortalMessage {
+  const sender = data.users.find((user) => user.id === message.senderId);
+  return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: sender?.name ?? "Portal user", senderRole: sender?.role ?? "student", recipientId: message.recipientId, body: message.body, read: message.read, createdAt: message.createdAt };
+}
+
+export async function getStudentMessages(studentId: string): Promise<PortalMessage[]> {
+  if (process.env.NODE_ENV === "production") {
+    const application = await prisma.application.findFirst({ where: { studentId } });
+    if (!application) return [];
+    const messages = await prisma.message.findMany({ where: { applicationId: application.id }, include: { sender: true }, orderBy: { createdAt: "asc" } });
+    return messages.map((message) => ({ id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: Boolean(message.readAt), createdAt: message.createdAt.toISOString() }));
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === studentId);
+  return application ? data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) : [];
+}
+
+export async function getAdvisorConversations(advisorId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const applications = await prisma.application.findMany({ where: { advisorId }, include: { student: true, messages: { include: { sender: true }, orderBy: { createdAt: "asc" } } }, orderBy: { updatedAt: "desc" } });
+    return applications.map((application) => ({ applicationId: application.id, student: { id: application.student.id, name: application.student.name, email: application.student.email }, messages: application.messages.map((message) => ({ id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" as const : "advisor_admin" as const, recipientId: message.recipientId, body: message.body, read: Boolean(message.readAt), createdAt: message.createdAt.toISOString() })) }));
+  }
+  const data = await readLocalData();
+  return data.applications.filter((application) => application.advisorId === advisorId).map((application) => {
+    const student = data.users.find((user) => user.id === application.studentId);
+    return { applicationId: application.id, student: { id: student?.id ?? application.studentId, name: student?.name ?? "Student", email: student?.email ?? "" }, messages: data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
+  });
+}
+
+export async function sendApplicationMessage(input: { senderId: string; role: LocalRole; applicationId?: string; body: string }): Promise<PortalMessage | null> {
+  if (process.env.NODE_ENV === "production") {
+    const application = input.role === "student"
+      ? await prisma.application.findFirst({ where: { studentId: input.senderId, advisorId: { not: null } } })
+      : input.applicationId ? await prisma.application.findFirst({ where: { id: input.applicationId, advisorId: input.senderId } }) : null;
+    if (!application || !application.advisorId) return null;
+    const recipientId = input.role === "student" ? application.advisorId : application.studentId;
+    const message = await prisma.message.create({ data: { applicationId: application.id, senderId: input.senderId, recipientId, body: input.body }, include: { sender: true } });
+    await prisma.notification.create({ data: { userId: recipientId, title: "New portal message", message: input.role === "student" ? "A student sent you a new message." : "Your advisor replied to your message." } });
+    await prisma.auditLog.create({ data: { actorId: input.senderId, action: "MESSAGE_SENT", entity: "Message", entityId: message.id } });
+    return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: false, createdAt: message.createdAt.toISOString() };
+  }
+  const data = await readLocalData();
+  const application = input.role === "student"
+    ? data.applications.find((item) => item.studentId === input.senderId && item.advisorId)
+    : input.applicationId ? data.applications.find((item) => item.id === input.applicationId && item.advisorId === input.senderId) : undefined;
+  if (!application) return null;
+  const recipientId = input.role === "student" ? application.advisorId : application.studentId;
+  const message = { id: `message-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, applicationId: application.id, senderId: input.senderId, recipientId, body: input.body, read: false, createdAt: new Date().toISOString() };
+  data.messages.push(message);
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: recipientId, title: "New portal message", message: input.role === "student" ? "A student sent you a new message." : "Your advisor replied to your message.", read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: input.senderId, action: "MESSAGE_SENT", entity: "Message", entityId: message.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return mapLocalMessage(message, data);
+}
+
+export async function markMessageRead(messageId: string, userId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const message = await prisma.message.findFirst({ where: { id: messageId, recipientId: userId }, include: { sender: true } });
+    if (!message) return null;
+    const updated = await prisma.message.update({ where: { id: message.id }, data: { readAt: new Date() } });
+    return { id: updated.id, applicationId: updated.applicationId, senderId: updated.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" as const : "advisor_admin" as const, recipientId: updated.recipientId, body: updated.body, read: true, createdAt: updated.createdAt.toISOString() };
+  }
+  const data = await readLocalData();
+  const message = data.messages.find((item) => item.id === messageId && item.recipientId === userId);
+  if (!message) return null;
+  message.read = true;
+  await saveLocalData(data);
+  return mapLocalMessage(message, data);
 }
 
 export async function markNotificationRead(userId: string, notificationId: string) {

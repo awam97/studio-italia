@@ -45,7 +45,7 @@ For an existing production database, use `npm run db:deploy` to apply committed 
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 
-The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, notifications, and audit logs.
+The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, and audit logs.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 

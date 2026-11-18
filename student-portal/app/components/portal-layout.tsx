@@ -17,6 +17,7 @@ const advisorNavigation = [
   ["Students", "/advisor/students", "♙"],
   ["Documents", "/advisor/documents", "▣"],
   ["Appointments", "/advisor/appointments", "◷"],
+  ["Messages", "/advisor/messages", "✉"],
   ["Activity", "/advisor/activity", "◌"],
 ] as const;
 

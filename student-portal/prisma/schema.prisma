@@ -62,6 +62,8 @@ model User {
   advisorAppointments Appointment[] @relation("AdvisorAppointments")
   notifications Notification[]
   auditLogs      AuditLog[]
+  sentMessages   Message[]      @relation("SentMessages")
+  receivedMessages Message[]    @relation("ReceivedMessages")
 }
 
 model Application {
@@ -78,6 +80,7 @@ model Application {
   documents   Document[]
   appointments Appointment[]
   payments    Payment[]
+  messages    Message[]
 
   @@index([studentId])
   @@index([advisorId])
@@ -161,6 +164,22 @@ model Notification {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt])
+}
+
+model Message {
+  id            String      @id @default(cuid())
+  applicationId String
+  senderId      String
+  recipientId   String
+  body          String
+  readAt        DateTime?
+  createdAt     DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  sender        User        @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient     User        @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@index([recipientId, readAt])
 }
 
 model AuditLog {

@@ -36,6 +36,12 @@ for (const path of ["/student", "/student/journey", "/student/documents", "/stud
   const page = await request(path, { headers: { cookie: studentCookie } });
   assert(page.status === 200, `student page failed: ${path}`);
 }
+const studentMessages = await request("/api/messages", { headers: { cookie: studentCookie } });
+assert(studentMessages.status === 200, "student messages failed");
+const invalidMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ body: "" }) });
+assert(invalidMessage.status === 400, "empty message was accepted");
+const crossSiteMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ body: "Hello" }) });
+assert(crossSiteMessage.status === 403, "cross-site message request was not rejected");
 const studentNotifications = await request("/api/notifications", { headers: { cookie: studentCookie } });
 assert(studentNotifications.status === 200, "student notifications failed");
 const studentOverviewResponse = await request("/api/student/overview", { headers: { cookie: studentCookie } });
@@ -65,12 +71,14 @@ assert(studentAdvisorPage.status === 307 || studentAdvisorPage.status === 401, "
 const advisorCookie = await login("advisor@studio-italia.local", "advisor123");
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
 assert(advisorPage.status === 200, "advisor page failed");
-for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/activity", "/notifications"]) {
+for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
 const advisorStudents = await request("/api/advisor/students", { headers: { cookie: advisorCookie } });
 assert(advisorStudents.status === 200, "advisor students API failed");
+const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });
+assert(advisorMessages.status === 200, "advisor messages failed");
 const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });
 assert(advisorPaymentSimulator.status === 307 || advisorPaymentSimulator.status === 401, "advisor reached student payment API");
 const advisorStudentPage = await request("/student", { headers: { cookie: advisorCookie } });

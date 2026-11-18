@@ -62,6 +62,17 @@
       "read": false
     }
   ],
+  "messages": [
+    {
+      "id": "message-001",
+      "applicationId": "application-001",
+      "senderId": "advisor-001",
+      "recipientId": "student-001",
+      "body": "Welcome, Amina. I am here if you have questions about the visa application phase.",
+      "read": false,
+      "createdAt": "2026-11-18T09:00:00.000Z"
+    }
+  ],
   "appointments": [
     {
       "id": "appointment-1794954347083",

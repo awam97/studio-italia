@@ -85,6 +85,12 @@ async function main() {
     create: { id: "demo-payment-phase-3", applicationId: application.id, phaseId: phaseThree.id, amountCents: 49000, currency: "EUR", status: "PAID", paidAt: new Date() },
   });
 
+  await prisma.message.upsert({
+    where: { id: "demo-message-001" },
+    update: { applicationId: application.id, senderId: advisor.id, recipientId: student.id, body: "Welcome, Amina. I am here if you have questions about the visa application phase." },
+    create: { id: "demo-message-001", applicationId: application.id, senderId: advisor.id, recipientId: student.id, body: "Welcome, Amina. I am here if you have questions about the visa application phase." },
+  });
+
   const appointmentStart = new Date();
   appointmentStart.setDate(appointmentStart.getDate() + 1);
   while (appointmentStart.getDay() === 0 || appointmentStart.getDay() === 6) appointmentStart.setDate(appointmentStart.getDate() + 1);

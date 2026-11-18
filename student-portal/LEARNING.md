@@ -17,6 +17,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 | Data access | `lib/local-repository.ts` | Repository separation and local/production adapters |
 | Production database | `prisma/schema.prisma`, `prisma/migrations` | PostgreSQL models, relations, indexes, and migrations |
 | File storage | `lib/storage.ts`, `app/api/student/documents/upload` | Private object storage and file validation |
+| Student communication | `app/components/message-thread.tsx`, `app/api/messages` | Role-scoped conversations, notifications, and audit logs |
 | API boundaries | `app/api/**/route.ts` | Request validation, authorization, status codes, and audit logs |
 | Verification | `scripts/smoke-test.mjs` | End-to-end API checks and security regression tests |
 
@@ -27,7 +28,8 @@ This project is intentionally structured as a learning path. The approved LTR wi
 3. Compare `app/student/page.tsx` and `app/advisor/page.tsx` to see how role-specific server pages consume repository data.
 4. Trace one document upload from `app/student/documents/upload-form.tsx` to the upload route, storage adapter, database record, notification, and advisor review.
 5. Trace appointment selection in `app/student/appointments/appointment-picker.tsx` to the booking API and conflict check.
-6. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
+6. Trace a message from `app/student/messages` to `app/api/messages`, the recipient notification, and the advisor conversation view.
+7. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
 
 ## Development loop
 
