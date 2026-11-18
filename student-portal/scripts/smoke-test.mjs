@@ -55,6 +55,8 @@ const malformedAppointment = await request("/api/student/appointments", { method
 assert(malformedAppointment.status === 400, "malformed appointment body was not rejected");
 const invalidDurationAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T10:00:00+01:00", endsAt: "2026-11-20T11:00:00+01:00" }) });
 assert(invalidDurationAppointment.status === 400, "appointment duration validation failed");
+const unpublishedAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T09:15:00+01:00", endsAt: "2026-11-20T09:45:00+01:00" }) });
+assert(unpublishedAppointmentSlot.status === 400, "unpublished appointment slot was accepted");
 const studentAdvisorAccess = await request("/api/advisor/students", { headers: { cookie: studentCookie } });
 assert(studentAdvisorAccess.status === 307 || studentAdvisorAccess.status === 401, "student accessed advisor API");
 const studentAdvisorPage = await request("/advisor", { headers: { cookie: studentCookie } });

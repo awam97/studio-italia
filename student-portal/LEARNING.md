@@ -27,7 +27,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 3. Compare `app/student/page.tsx` and `app/advisor/page.tsx` to see how role-specific server pages consume repository data.
 4. Trace one document upload from `app/student/documents/upload-form.tsx` to the upload route, storage adapter, database record, notification, and advisor review.
 5. Trace appointment selection in `app/student/appointments/appointment-picker.tsx` to the booking API and conflict check.
-6. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe is intentionally deferred, while local test completion remains available only in development.
+6. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
 
 ## Development loop
 
@@ -60,6 +60,7 @@ It creates the two demo accounts plus representative phases, documents, appointm
 - Keep page rendering, interactive client behavior, API handlers, and repository/database access separate.
 - Treat every role boundary as a server-side authorization rule; hiding a link is not security.
 - Keep uploaded documents private and validate both declared MIME type and file signature.
+- Define appointment slots once in `lib/appointments.ts` so the calendar and server-side booking validation use the same Rome-time rules.
 - Do not expose service-role, database, session, or payment secrets to browser code.
 - Add a regression check when fixing a security or validation bug.
 - Commit one coherent change at a time and verify it before pushing to `main`.
