@@ -13,13 +13,15 @@ export async function POST() {
   const payment = await createPhasePayment(session.userId);
   if (!payment) return NextResponse.json({ error: "No payable phase is available" }, { status: 409 });
   if (getPaymentMode() === "stripe") {
+    const phase = (await getStudentPayments(session.userId)).phases.find((item) => item.id === payment.phaseId);
     const checkout = await createStripeCheckoutSession({
       paymentId: payment.id,
       amountCents: payment.amountCents,
       currency: payment.currency,
       studentEmail: (await getLocalUser(session.userId))?.email ?? "student@example.com",
-      phaseName: payment.phaseId,
+      phaseName: phase?.name ?? "Application phase",
     });
+    if (!checkout?.url) return NextResponse.json({ error: "Unable to create secure checkout session" }, { status: 502 });
     return NextResponse.json({ payment, mode: "stripe", checkoutUrl: checkout?.url, message: "Secure checkout created" }, { status: 201 });
   }
   return NextResponse.json({ payment, mode: "local-test", message: "Payment created in local test mode" }, { status: 201 });
