@@ -27,7 +27,7 @@ The normal development loop is:
 3. Run `npm run test:smoke` with the local server running to check the main role and security flows.
 4. Commit and push to `main`; Vercel deploys the `student-portal` root automatically.
 
-The production build regenerates Prisma Client before compiling Next.js. On Vercel production builds, it also applies committed Prisma migrations before the build; preview builds do not change the database. Local builds keep using the JSON fallback unless a migration is run explicitly.
+The production build regenerates Prisma Client and validates the production environment before compiling Next.js. On Vercel production builds, it also applies committed Prisma migrations before the build; preview builds do not change the database. Local builds keep using the JSON fallback unless a migration is run explicitly.
 
 The UI remains the approved LTR wireframe. Server components load protected data, client components handle interactive actions, and repository functions keep database access separate from route handlers.
 
@@ -64,7 +64,7 @@ npm run test:smoke
 
 1. Use PostgreSQL for `DATABASE_URL` and run the Prisma migration in the deployment environment.
 2. Set a random `SESSION_SECRET` with at least 32 characters.
-3. Set an HTTPS `APP_URL`. Stripe is optional during the initial launch; when payments are enabled, configure both Stripe secrets and the webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
+3. Set an HTTPS `APP_URL`. Stripe is optional during the initial launch; when payments are enabled, configure both Stripe secrets and the webhook endpoint at `/api/stripe/webhook` for Checkout completion, expiry, and asynchronous payment success/failure events.
 4. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only. Set `STORAGE_PROVIDER=supabase` with a private Supabase bucket, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`, or configure S3-compatible storage.
    Configure `DOCUMENT_MAX_BYTES` and `DOCUMENT_QUOTA_BYTES` to control per-file and per-student storage usage.
 5. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.

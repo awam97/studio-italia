@@ -29,21 +29,21 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 
 1. Run `npm ci`.
 2. Run `npm run db:validate`.
-3. Run `npm run db:generate`.
+3. Run `npm run db:generate`. Production builds also run `npm run check:env` automatically before compiling, so missing database, HTTPS, storage, session, or Stripe settings fail the deployment early.
 4. Production Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. Preview builds do not mutate the database. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `MIGRATION_DATABASE_URL` (direct PostgreSQL or session pooler on port 5432) and applies all committed migrations, including the messaging migration.
 5. If an existing database contains the verified initial tables but no Prisma migration history, set `MIGRATION_BASELINE_EXISTING_SCHEMA=1` in Vercel Production for one successful build. Remove it afterward; future builds should run ordinary `prisma migrate deploy` without baselining.
 6. Run `npm run typecheck` and `npm run build`.
 7. Deploy the container or Next.js standalone output.
 8. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.
 9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
-10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed` and rerun the smoke test.
+10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`, then rerun the smoke test.
 
 Without Stripe, the application can launch for onboarding, documents, appointments, notifications, and advisor workflows. The payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured.
 
 ### Enable Stripe payments
 
 1. Sign in to the [Stripe Dashboard](https://dashboard.stripe.com/webhooks) and create a webhook endpoint for `https://studio-italia.vercel.app/api/stripe/webhook`.
-2. Subscribe the endpoint to `checkout.session.completed`.
+2. Subscribe the endpoint to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`.
 3. Copy the endpoint's signing secret (`whsec_...`) into the Vercel Production variable `STRIPE_WEBHOOK_SECRET`.
 4. Keep `STRIPE_SECRET_KEY` as the server-side secret key (`sk_test_...` for testing or `sk_live_...` for live payments). If the Vercel-managed Stripe connection points to another sandbox, use the `STUDIO_ITALIA_STRIPE_*` overrides instead. Do not use a publishable key or `STRIPE_MCP_KEY` for the server secret.
 5. Redeploy the Production deployment and verify `/api/health` returns `status: "ok"`; do not test with a real payment until the webhook is receiving signed events.

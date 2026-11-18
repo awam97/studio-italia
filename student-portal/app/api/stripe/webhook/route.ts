@@ -5,6 +5,12 @@ import { constructStripeEvent } from "../../../../lib/payments";
 
 export const runtime = "nodejs";
 
+function getPaymentCheckoutSession(event: Stripe.Event) {
+  const session = event.data.object as Stripe.Checkout.Session;
+  const paymentId = session.metadata?.paymentId;
+  return session.mode === "payment" && typeof paymentId === "string" ? { session, paymentId } : null;
+}
+
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
   if (!signature) return NextResponse.json({ error: "Missing Stripe signature" }, { status: 400 });
@@ -14,13 +20,11 @@ export async function POST(request: Request) {
   if (!event) return NextResponse.json({ error: "Stripe webhook is not configured" }, { status: 503 });
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const paymentId = session.metadata?.paymentId;
-    if (paymentId && session.payment_status === "paid") await completePhasePayment(paymentId, undefined, { providerRef: session.id, amountCents: session.amount_total ?? undefined, currency: session.currency ?? undefined });
+    const checkout = getPaymentCheckoutSession(event);
+    if (checkout?.session.payment_status === "paid") await completePhasePayment(checkout.paymentId, undefined, { providerRef: checkout.session.id, amountCents: checkout.session.amount_total ?? undefined, currency: checkout.session.currency ?? undefined });
   } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const paymentId = session.metadata?.paymentId;
-    if (paymentId) await failPhasePayment(paymentId);
+    const checkout = getPaymentCheckoutSession(event);
+    if (checkout) await failPhasePayment(checkout.paymentId);
   }
 
   return NextResponse.json({ received: true });

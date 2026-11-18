@@ -11,13 +11,17 @@ async function request(path, options = {}) {
 async function login(email, password) {
   const response = await request("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
   assert(response.status === 200, `login failed for ${email}`);
-  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  const setCookie = response.headers.get("set-cookie") ?? "";
+  assert(/HttpOnly/i.test(setCookie) && /SameSite=Lax/i.test(setCookie), `secure session cookie flags missing for ${email}`);
+  const cookie = setCookie.split(";")[0];
   assert(cookie, `session cookie missing for ${email}`);
   return cookie;
 }
 
 const health = await request("/api/health");
 assert(health.status === 200, "health check failed");
+assert(health.headers.get("cache-control")?.includes("no-store"), "health response is cacheable");
+assert(health.headers.get("x-content-type-options") === "nosniff", "security headers are missing");
 const missingStripeSignature = await request("/api/stripe/webhook", { method: "POST", body: "{}" });
 assert(missingStripeSignature.status === 400, "Stripe webhook accepted a request without a signature");
 const unconfiguredStripe = await request("/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": "test-signature" }, body: "{}" });
@@ -55,6 +59,7 @@ const invalidDocument = await request("/api/student/documents/upload", { method:
 assert(invalidDocument.status === 415, "document signature validation failed");
 const studentDocument = await request(`/api/documents/${documentId}/download`, { headers: { cookie: studentCookie } });
 assert(storedDocument ? studentDocument.status === 200 : studentDocument.status === 404, "student document access failed");
+assert(studentDocument.headers.get("cache-control")?.includes("no-store"), "document response is cacheable");
 const invalidAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "not-a-date", endsAt: "not-a-date" }) });
 assert(invalidAppointment.status === 400, "appointment validation failed");
 const malformedAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: "{bad-json" });

@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 function getStorageProvider() { return process.env.STORAGE_PROVIDER ?? "local"; }
 function getS3() {
@@ -17,6 +17,23 @@ export async function uploadStoredDocument(key: string, body: Buffer, contentTyp
   await s3.client.send(new PutObjectCommand({ Bucket: s3.bucket, Key: key, Body: body, ContentType: contentType, ServerSideEncryption: "AES256" }));
   return true;
 }
+
+export async function deleteStoredDocument(key: string) {
+  const supabase = getSupabaseStorage();
+  if (supabase) {
+    const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${supabase.serviceKey}` },
+    });
+    if (!response.ok && response.status !== 404) throw new Error(`Supabase Storage delete failed: ${response.status}`);
+    return true;
+  }
+  const s3 = getS3();
+  if (!s3) return false;
+  await s3.client.send(new DeleteObjectCommand({ Bucket: s3.bucket, Key: key }));
+  return true;
+}
+
 export async function readStoredDocument(key: string) {
   const supabase = getSupabaseStorage();
   if (supabase) {

@@ -4,27 +4,26 @@ export default function HomePage() {
   return (
     <main className="phase-page">
       <div className="phase-card">
-        <span className="eyebrow">Studio Italia · Phase 1</span>
-        <h1>Student portal foundation</h1>
+        <span className="eyebrow">Studio Italia · Student portal</span>
+        <h1>Your Italy study journey, in one place</h1>
         <p>
-          The local TypeScript application is ready for the next implementation phase.
-          The visual design will follow the committed LTR Figma screens.
+          Track your application, share documents, book advisor calls, and activate each phase securely.
         </p>
 
         <section className="roles" aria-labelledby="roles-title">
-          <h2 id="roles-title">Initial roles</h2>
+          <h2 id="roles-title">Secure workspaces</h2>
           <div className="role-grid">
             {roles.map((role) => (
               <div className="role-card" key={role}>
                 <strong>{role}</strong>
-                <span>Authentication and permissions will be added in Phase 2.</span>
+                <span>Role-based access to the right tools, updates, and next actions.</span>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="status">✓ TypeScript strict mode enabled</div>
-        <a className="primary-button link-button" href="/login">Open Phase 2 login</a>
+        <div className="status">✓ Secure access and application tracking enabled</div>
+        <a className="primary-button link-button" href="/login">Sign in to the portal</a>
       </div>
     </main>
   );

@@ -1,11 +1,11 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { addDocument, getStudentApplication, getStudentOverview } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
 import { isSameOrigin } from "../../../../../lib/security";
-import { isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
+import { deleteStoredDocument, isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
 const maxBytes = Number(process.env.DOCUMENT_MAX_BYTES ?? 5 * 1024 * 1024);
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
-  if (file.size > maxBytes) return NextResponse.json({ error: "The file must be smaller than 5 MB" }, { status: 413 });
+  if (file.size > maxBytes) return NextResponse.json({ error: `The file must be smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB` }, { status: 413 });
 
   const application = await getStudentApplication(session.userId);
   if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -43,6 +43,16 @@ export async function POST(request: Request) {
   if (isS3StorageConfigured()) await uploadStoredDocument(storageKey, bytes, file.type);
   else { await mkdir(storageDirectory, { recursive: true }); await writeFile(path.join(storageDirectory, storageKey), bytes); }
 
-  await addDocument({ id: `document-${randomUUID()}`, applicationId, uploadedById: session.userId, name: file.name, storageKey, mimeType: file.type, sizeBytes: file.size, status: "PENDING_REVIEW" });
+  try {
+    await addDocument({ id: `document-${randomUUID()}`, applicationId, uploadedById: session.userId, name: file.name, storageKey, mimeType: file.type, sizeBytes: file.size, status: "PENDING_REVIEW" });
+  } catch (error) {
+    try {
+      if (isS3StorageConfigured()) await deleteStoredDocument(storageKey);
+      else await unlink(path.join(storageDirectory, storageKey));
+    } catch {
+      // Preserve the original database error; cleanup can be reconciled by operations tooling.
+    }
+    throw error;
+  }
   return NextResponse.json({ success: true, status: "PENDING_REVIEW", name: file.name }, { status: 201 });
 }
