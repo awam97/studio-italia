@@ -27,9 +27,13 @@ jobs:
         run: npm run db:generate
       - name: Validate Prisma schema
         run: npm run db:validate
+      - name: Validate operational scripts
+        run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Type check
         run: npm run typecheck
       - name: Production build
         run: npm run build
       - name: Validate development environment
         run: npm run check:env
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
