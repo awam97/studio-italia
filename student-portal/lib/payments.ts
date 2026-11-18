@@ -3,12 +3,16 @@ import Stripe from "stripe";
 export type PaymentMode = "local-test" | "stripe";
 
 export function getPaymentMode(): PaymentMode {
-  return process.env.STRIPE_SECRET_KEY ? "stripe" : "local-test";
+  return isStripeConfigured() ? "stripe" : "local-test";
+}
+
+export function isStripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY?.startsWith("sk_") && process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"));
 }
 
 export function getStripeClient() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
-  if (!secretKey) return null;
+  if (!secretKey?.startsWith("sk_")) return null;
   return new Stripe(secretKey, { apiVersion: "2026-10-28.endive" });
 }
 

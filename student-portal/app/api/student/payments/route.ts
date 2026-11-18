@@ -10,6 +10,9 @@ export async function GET() {
 
 export async function POST() {
   const session = await requireSession("student");
+  if (process.env.NODE_ENV === "production" && getPaymentMode() !== "stripe") {
+    return NextResponse.json({ error: "Online payments are not enabled yet" }, { status: 503 });
+  }
   const payment = await createPhasePayment(session.userId);
   if (!payment) return NextResponse.json({ error: "No payable phase is available" }, { status: 409 });
   if (getPaymentMode() === "stripe") {

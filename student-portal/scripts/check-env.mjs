@@ -6,7 +6,9 @@ const required = ["SESSION_SECRET"];
 const missing = required.filter((key) => !process.env[key]);
 if (process.env.NODE_ENV === "production") {
   if (!process.env.DATABASE_URL && !process.env.SUPABASE_DATABASE_URL) missing.push("DATABASE_URL or SUPABASE_DATABASE_URL");
-  for (const key of ["APP_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]) if (!process.env[key]) missing.push(key);
+  if (!process.env.APP_URL) missing.push("APP_URL");
+  const stripeConfigured = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_WEBHOOK_SECRET;
+  if (stripeConfigured && (!process.env.STRIPE_SECRET_KEY?.startsWith("sk_") || !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_"))) missing.push("complete Stripe configuration or remove Stripe variables until payments are enabled");
   if (!process.env.APP_URL?.startsWith("https://")) console.error("APP_URL must use HTTPS in production");
   const databaseUrl = process.env.SUPABASE_DATABASE_URL ?? process.env.DATABASE_URL;
   if (!databaseUrl?.startsWith("postgres")) console.error("DATABASE_URL or SUPABASE_DATABASE_URL must use PostgreSQL in production");

@@ -62,12 +62,11 @@ npm run test:smoke
 
 1. Use PostgreSQL for `DATABASE_URL` and run the Prisma migration in the deployment environment.
 2. Set a random `SESSION_SECRET` with at least 32 characters.
-3. Set an HTTPS `APP_URL` and configure both Stripe secrets.
-4. Configure the Stripe webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
-5. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only. Set `STORAGE_PROVIDER=supabase` with a private Supabase bucket, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`, or configure S3-compatible storage.
+3. Set an HTTPS `APP_URL`. Stripe is optional during the initial launch; when payments are enabled, configure both Stripe secrets and the webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`.
+4. Store uploaded documents in managed private object storage before launch; the local filesystem is development-only. Set `STORAGE_PROVIDER=supabase` with a private Supabase bucket, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`, or configure S3-compatible storage.
    Configure `DOCUMENT_MAX_BYTES` and `DOCUMENT_QUOTA_BYTES` to control per-file and per-student storage usage.
-6. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
-7. Run `npm run test:smoke` against the deployed URL after release.
+5. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
+6. Run `npm run test:smoke` against the deployed URL after release.
 
 The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.
@@ -85,8 +84,8 @@ See [OPERATIONS.md](./OPERATIONS.md) for the release and rollback runbook.
 
 ## Payment integration
 
-Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, configure
-`APP_URL`, `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET` in the server environment.
+Payments run in local test mode during development when Stripe is not configured. In production,
+online checkout remains unavailable until both Stripe secrets are configured.
 The server creates Stripe Checkout Sessions and only activates the next application phase
 after the signed `checkout.session.completed` webhook is received. The local completion
 endpoint is disabled when `NODE_ENV=production`.
