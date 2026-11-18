@@ -149,6 +149,27 @@ export async function getStudentAppointments(studentId: string) {
   return data.appointments.filter((appointment) => appointment.studentId === studentId && appointment.status === "BOOKED");
 }
 
+export async function cancelAppointment(appointmentId: string, studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const appointment = await prisma.appointment.findFirst({ where: { id: appointmentId, studentId, status: "BOOKED" } });
+    if (!appointment) return { error: "Appointment not found" as const };
+    if (appointment.startsAt.getTime() - Date.now() < 24 * 60 * 60 * 1000) return { error: "Appointments can only be cancelled 24 hours in advance" as const };
+    const updated = await prisma.appointment.update({ where: { id: appointment.id }, data: { status: "CANCELLED" } });
+    await prisma.notification.create({ data: { userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call." } });
+    await prisma.auditLog.create({ data: { actorId: studentId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id } });
+    return { appointment: { id: updated.id, applicationId: updated.applicationId, studentId: updated.studentId, advisorId: updated.advisorId, startsAt: updated.startsAt.toISOString(), endsAt: updated.endsAt.toISOString(), status: updated.status } };
+  }
+  const data = await readLocalData();
+  const appointment = data.appointments.find((item) => item.id === appointmentId && item.studentId === studentId && item.status === "BOOKED");
+  if (!appointment) return { error: "Appointment not found" as const };
+  if (new Date(appointment.startsAt).getTime() - Date.now() < 24 * 60 * 60 * 1000) return { error: "Appointments can only be cancelled 24 hours in advance" as const };
+  appointment.status = "CANCELLED";
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call.", read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: studentId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { appointment };
+}
+
 export async function bookAppointment(input: { studentId: string; startsAt: string; endsAt: string }) {
   if (process.env.NODE_ENV === "production") {
     const application = await prisma.application.findFirst({ where: { studentId: input.studentId } });

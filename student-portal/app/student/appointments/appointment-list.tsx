@@ -1,0 +1,22 @@
+"use client";
+
+import { useState } from "react";
+
+type Appointment = { id: string; startsAt: string; endsAt: string; status: string };
+
+export default function AppointmentList({ initialAppointments }: { initialAppointments: Appointment[] }) {
+  const [appointments, setAppointments] = useState(initialAppointments);
+  const [message, setMessage] = useState("");
+
+  async function cancel(id: string) {
+    setMessage("");
+    const response = await fetch(`/api/student/appointments/${id}`, { method: "DELETE" });
+    const payload = (await response.json()) as { error?: string };
+    if (!response.ok) { setMessage(payload.error ?? "Could not cancel appointment."); return; }
+    setAppointments((current) => current.filter((item) => item.id !== id));
+    setMessage("Appointment cancelled successfully.");
+  }
+
+  if (!appointments.length) return <p className="empty-state">No appointments booked yet.</p>;
+  return <div className="booked-appointments">{appointments.map((appointment) => <div className="booked-appointment" key={appointment.id}><div><strong>{new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "short" }).format(new Date(appointment.startsAt))}</strong><small>{new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(appointment.startsAt))} – {new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(appointment.endsAt))} · Europe/Rome</small></div><button className="text-action danger" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}{message ? <small className="appointment-feedback">{message}</small> : null}</div>;
+}

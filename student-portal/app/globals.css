@@ -52,6 +52,12 @@ p { color: var(--muted); line-height: 1.7; }
 .notification-item p { color: #778078; font-size: 13px; margin: 5px 0 0; }
 .notification-item > small { color: #778078; font-size: 11px; }
 .appointment-feedback { display: block; color: #a94c4c; font-size: 11px; margin-top: 6px; }
+.booked-card { margin-bottom: 22px; }
+.booked-appointments { display: grid; gap: 10px; }
+.booked-appointment { align-items: center; border-top: 1px solid var(--line); display: flex; justify-content: space-between; padding: 14px 0 0; }
+.booked-appointment strong, .booked-appointment small { display: block; }
+.booked-appointment strong { font-size: 13px; }
+.booked-appointment small { color: #778078; font-size: 11px; margin-top: 4px; }
 .advisor-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
 .advisor-stat { padding: 22px; }
 .advisor-stat small { display: block; color: #778078; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
