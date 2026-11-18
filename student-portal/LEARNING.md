@@ -19,6 +19,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 | File storage | `lib/storage.ts`, `app/api/student/documents/upload` | Private object storage and file validation |
 | Student communication | `app/components/message-thread.tsx`, `app/api/messages` | Role-scoped conversations, notifications, and audit logs |
 | API boundaries | `app/api/**/route.ts` | Request validation, authorization, status codes, and audit logs |
+| Security boundary | `lib/security.ts`, `next.config.ts`, `proxy.ts` | Same-origin checks, rate limiting, private response caching, and HTTP headers |
 | Verification | `scripts/smoke-test.mjs` | End-to-end API checks and security regression tests |
 
 ## Suggested learning order
