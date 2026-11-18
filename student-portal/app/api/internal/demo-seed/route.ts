@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "../../../../lib/prisma";
 
 const temporarySeedToken = "studio-italia-demo-seed-2026-11-18";
 
