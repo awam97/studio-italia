@@ -72,6 +72,14 @@ p { color: var(--muted); line-height: 1.7; }
 .advisor-row, .review-row, .activity-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #e9eee9; }
 .advisor-row-main, .review-row > div:first-child, .activity-row > div { flex: 1; min-width: 0; }
 .advisor-row small, .review-row small, .activity-row small { display: block; color: #778078; font-size: 12px; margin-top: 4px; }
+.advisor-phase-panel { flex-basis: 100%; margin: 2px 0 0 48px; }
+.advisor-phase-panel summary { color: #4d7caf; cursor: pointer; font-size: 11px; font-weight: 700; list-style-position: outside; }
+.advisor-phase-list { border-left: 2px solid #edf1f4; display: grid; gap: 6px; margin-top: 9px; padding-left: 12px; }
+.advisor-phase-item { align-items: center; display: flex; gap: 12px; justify-content: space-between; padding: 7px 0; }
+.advisor-phase-item > span { min-width: 0; }
+.advisor-phase-item strong, .advisor-phase-item small { display: block; }
+.advisor-phase-item strong { color: #25433a; font-size: 10px; }
+.advisor-phase-item small { color: #778078; font-size: 11px; margin-top: 2px; }
 .small-avatar { width: 34px; height: 34px; font-size: 11px; }
 .journey-progress { color: #27705e; font-size: 13px; font-weight: 700; }
 .advisor-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
