@@ -220,16 +220,21 @@ export async function cancelAdvisorAppointment(appointmentId: string, advisorId:
 
 export async function bookAppointment(input: { studentId: string; startsAt: string; endsAt: string }) {
   if (process.env.NODE_ENV === "production") {
-    return prisma.$transaction(async (tx) => {
-      const application = await tx.application.findFirst({ where: { studentId: input.studentId } });
-      if (!application || !application.advisorId) return { conflict: false as const, error: "Application not found" };
-      const conflict = await tx.appointment.findFirst({ where: { status: "BOOKED", startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
-      if (conflict) return { conflict: true as const };
-      const appointment = await tx.appointment.create({ data: { applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), status: "BOOKED" } });
-      await tx.notification.create({ data: { userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call." } });
-      await tx.auditLog.create({ data: { actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id } });
-      return { conflict: false as const, appointment: { id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status } };
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const application = await tx.application.findFirst({ where: { studentId: input.studentId } });
+        if (!application || !application.advisorId) return { conflict: false as const, error: "Application not found" };
+        const conflict = await tx.appointment.findFirst({ where: { status: "BOOKED", startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
+        if (conflict) return { conflict: true as const };
+        const appointment = await tx.appointment.create({ data: { applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), status: "BOOKED" } });
+        await tx.notification.create({ data: { userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call." } });
+        await tx.auditLog.create({ data: { actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id } });
+        return { conflict: false as const, appointment: { id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status } };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") return { conflict: true as const };
+      throw error;
+    }
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === input.studentId);
