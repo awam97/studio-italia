@@ -21,6 +21,7 @@ export default async function StudentPage() {
   const documents = overview?.documents ?? [];
   const notifications = overview?.notifications ?? [];
   const actionNeededDocuments = documents.filter((document) => document.status === "REQUIRED" || document.status === "REJECTED").length;
+  const todayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(new Date()).toUpperCase();
   return (
     <main className="portal-shell">
       <aside className="portal-sidebar">
@@ -32,7 +33,7 @@ export default async function StudentPage() {
       </aside>
       <section className="portal-main">
         <header className="portal-topbar"><span className="portal-crumb">Student portal <b>/</b> <strong>Overview</strong></span><div className="portal-user"><a className="notification" href="/notifications" aria-label="View notifications">♢<i /></a><span className="avatar">{initials}</span><strong>{displayName}</strong><PortalLogout /></div></header>
-        <div className="portal-heading"><div><span className="portal-date">MONDAY, 17 NOVEMBER 2026</span><h1>Good morning, {firstName} <span>✦</span></h1><p>Your next step is ready when you are.</p></div><button className="secondary-button">Message advisor</button></div>
+        <div className="portal-heading"><div><span className="portal-date">{todayLabel}</span><h1>Good morning, {firstName} <span>✦</span></h1><p>Your next step is ready when you are.</p></div><button className="secondary-button">Message advisor</button></div>
         <div className="portal-grid">
           <section>
             <article className="portal-card progress-card" id="journey"><div className="card-heading"><h2>Your application journey</h2><a href="/student/journey">View full journey →</a></div><div className="progress-summary"><div><strong>{progress}%</strong><span>completed</span></div><small>Estimated arrival: Sep 2027</small></div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><div className="journey-steps">{journey.map((step) => <div className={`${step.done ? "done " : ""}${step.current ? "current" : ""}`} key={step.label}><b>{step.label}</b><small>{step.state}</small></div>)}</div></article>
