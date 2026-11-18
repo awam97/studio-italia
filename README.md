@@ -60,6 +60,8 @@ npm run test:smoke
 The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.
 
+Cloud test deployment uses Supabase through the optional `SUPABASE_DATABASE_URL` runtime override.
+
 ## Container deployment
 
 The included `Dockerfile` builds the Next.js standalone server. Pass production secrets as
@@ -74,4 +76,3 @@ Payments run in local test mode when `STRIPE_SECRET_KEY` is empty. For launch, c
 The server creates Stripe Checkout Sessions and only activates the next application phase
 after the signed `checkout.session.completed` webhook is received. The local completion
 endpoint is disabled when `NODE_ENV=production`.
-
