@@ -170,6 +170,25 @@ export async function cancelAppointment(appointmentId: string, studentId: string
   return { appointment };
 }
 
+export async function cancelAdvisorAppointment(appointmentId: string, advisorId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const appointment = await prisma.appointment.findFirst({ where: { id: appointmentId, advisorId, status: "BOOKED" } });
+    if (!appointment) return { error: "Appointment not found" as const };
+    const updated = await prisma.appointment.update({ where: { id: appointment.id }, data: { status: "CANCELLED" } });
+    await prisma.notification.create({ data: { userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot." } });
+    await prisma.auditLog.create({ data: { actorId: advisorId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id } });
+    return { appointment: { id: updated.id, applicationId: updated.applicationId, studentId: updated.studentId, advisorId: updated.advisorId, startsAt: updated.startsAt.toISOString(), endsAt: updated.endsAt.toISOString(), status: updated.status } };
+  }
+  const data = await readLocalData();
+  const appointment = data.appointments.find((item) => item.id === appointmentId && item.advisorId === advisorId && item.status === "BOOKED");
+  if (!appointment) return { error: "Appointment not found" as const };
+  appointment.status = "CANCELLED";
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot.", read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { appointment };
+}
+
 export async function bookAppointment(input: { studentId: string; startsAt: string; endsAt: string }) {
   if (process.env.NODE_ENV === "production") {
     const application = await prisma.application.findFirst({ where: { studentId: input.studentId } });
