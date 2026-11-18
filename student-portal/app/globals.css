@@ -29,7 +29,7 @@ p { color: var(--muted); line-height: 1.7; }
 .auth-form { display: grid; gap: 16px; margin-top: 26px; }
 .auth-form label { display: grid; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
 .auth-form input { border: 1px solid var(--line); border-radius: 8px; padding: 12px; color: var(--ink); font: inherit; }
-.primary-button { display: inline-block; border: 0; border-radius: 8px; background: var(--navy); color: white; cursor: pointer; padding: 12px 16px; font: inherit; font-size: 12px; font-weight: 700; text-align: center; }
+.primary-button { display: inline-block; border: 0; border-radius: 8px; background: var(--navy); color: white; cursor: pointer; padding: 12px 16px; font: inherit; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; }
 .link-button { margin-top: 18px; text-decoration: none; }
 .form-error { color: #b64b4b; font-size: 12px; margin: 0; }
 .demo-help { display: grid; gap: 5px; margin-top: 24px; padding: 14px; background: #f7f9fb; border-radius: 8px; color: var(--muted); font-size: 11px; }
@@ -75,7 +75,7 @@ p { color: var(--muted); line-height: 1.7; }
 .small-avatar { width: 34px; height: 34px; font-size: 11px; }
 .journey-progress { color: #27705e; font-size: 13px; font-weight: 700; }
 .advisor-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
-.text-action { border: 0; background: transparent; color: #27705e; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 0; }
+.text-action { border: 0; background: transparent; color: #27705e; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 0; text-decoration: none; }
 .text-action.danger { color: #a94c4c; }
 .text-action:disabled { opacity: .55; cursor: wait; }
 .primary-button:disabled { cursor: wait; opacity: .65; }
@@ -113,3 +113,21 @@ p { color: var(--muted); line-height: 1.7; }
 .payment-history-row strong, .payment-history-row small { display: block; }
 .payment-history-row strong { font-size: 12px; }
 .payment-history-row small { color: #9aa6b3; font-size: 10px; margin-top: 3px; }
+
+button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-button, .selected-label, .logout-button { text-decoration: none; }
+
+.portal-sidebar { background: var(--navy); border-right-color: var(--navy); color: #fff; }
+.portal-brand strong { color: #fff; }
+.portal-brand small { color: #a9bbc7; }
+.portal-nav a { color: #a9bbc7; }
+.portal-nav a.active, .portal-nav a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.portal-sidebar-footer { margin-top: auto; }
+.portal-nav-logout { border-top: 1px solid rgba(255, 255, 255, .12); padding: 18px 12px 0; }
+.logout-button { align-items: center; background: transparent; color: #a9bbc7; display: flex; gap: 12px; padding: 11px 14px; width: 100%; }
+.logout-button:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.logout-button span { font-size: 16px; line-height: 1; }
+.portal-help { border-top-color: rgba(255, 255, 255, .12); margin: 18px 12px 0; }
+.portal-help a { color: #f1b189; }
+.portal-footer { border-top-color: rgba(255, 255, 255, .12); }
+.notification { align-items: center; display: inline-flex; height: 22px; justify-content: center; width: 22px; }
+.notification svg { fill: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 20px; }

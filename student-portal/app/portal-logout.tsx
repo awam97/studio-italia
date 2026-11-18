@@ -9,5 +9,5 @@ export default function PortalLogout() {
     router.replace("/login");
     router.refresh();
   }
-  return <button className="logout-button" onClick={logout}>Sign out</button>;
+  return <button className="logout-button" onClick={logout}><span aria-hidden="true">↪</span>Sign out</button>;
 }
