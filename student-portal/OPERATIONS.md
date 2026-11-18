@@ -14,6 +14,8 @@ For the current architecture, configure these server-side variables in the Verce
 
 - `SUPABASE_DATABASE_URL` — pooled PostgreSQL connection string used by the application at runtime.
 - `MIGRATION_DATABASE_URL` — direct PostgreSQL connection string used by Prisma migrations; use Supabase’s direct database connection, not the transaction pooler.
+- `MIGRATION_BASELINE_EXISTING_SCHEMA` — set to `1` for one production build only when the verified initial tables already exist but `_prisma_migrations` does not; the build marks the initial migration as applied and then runs the remaining migrations.
+- `MIGRATION_BASELINE_MIGRATION` — baseline migration name; keep the default unless the verified database baseline is different.
 - `SESSION_SECRET` — random value of at least 32 characters.
 - `APP_URL` — the public HTTPS application URL.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` — optional until online payments are enabled; set both together.
@@ -28,11 +30,12 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 2. Run `npm run db:validate`.
 3. Run `npm run db:generate`.
 4. Production Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. Preview builds do not mutate the database. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `MIGRATION_DATABASE_URL` (direct PostgreSQL) and applies all committed migrations, including the messaging migration.
-5. Run `npm run typecheck` and `npm run build`.
-6. Deploy the container or Next.js standalone output.
-7. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.
-8. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
-9. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed` and rerun the smoke test.
+5. If an existing database contains the verified initial tables but no Prisma migration history, set `MIGRATION_BASELINE_EXISTING_SCHEMA=1` in Vercel Production for one successful build. Remove it afterward; future builds should run ordinary `prisma migrate deploy` without baselining.
+6. Run `npm run typecheck` and `npm run build`.
+7. Deploy the container or Next.js standalone output.
+8. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.
+9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
+10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed` and rerun the smoke test.
 
 Without Stripe, the application can launch for onboarding, documents, appointments, notifications, and advisor workflows. The payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured.
 
