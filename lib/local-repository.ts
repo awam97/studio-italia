@@ -1,0 +1,270 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { prisma } from "./prisma";
+
+export type LocalRole = "student" | "advisor_admin";
+
+export type LocalData = {
+  users: Array<{ id: string; name: string; email: string; role: LocalRole }>;
+  applications: Array<{ id: string; studentId: string; advisorId: string; status: string; destination: string; progress: number }>;
+  documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
+  notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean }>;
+  appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
+  phases: Array<{ id: string; applicationId: string; name: string; order: number; status: "LOCKED" | "CURRENT" | "COMPLETED"; priceCents: number }>;
+  payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; createdAt: string; paidAt?: string }>;
+  auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
+};
+
+const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
+
+export async function readLocalData(): Promise<LocalData> {
+  const contents = await readFile(dataFile, "utf8");
+  return JSON.parse(contents) as LocalData;
+}
+
+export async function saveLocalData(data: LocalData): Promise<void> {
+  await writeFile(dataFile, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+}
+
+export async function getStudentOverview(studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const application = await prisma.application.findFirst({ where: { studentId }, include: { student: true, documents: true, phases: true } });
+    if (!application) return null;
+    const progress = application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0;
+    return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const }, application: { id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? "", status: application.status, destination: application.destination, progress }, documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === studentId);
+
+  if (!application) return null;
+
+  return {
+    student: data.users.find((user) => user.id === studentId) ?? null,
+    application,
+    documents: data.documents.filter((document) => document.applicationId === application.id),
+    notifications: data.notifications.filter((notification) => notification.userId === studentId),
+  };
+}
+
+export async function getStudentApplication(studentId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.application.findFirst({ where: { studentId } });
+  const data = await readLocalData();
+  return data.applications.find((item) => item.studentId === studentId) ?? null;
+}
+
+export async function getLocalUser(userId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId } }).then((user) => user ? { id: user.id, name: user.name, email: user.email, role: user.role === "STUDENT" ? "student" as const : "advisor_admin" as const } : null);
+  const data = await readLocalData();
+  return data.users.find((user) => user.id === userId) ?? null;
+}
+
+export async function getDocumentAccess(documentId: string, userId: string, role: LocalRole) {
+  if (process.env.NODE_ENV === "production") {
+    const document = await prisma.document.findUnique({ where: { id: documentId }, include: { application: true } });
+    if (!document || (role !== "advisor_admin" && document.application.studentId !== userId)) return null;
+    return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
+  }
+  const data = await readLocalData();
+  const document = data.documents.find((item) => item.id === documentId);
+  if (!document) return null;
+  if (role === "advisor_admin") return document;
+  const application = data.applications.find((item) => item.id === document.applicationId);
+  return application?.studentId === userId ? document : null;
+}
+
+export async function getAdvisorStudents() {
+  if (process.env.NODE_ENV === "production") return (await getAdvisorWorkspace()).students;
+  const data = await readLocalData();
+  return data.users.filter((user) => user.role === "student").map((student) => ({
+    student,
+    applications: data.applications.filter((application) => application.studentId === student.id),
+    documents: data.documents.filter((document) => data.applications.some((application) => application.id === document.applicationId && application.studentId === student.id)),
+  }));
+}
+
+export async function getAdvisorWorkspace(advisorId = "advisor-001") {
+  if (process.env.NODE_ENV === "production") {
+    const [users, pendingDocuments, upcomingAppointments, notifications, auditLogs] = await Promise.all([
+      prisma.user.findMany({ where: { role: "STUDENT" }, include: { applications: { include: { documents: true, payments: true } } } }),
+      prisma.document.findMany({ where: { status: "PENDING_REVIEW" } }),
+      prisma.appointment.findMany({ where: { status: "BOOKED" }, orderBy: { startsAt: "asc" } }),
+      prisma.notification.findMany({ where: { userId: advisorId }, orderBy: { createdAt: "desc" }, take: 5 }),
+      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+    ]);
+    return { students: users.map((student) => ({ student: { id: student.id, name: student.name, email: student.email, role: "student" as const }, application: student.applications[0] ? { id: student.applications[0].id, studentId: student.id, advisorId: student.applications[0].advisorId ?? "", status: student.applications[0].status, destination: student.applications[0].destination, progress: 0 } : undefined, documents: student.applications.flatMap((application) => application.documents).map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), payments: student.applications.flatMap((application) => application.payments).map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })) })), pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
+  }
+  const data = await readLocalData();
+  const students = data.users.filter((user) => user.role === "student").map((student) => {
+    const application = data.applications.find((item) => item.studentId === student.id);
+    const documents = data.documents.filter((document) => document.applicationId === application?.id);
+    const payments = data.payments.filter((payment) => payment.applicationId === application?.id);
+    return { student, application, documents, payments };
+  });
+  return {
+    students,
+    pendingDocuments: data.documents.filter((document) => document.status === "PENDING_REVIEW"),
+    upcomingAppointments: data.appointments.filter((appointment) => appointment.status === "BOOKED").sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    notifications: data.notifications.filter((notification) => notification.userId === "advisor-001").slice(-5).reverse(),
+    auditLogs: data.auditLogs.slice(-8).reverse(),
+  };
+}
+
+export async function reviewDocument(documentId: string, status: "APPROVED" | "REJECTED", advisorNote?: string, advisorId = "advisor-001") {
+  if (process.env.NODE_ENV === "production") {
+    const document = await prisma.document.update({ where: { id: documentId }, data: { status, advisorNote, reviewedAt: new Date(), reviewedById: advisorId } });
+    await prisma.notification.create({ data: { userId: document.uploadedById, title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.` } });
+    await prisma.auditLog.create({ data: { actorId: advisorId, action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id } });
+    return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
+  }
+  const data = await readLocalData();
+  const document = data.documents.find((item) => item.id === documentId);
+  if (!document) return null;
+  document.status = status;
+  if (advisorNote) document.advisorNote = advisorNote;
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: document.uploadedById ?? "student-001", title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.`, read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: "advisor-001", action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return document;
+}
+
+export async function addDocument(document: LocalData["documents"][number]): Promise<void> {
+  if (process.env.NODE_ENV === "production") {
+    await prisma.document.create({ data: { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById ?? "", name: document.name, storageKey: document.storageKey ?? "", mimeType: document.mimeType ?? "application/octet-stream", sizeBytes: document.sizeBytes ?? 0, status: "PENDING_REVIEW" } });
+    const advisor = await prisma.application.findUnique({ where: { id: document.applicationId }, select: { advisorId: true } });
+    if (advisor?.advisorId) await prisma.notification.create({ data: { userId: advisor.advisorId, title: "New document uploaded", message: `${document.name} is ready for review.` } });
+    await prisma.auditLog.create({ data: { actorId: document.uploadedById ?? "", action: "DOCUMENT_UPLOADED", entity: "Document", entityId: document.id } });
+    return;
+  }
+  const data = await readLocalData();
+  data.documents.push(document);
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: "advisor-001", title: "New document uploaded", message: `${document.name} is ready for review.`, read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: document.uploadedById ?? "student-001", action: "DOCUMENT_UPLOADED", entity: "Document", entityId: document.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+}
+
+export async function getStudentAppointments(studentId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.appointment.findMany({ where: { studentId, status: "BOOKED" }, orderBy: { startsAt: "asc" } }).then((items) => items.map((item) => ({ id: item.id, applicationId: item.applicationId, studentId: item.studentId, advisorId: item.advisorId, startsAt: item.startsAt.toISOString(), endsAt: item.endsAt.toISOString(), status: item.status })));
+  const data = await readLocalData();
+  return data.appointments.filter((appointment) => appointment.studentId === studentId && appointment.status === "BOOKED");
+}
+
+export async function bookAppointment(input: { studentId: string; startsAt: string; endsAt: string }) {
+  if (process.env.NODE_ENV === "production") {
+    const application = await prisma.application.findFirst({ where: { studentId: input.studentId } });
+    if (!application || !application.advisorId) return { conflict: false as const, error: "Application not found" };
+    const conflict = await prisma.appointment.findFirst({ where: { status: "BOOKED", startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
+    if (conflict) return { conflict: true as const };
+    const appointment = await prisma.appointment.create({ data: { applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), status: "BOOKED" } });
+    await prisma.notification.create({ data: { userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call." } });
+    await prisma.auditLog.create({ data: { actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id } });
+    return { conflict: false as const, appointment: { id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status } };
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === input.studentId);
+  if (!application) return { conflict: false as const, error: "Application not found" };
+  const start = new Date(input.startsAt);
+  const end = new Date(input.endsAt);
+  const conflict = data.appointments.some((appointment) => appointment.status === "BOOKED" && new Date(appointment.startsAt) < end && new Date(appointment.endsAt) > start);
+  if (conflict) return { conflict: true as const };
+  const appointment = { id: `appointment-${Date.now()}`, applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: input.startsAt, endsAt: input.endsAt, status: "BOOKED" as const };
+  data.appointments.push(appointment);
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: "advisor-001", title: "Appointment booked", message: "A student booked a consulting call.", read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { conflict: false as const, appointment };
+}
+
+export async function getStudentPayments(studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const application = await prisma.application.findFirst({ where: { studentId } });
+    if (!application) return { payments: [], phases: [] };
+    const [payments, phases] = await Promise.all([prisma.payment.findMany({ where: { applicationId: application.id } }), prisma.applicationPhase.findMany({ where: { applicationId: application.id }, orderBy: { order: "asc" } })]);
+    return { payments: payments.map((item) => ({ id: item.id, applicationId: item.applicationId, phaseId: item.phaseId, amountCents: item.amountCents, currency: item.currency, status: item.status, createdAt: item.createdAt.toISOString(), paidAt: item.paidAt?.toISOString() })), phases: phases.map((item) => ({ id: item.id, applicationId: item.applicationId, name: item.name, order: item.order, status: item.status, priceCents: item.priceCents })) };
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === studentId);
+  if (!application) return { payments: [], phases: [] };
+  return { payments: data.payments.filter((payment) => payment.applicationId === application.id), phases: data.phases.filter((phase) => phase.applicationId === application.id) };
+}
+
+export async function createPhasePayment(studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const application = await prisma.application.findFirst({ where: { studentId } });
+    const phase = application ? await prisma.applicationPhase.findFirst({ where: { applicationId: application.id, status: "CURRENT" } }) : null;
+    if (!application || !phase) return null;
+    const existing = await prisma.payment.findFirst({ where: { phaseId: phase.id, status: { notIn: ["FAILED", "REFUNDED"] } } });
+    if (existing) return { id: existing.id, applicationId: existing.applicationId, phaseId: existing.phaseId, amountCents: existing.amountCents, currency: existing.currency, status: existing.status, createdAt: existing.createdAt.toISOString(), paidAt: existing.paidAt?.toISOString() };
+    const payment = await prisma.payment.create({ data: { applicationId: application.id, phaseId: phase.id, amountCents: phase.priceCents, currency: "EUR", status: "PROCESSING" } });
+    await prisma.auditLog.create({ data: { actorId: studentId, action: "PAYMENT_STARTED", entity: "Payment", entityId: payment.id } });
+    return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString() };
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.studentId === studentId);
+  const phase = data.phases.find((item) => item.applicationId === application?.id && item.status === "CURRENT");
+  if (!application || !phase) return null;
+  const existing = data.payments.find((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED");
+  if (existing) return existing;
+  const payment = { id: `payment-${Date.now()}`, applicationId: application.id, phaseId: phase.id, amountCents: phase.priceCents, currency: "EUR", status: "PROCESSING" as const, createdAt: new Date().toISOString() };
+  data.payments.push(payment);
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: studentId, action: "PAYMENT_STARTED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return payment;
+}
+
+export async function completePhasePayment(paymentId: string, studentId?: string) {
+  if (process.env.NODE_ENV === "production") {
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { application: true, phase: true } });
+    if (!payment || (studentId && payment.application.studentId !== studentId)) return null;
+    if (payment.status === "PAID") return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
+    const nextPhase = await prisma.applicationPhase.findFirst({ where: { applicationId: payment.applicationId, order: payment.phase.order + 1 } });
+    const paidAt = new Date();
+    const updated = await prisma.$transaction(async (tx) => {
+      const result = await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", paidAt } });
+      await tx.applicationPhase.update({ where: { id: payment.phaseId }, data: { status: "COMPLETED" } });
+      if (nextPhase) await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
+      await tx.notification.create({ data: { userId: payment.application.studentId, title: "Payment confirmed", message: "Your next application phase is now active." } });
+      if (payment.application.advisorId) await tx.notification.create({ data: { userId: payment.application.advisorId, title: "Payment received", message: "A student payment activated a new phase." } });
+      await tx.auditLog.create({ data: { actorId: payment.application.studentId, action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id } });
+      return result;
+    });
+    return { id: updated.id, applicationId: updated.applicationId, phaseId: updated.phaseId, amountCents: updated.amountCents, currency: updated.currency, status: updated.status, createdAt: updated.createdAt.toISOString(), paidAt: updated.paidAt?.toISOString() };
+  }
+  const data = await readLocalData();
+  const payment = data.payments.find((item) => item.id === paymentId);
+  if (!payment) return null;
+  const application = data.applications.find((item) => item.id === payment.applicationId);
+  if (studentId && application?.studentId !== studentId) return null;
+  if (payment.status === "PAID") return payment;
+  payment.status = "PAID";
+  payment.paidAt = new Date().toISOString();
+  const phase = data.phases.find((item) => item.id === payment.phaseId);
+  if (phase) phase.status = "COMPLETED";
+  const nextPhase = data.phases.find((item) => item.applicationId === payment.applicationId && item.order === (phase?.order ?? 0) + 1);
+  if (nextPhase) nextPhase.status = "CURRENT";
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application?.studentId ?? "", title: "Payment confirmed", message: "Your next application phase is now active.", read: false });
+  data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: "advisor-001", title: "Payment received", message: "A student payment activated a new phase.", read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application?.studentId ?? "", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return payment;
+}
+
+export async function getUserNotifications(userId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }).then((items) => items.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })));
+  const data = await readLocalData();
+  return data.notifications.filter((notification) => notification.userId === userId).sort((a, b) => b.id.localeCompare(a.id));
+}
+
+export async function markNotificationRead(userId: string, notificationId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const notification = await prisma.notification.findFirst({ where: { id: notificationId, userId } });
+    if (!notification) return null;
+    await prisma.notification.update({ where: { id: notificationId }, data: { readAt: new Date() } });
+    return { id: notification.id, userId: notification.userId, title: notification.title, message: notification.message, read: true };
+  }
+  const data = await readLocalData();
+  const notification = data.notifications.find((item) => item.id === notificationId && item.userId === userId);
+  if (!notification) return null;
+  notification.read = true;
+  await saveLocalData(data);
+  return notification;
+}
