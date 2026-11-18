@@ -10,13 +10,20 @@ const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
 const maxBytes = Number(process.env.DOCUMENT_MAX_BYTES ?? 5 * 1024 * 1024);
 const quotaBytes = Number(process.env.DOCUMENT_QUOTA_BYTES ?? 50 * 1024 * 1024);
 
+function matchesFileSignature(type: string, bytes: Buffer) {
+  if (type === "application/pdf") return bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (type === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (type === "image/png") return bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  return false;
+}
+
 export async function POST(request: Request) {
   const session = await requireSession("student");
   const form = await request.formData();
   const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
-  if (file.size > maxBytes) return NextResponse.json({ error: "The file must be smaller than 10 MB" }, { status: 413 });
+  if (file.size > maxBytes) return NextResponse.json({ error: "The file must be smaller than 5 MB" }, { status: 413 });
 
   const application = await getStudentApplication(session.userId);
   if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -27,6 +34,7 @@ export async function POST(request: Request) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const storageKey = `${randomUUID()}-${safeName}`;
   const bytes = Buffer.from(await file.arrayBuffer());
+  if (!matchesFileSignature(file.type, bytes)) return NextResponse.json({ error: "The file content does not match its declared type" }, { status: 415 });
   if (process.env.NODE_ENV === "production" && !isS3StorageConfigured()) return NextResponse.json({ error: "Document storage is not configured" }, { status: 503 });
   const storageDirectory = path.join(process.cwd(), "storage", "documents");
   if (isS3StorageConfigured()) await uploadStoredDocument(storageKey, bytes, file.type);

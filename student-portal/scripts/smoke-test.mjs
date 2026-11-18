@@ -26,6 +26,10 @@ const studentMe = await request("/api/auth/me", { headers: { cookie: studentCook
 assert(studentMe.status === 200, "student session check failed");
 const studentNotifications = await request("/api/notifications", { headers: { cookie: studentCookie } });
 assert(studentNotifications.status === 200, "student notifications failed");
+const mismatchedUpload = new FormData();
+mismatchedUpload.append("file", new Blob(["not a pdf"], { type: "application/pdf" }), "fake.pdf");
+const invalidDocument = await request("/api/student/documents/upload", { method: "POST", headers: { cookie: studentCookie }, body: mismatchedUpload });
+assert(invalidDocument.status === 415, "document signature validation failed");
 const studentDocument = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download", { headers: { cookie: studentCookie } });
 assert(studentDocument.status === 200, "student document access failed");
 const invalidAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "not-a-date", endsAt: "not-a-date" }) });
