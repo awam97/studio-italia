@@ -82,6 +82,8 @@ runtime environment variables; do not bake `.env` files or uploaded documents in
 
 See [OPERATIONS.md](./OPERATIONS.md) for the release and rollback runbook.
 
+See [LEARNING.md](./LEARNING.md) for the guided explanation of the architecture and implementation phases.
+
 ## Payment integration
 
 Payments run in local test mode during development when Stripe is not configured. In production,

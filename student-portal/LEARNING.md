@@ -1,0 +1,65 @@
+# Studio Italia learning guide
+
+This project is intentionally structured as a learning path. The approved LTR wireframe is implemented with two roles:
+
+- Student
+- Advisor / Consultant — Admin
+
+## Technology map
+
+| Concern | Where to look | What to learn |
+| --- | --- | --- |
+| Page views and layouts | `app/**/page.tsx` | Next.js App Router and server components |
+| Interactive UI | `app/**/**.tsx` files marked `"use client"` | React state, events, and browser APIs |
+| Shared portal template | `app/components/portal-layout.tsx` | Reusable components and composition |
+| Styling | `app/globals.css` | CSS variables, responsive layout, and the approved visual system |
+| Authentication | `lib/session.ts`, `lib/auth.ts`, `app/api/auth` | Signed cookies, password hashing, expiry, and role checks |
+| Data access | `lib/local-repository.ts` | Repository separation and local/production adapters |
+| Production database | `prisma/schema.prisma`, `prisma/migrations` | PostgreSQL models, relations, indexes, and migrations |
+| File storage | `lib/storage.ts`, `app/api/student/documents/upload` | Private object storage and file validation |
+| API boundaries | `app/api/**/route.ts` | Request validation, authorization, status codes, and audit logs |
+| Verification | `scripts/smoke-test.mjs` | End-to-end API checks and security regression tests |
+
+## Suggested learning order
+
+1. Open `app/layout.tsx` and `app/components/portal-layout.tsx` to understand the global font and shared shell.
+2. Follow the login flow from `app/login/login-form.tsx` to `app/api/auth/login/route.ts` and `lib/session.ts`.
+3. Compare `app/student/page.tsx` and `app/advisor/page.tsx` to see how role-specific server pages consume repository data.
+4. Trace one document upload from `app/student/documents/upload-form.tsx` to the upload route, storage adapter, database record, notification, and advisor review.
+5. Trace appointment selection in `app/student/appointments/appointment-picker.tsx` to the booking API and conflict check.
+6. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe is intentionally deferred, while local test completion remains available only in development.
+
+## Development loop
+
+Run these commands from the `student-portal` directory:
+
+```bash
+npm install
+npm run dev
+npm run typecheck
+npm run build
+npm run test:smoke
+```
+
+`npm run test:smoke` expects the local server to be running at `http://localhost:3000`. It checks authentication, role boundaries, protected documents, malformed requests, notifications, and payment ownership.
+
+## Database and demo data
+
+The local development fallback uses `data/studio-italia.json`. Production uses PostgreSQL through Prisma. The committed migration is under `prisma/migrations`; apply it with `npm run db:deploy` after setting the deployment `DATABASE_URL`.
+
+Demo seeding is explicitly protected:
+
+```bash
+SEED_DEMO_DATA=true npm run db:seed
+```
+
+It creates the two demo accounts plus representative phases, documents, appointment, payment, and notification data. Never run it against a launch database containing real users.
+
+## Engineering rules used here
+
+- Keep page rendering, interactive client behavior, API handlers, and repository/database access separate.
+- Treat every role boundary as a server-side authorization rule; hiding a link is not security.
+- Keep uploaded documents private and validate both declared MIME type and file signature.
+- Do not expose service-role, database, session, or payment secrets to browser code.
+- Add a regression check when fixing a security or validation bug.
+- Commit one coherent change at a time and verify it before pushing to `main`.
