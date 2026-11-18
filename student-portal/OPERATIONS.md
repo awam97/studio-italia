@@ -12,7 +12,8 @@
 
 For the current architecture, configure these server-side variables in the Vercel project (Production and Preview as appropriate):
 
-- `SUPABASE_DATABASE_URL` — pooled PostgreSQL connection string.
+- `SUPABASE_DATABASE_URL` — pooled PostgreSQL connection string used by the application at runtime.
+- `MIGRATION_DATABASE_URL` — direct PostgreSQL connection string used by Prisma migrations; use Supabase’s direct database connection, not the transaction pooler.
 - `SESSION_SECRET` — random value of at least 32 characters.
 - `APP_URL` — the public HTTPS application URL.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` — optional until online payments are enabled; set both together.
@@ -26,7 +27,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 1. Run `npm ci`.
 2. Run `npm run db:validate`.
 3. Run `npm run db:generate`.
-4. Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `SUPABASE_DATABASE_URL` when it is set and applies all committed migrations, including the messaging migration.
+4. Production Vercel builds automatically run `npm run db:deploy` through the build wrapper before compiling. Preview builds do not mutate the database. For other deployment targets, run `npm run db:deploy` against the deployment database. The command prefers `MIGRATION_DATABASE_URL` (direct PostgreSQL) and applies all committed migrations, including the messaging migration.
 5. Run `npm run typecheck` and `npm run build`.
 6. Deploy the container or Next.js standalone output.
 7. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL.

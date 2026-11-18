@@ -20,7 +20,7 @@ function run(program, args) {
 
 try {
   await run(npxProgram, npxArgs(["prisma", "generate"]));
-  if (process.env.VERCEL === "1") await run(process.execPath, ["scripts/migrate-deploy.mjs"]);
+  if (process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production") await run(process.execPath, ["scripts/migrate-deploy.mjs"]);
   await run(npxProgram, npxArgs(["next", "build"]));
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

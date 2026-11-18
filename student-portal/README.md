@@ -27,7 +27,7 @@ The normal development loop is:
 3. Run `npm run test:smoke` with the local server running to check the main role and security flows.
 4. Commit and push to `main`; Vercel deploys the `student-portal` root automatically.
 
-The production build regenerates Prisma Client before compiling Next.js. On Vercel, it also applies committed Prisma migrations before the build; local builds keep using the JSON fallback unless a migration is run explicitly.
+The production build regenerates Prisma Client before compiling Next.js. On Vercel production builds, it also applies committed Prisma migrations before the build; preview builds do not change the database. Local builds keep using the JSON fallback unless a migration is run explicitly.
 
 The UI remains the approved LTR wireframe. Server components load protected data, client components handle interactive actions, and repository functions keep database access separate from route handlers.
 
@@ -43,7 +43,7 @@ npm run db:validate
 npm run db:migrate -- --name initial_schema
 ```
 
-For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively. The wrapper prefers `SUPABASE_DATABASE_URL` and passes it to Prisma without exposing it in logs.
+For an existing production database, use `npm run db:deploy` to apply committed migrations non-interactively. Set `MIGRATION_DATABASE_URL` to Supabase’s direct PostgreSQL connection (port 5432); keep the pooled `SUPABASE_DATABASE_URL` for application runtime queries. The wrapper passes the selected URL to Prisma without exposing it in logs.
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 

@@ -31,6 +31,10 @@ export type LocalData = {
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
 
+function serializePayment(payment: { id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: string; createdAt: Date; paidAt: Date | null }) {
+  return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
+}
+
 export async function readLocalData(): Promise<LocalData> {
   const contents = await readFile(dataFile, "utf8");
   return JSON.parse(contents) as LocalData;
@@ -269,7 +273,7 @@ export async function getStudentPayments(studentId: string) {
     const application = await prisma.application.findFirst({ where: { studentId } });
     if (!application) return { payments: [], phases: [] };
     const [payments, phases] = await Promise.all([prisma.payment.findMany({ where: { applicationId: application.id } }), prisma.applicationPhase.findMany({ where: { applicationId: application.id }, orderBy: { order: "asc" } })]);
-    return { payments: payments.map((item) => ({ id: item.id, applicationId: item.applicationId, phaseId: item.phaseId, amountCents: item.amountCents, currency: item.currency, status: item.status, createdAt: item.createdAt.toISOString(), paidAt: item.paidAt?.toISOString() })), phases: phases.map((item) => ({ id: item.id, applicationId: item.applicationId, name: item.name, order: item.order, status: item.status, priceCents: item.priceCents })) };
+    return { payments: payments.map(serializePayment), phases: phases.map((item) => ({ id: item.id, applicationId: item.applicationId, name: item.name, order: item.order, status: item.status, priceCents: item.priceCents })) };
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === studentId);
@@ -282,11 +286,21 @@ export async function createPhasePayment(studentId: string) {
     const application = await prisma.application.findFirst({ where: { studentId } });
     const phase = application ? await prisma.applicationPhase.findFirst({ where: { applicationId: application.id, status: "CURRENT" } }) : null;
     if (!application || !phase) return null;
-    const existing = await prisma.payment.findFirst({ where: { phaseId: phase.id, status: { notIn: ["FAILED", "REFUNDED"] } } });
-    if (existing) return { id: existing.id, applicationId: existing.applicationId, phaseId: existing.phaseId, amountCents: existing.amountCents, currency: existing.currency, status: existing.status, createdAt: existing.createdAt.toISOString(), paidAt: existing.paidAt?.toISOString() };
-    const payment = await prisma.payment.create({ data: { applicationId: application.id, phaseId: phase.id, amountCents: phase.priceCents, currency: "EUR", status: "PROCESSING" } });
-    await prisma.auditLog.create({ data: { actorId: studentId, action: "PAYMENT_STARTED", entity: "Payment", entityId: payment.id } });
-    return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString() };
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const existing = await tx.payment.findFirst({ where: { phaseId: phase.id, status: { notIn: ["FAILED", "REFUNDED"] } } });
+        if (existing) return serializePayment(existing);
+        const payment = await tx.payment.create({ data: { applicationId: application.id, phaseId: phase.id, amountCents: phase.priceCents, currency: "EUR", status: "PROCESSING" } });
+        await tx.auditLog.create({ data: { actorId: studentId, action: "PAYMENT_STARTED", entity: "Payment", entityId: payment.id } });
+        return serializePayment(payment);
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+        const existing = await prisma.payment.findFirst({ where: { phaseId: phase.id, status: { notIn: ["FAILED", "REFUNDED"] } } });
+        if (existing) return serializePayment(existing);
+      }
+      throw error;
+    }
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === studentId);
@@ -328,18 +342,19 @@ export async function completePhasePayment(paymentId: string, studentId?: string
     if (completion?.amountCents !== undefined && completion.amountCents !== payment.amountCents) return null;
     if (completion?.currency && completion.currency.toLowerCase() !== payment.currency.toLowerCase()) return null;
     if (completion?.providerRef && payment.providerRef && completion.providerRef !== payment.providerRef) return null;
-    const nextPhase = await prisma.applicationPhase.findFirst({ where: { applicationId: payment.applicationId, order: payment.phase.order + 1 } });
     const paidAt = new Date();
     const updated = await prisma.$transaction(async (tx) => {
-      const result = await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", paidAt, providerRef: completion?.providerRef ?? undefined } });
+      const claimed = await tx.payment.updateMany({ where: { id: payment.id, status: "PROCESSING" }, data: { status: "PAID", paidAt, providerRef: completion?.providerRef ?? undefined } });
+      if (!claimed.count) return tx.payment.findUnique({ where: { id: payment.id } });
+      const nextPhase = await tx.applicationPhase.findFirst({ where: { applicationId: payment.applicationId, order: payment.phase.order + 1 } });
       await tx.applicationPhase.update({ where: { id: payment.phaseId }, data: { status: "COMPLETED" } });
       if (nextPhase) await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
       await tx.notification.create({ data: { userId: payment.application.studentId, title: "Payment confirmed", message: "Your next application phase is now active." } });
       if (payment.application.advisorId) await tx.notification.create({ data: { userId: payment.application.advisorId, title: "Payment received", message: "A student payment activated a new phase." } });
       await tx.auditLog.create({ data: { actorId: payment.application.studentId, action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id } });
-      return result;
+      return tx.payment.findUnique({ where: { id: payment.id } });
     });
-    return { id: updated.id, applicationId: updated.applicationId, phaseId: updated.phaseId, amountCents: updated.amountCents, currency: updated.currency, status: updated.status, createdAt: updated.createdAt.toISOString(), paidAt: updated.paidAt?.toISOString() };
+    return updated ? serializePayment(updated) : null;
   }
   const data = await readLocalData();
   const payment = data.payments.find((item) => item.id === paymentId);
