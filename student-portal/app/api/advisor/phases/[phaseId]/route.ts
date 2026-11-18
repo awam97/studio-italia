@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { updateApplicationPhase } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
+import { isSameOrigin } from "../../../../../lib/security";
 
 export async function PATCH(request: Request, context: { params: Promise<{ phaseId: string }> }) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   const session = await requireSession("advisor_admin");
   const { phaseId } = await context.params;
   let body: { status?: "LOCKED" | "CURRENT" | "COMPLETED" };

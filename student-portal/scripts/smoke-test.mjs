@@ -24,6 +24,8 @@ const unconfiguredStripe = await request("/api/stripe/webhook", { method: "POST"
 assert(unconfiguredStripe.status === 400 || unconfiguredStripe.status === 503, "Stripe webhook did not fail safely");
 const malformedLogin = await request("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: "{bad-json" });
 assert(malformedLogin.status === 400, "malformed login body was not rejected");
+const crossSiteLogin = await request("/api/auth/login", { method: "POST", headers: { "content-type": "application/json", origin: "https://evil.example" }, body: JSON.stringify({ email: "student@studio-italia.local", password: "student123" }) });
+assert(crossSiteLogin.status === 403, "cross-site login request was not rejected");
 const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
 assert(unauthenticatedDownload.status === 401, "document download is not protected");
 

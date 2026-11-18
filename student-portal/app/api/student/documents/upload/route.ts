@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { addDocument, getStudentApplication, getStudentOverview } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
+import { isSameOrigin } from "../../../../../lib/security";
 import { isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
@@ -18,6 +19,7 @@ function matchesFileSignature(type: string, bytes: Buffer) {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   const session = await requireSession("student");
   let form: FormData;
   try { form = await request.formData(); } catch { return NextResponse.json({ error: "Invalid multipart form" }, { status: 400 }); }

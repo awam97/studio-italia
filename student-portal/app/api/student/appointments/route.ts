@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { bookAppointment, getStudentAppointments } from "../../../../lib/local-repository";
 import { requireSession } from "../../../../lib/session";
-import { validIsoDate } from "../../../../lib/security";
+import { isSameOrigin, validIsoDate } from "../../../../lib/security";
 
 export async function GET() {
   const session = await requireSession("student");
@@ -9,6 +9,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   const session = await requireSession("student");
   let body: { startsAt?: string; endsAt?: string };
   try { body = (await request.json()) as { startsAt?: string; endsAt?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }

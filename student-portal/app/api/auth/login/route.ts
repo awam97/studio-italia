@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { authenticate } from "../../../../lib/auth";
 import { createSession, sessionCookie } from "../../../../lib/session";
-import { getClientKey, isLoginRateLimited, validEmail } from "../../../../lib/security";
+import { getClientKey, isLoginRateLimited, isSameOrigin, validEmail } from "../../../../lib/security";
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   let body: { email?: string; password?: string };
   try { body = (await request.json()) as { email?: string; password?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
   if (!validEmail(body.email) || typeof body.password !== "string" || body.password.length < 8 || body.password.length > 200) {

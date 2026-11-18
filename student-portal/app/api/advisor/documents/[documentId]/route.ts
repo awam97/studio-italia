@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { reviewDocument } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
+import { isSameOrigin } from "../../../../../lib/security";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ documentId: string }> }) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   const session = await requireSession("advisor_admin");
   const { documentId } = await params;
   let body: { status?: "APPROVED" | "REJECTED"; advisorNote?: string };

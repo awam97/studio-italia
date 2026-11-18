@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { createPhasePayment, failPhasePayment, getLocalUser, getStudentPayments } from "../../../../lib/local-repository";
 import { createStripeCheckoutSession, getPaymentMode } from "../../../../lib/payments";
 import { requireSession } from "../../../../lib/session";
+import { isSameOrigin } from "../../../../lib/security";
 
 export async function GET() {
   const session = await requireSession("student");
   return NextResponse.json(await getStudentPayments(session.userId));
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   const session = await requireSession("student");
   if (process.env.NODE_ENV === "production" && getPaymentMode() !== "stripe") {
     return NextResponse.json({ error: "Online payments are not enabled yet" }, { status: 503 });
