@@ -27,6 +27,8 @@ The normal development loop is:
 3. Run `npm run test:smoke` with the local server running to check the main role and security flows.
 4. Commit and push to `main`; Vercel deploys the `student-portal` root automatically.
 
+The production build regenerates Prisma Client before compiling Next.js so schema changes are reflected in Vercel builds.
+
 The UI remains the approved LTR wireframe. Server components load protected data, client components handle interactive actions, and repository functions keep database access separate from route handlers.
 
 ## Database foundation
