@@ -1,9 +1,11 @@
-import { getUserNotifications } from "../../lib/local-repository";
-import { requireSession } from "../../lib/session";
+import PortalLayout from "../components/portal-layout";
 import NotificationList from "./notification-list";
+import { getLocalUser, getUserNotifications } from "../../lib/local-repository";
+import { requireSession } from "../../lib/session";
 
 export default async function NotificationsPage() {
   const session = await requireSession();
-  const notifications = await getUserNotifications(session.userId);
-  return <main className="portal-shell"><aside className="portal-sidebar"><div className="portal-brand"><div className="portal-mark">S</div><div><strong>studio italia</strong><small>notifications</small></div></div><nav className="portal-nav"><a href={session.role === "student" ? "/student" : "/advisor"}>← <span>Back to workspace</span></a></nav></aside><section className="portal-main"><header className="portal-topbar"><span className="portal-crumb">Portal <b>/</b> <strong>Notifications</strong></span><a className="text-action" href={session.role === "student" ? "/student" : "/advisor"}>Return to dashboard</a></header><div className="portal-heading"><div><span className="portal-date">ACTIVITY CENTER</span><h1>Notifications</h1><p>Updates about your application and next actions.</p></div></div><section className="portal-card notification-list"><NotificationList initialNotifications={notifications} /></section></section></main>;
+  const [notifications, user] = await Promise.all([getUserNotifications(session.userId), getLocalUser(session.userId)]);
+  const name = user?.name ?? "User";
+  return <PortalLayout role={session.role === "student" ? "student" : "advisor"} name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Notifications"><div className="portal-heading"><div><span className="portal-date">ACTIVITY CENTER</span><h1>Notifications</h1><p>Updates about your application and next actions.</p></div></div><section className="portal-card notification-list"><NotificationList initialNotifications={notifications} /></section></PortalLayout>;
 }
