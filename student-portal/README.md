@@ -18,6 +18,17 @@ npm run dev
 
 Then open http://localhost:3000.
 
+### Learning loop
+
+The normal development loop is:
+
+1. Edit a TypeScript/React file under `app/` or shared logic under `lib/`.
+2. Run `npm run typecheck` to catch type errors before the browser.
+3. Run `npm run test:smoke` with the local server running to check the main role and security flows.
+4. Commit and push to `main`; Vercel deploys the `student-portal` root automatically.
+
+The UI remains the approved LTR wireframe. Server components load protected data, client components handle interactive actions, and repository functions keep database access separate from route handlers.
+
 ## Database foundation
 
 The production Prisma schema targets PostgreSQL. The local version does not require a database server and uses `data/studio-italia.json` through `lib/local-repository.ts`.
@@ -62,6 +73,8 @@ The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` 
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.
 
 Cloud test deployment uses Supabase through the optional `SUPABASE_DATABASE_URL` runtime override.
+
+The current cloud topology is Vercel for the Next.js application, Supabase PostgreSQL for persistence, and a private Supabase Storage bucket for student documents. No secret is required in the browser: service-role credentials stay in server-only Vercel variables.
 
 ## Container deployment
 

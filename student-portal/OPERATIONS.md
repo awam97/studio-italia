@@ -34,6 +34,8 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 9. Confirm `/api/health` returns `status: "ok"`.
 10. Confirm the deployed `/api/health` response includes `database: "passed"` and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
 
+Until Stripe is intentionally configured, `/api/health` is expected to report `status: "degraded"` with only the two Stripe environment issues. Database and application checks should still pass; do not mark the release ready for paid production until Stripe secrets and webhook delivery have been verified.
+
 ## Rollback
 
 - Keep the previous container image available.
