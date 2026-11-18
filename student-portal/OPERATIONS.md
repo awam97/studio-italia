@@ -35,6 +35,14 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 
 Without Stripe, the application can launch for onboarding, documents, appointments, notifications, and advisor workflows. The payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured.
 
+### Enable Stripe payments
+
+1. Sign in to the [Stripe Dashboard](https://dashboard.stripe.com/webhooks) and create a webhook endpoint for `https://studio-italia.vercel.app/api/stripe/webhook`.
+2. Subscribe the endpoint to `checkout.session.completed`.
+3. Copy the endpoint's signing secret (`whsec_...`) into the Vercel Production variable `STRIPE_WEBHOOK_SECRET`.
+4. Keep `STRIPE_SECRET_KEY` as the server-side secret key (`sk_test_...` for testing or `sk_live_...` for live payments). Do not use a publishable key or `STRIPE_MCP_KEY` for this variable.
+5. Redeploy the Production deployment and verify `/api/health` returns `status: "ok"`; do not test with a real payment until the webhook is receiving signed events.
+
 ## Rollback
 
 - Keep the previous container image available.
