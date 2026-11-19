@@ -164,6 +164,7 @@ model Payment {
   currency      String         @default("EUR")
   status        PaymentStatus  @default(REQUIRES_PAYMENT)
   providerRef   String?        @unique
+  advisorNote   String?
   createdAt     DateTime       @default(now())
   paidAt        DateTime?
   application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)

@@ -89,6 +89,10 @@ assert(studentOverviewResponse.status === 200, "student overview failed");
 const studentOverview = await studentOverviewResponse.json();
 const storedDocument = studentOverview.documents?.find((document) => document.storageKey);
 const documentId = storedDocument?.id ?? "document-does-not-exist";
+const crossSiteDocumentDelete = await request(`/api/student/documents/${documentId}`, { method: "DELETE", headers: { cookie: studentCookie, origin: "https://evil.example" } });
+assert(crossSiteDocumentDelete.status === 403, "cross-site document delete was not rejected");
+const missingDocumentDelete = await request("/api/student/documents/document-does-not-exist", { method: "DELETE", headers: { cookie: studentCookie } });
+assert(missingDocumentDelete.status === 404, "unknown document delete was accepted");
 const mismatchedUpload = new FormData();
 mismatchedUpload.append("file", new Blob(["not a pdf"], { type: "application/pdf" }), "fake.pdf");
 const invalidDocument = await request("/api/student/documents/upload", { method: "POST", headers: { cookie: studentCookie }, body: mismatchedUpload });
@@ -96,6 +100,9 @@ assert(invalidDocument.status === 415, "document signature validation failed");
 const studentDocument = await request(`/api/documents/${documentId}/download`, { headers: { cookie: studentCookie } });
 assert(storedDocument ? studentDocument.status === 200 : studentDocument.status === 404, "student document access failed");
 assert(studentDocument.headers.get("cache-control")?.includes("no-store"), "document response is cacheable");
+const studentPaymentRecords = await request("/api/student/payments", { headers: { cookie: studentCookie } });
+assert(studentPaymentRecords.status === 200, "student payment records failed");
+const paidPayment = (await studentPaymentRecords.json()).payments?.find((payment) => payment.status === "PAID");
 const invalidAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "not-a-date", endsAt: "not-a-date" }) });
 assert(invalidAppointment.status === 400, "appointment validation failed");
 const malformedAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: "{bad-json" });
@@ -118,7 +125,8 @@ const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie
 assert(advisorPage.status === 200, "advisor page failed");
 const advisorOverviewHtml = await advisorPage.text();
 assert(advisorOverviewHtml.includes("mobile-menu-toggle") && advisorOverviewHtml.includes("mobile-portal-navigation"), "portal shell is missing mobile navigation controls");
-for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
+assert(advisorOverviewHtml.includes("advisor-quick-link") && !advisorOverviewHtml.includes("Workspace features"), "advisor quick access is missing the icon grid");
+for (const path of ["/advisor", "/advisor/students", "/advisor/phases", "/advisor/payments", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
@@ -128,6 +136,19 @@ assert(advisorKanbanHtml.includes("student-kanban-board"), "advisor student page
 assert(!advisorKanbanHtml.includes("kanban-move-select"), "advisor Kanban still exposes the phase dropdown");
 assert(!advisorKanbanHtml.includes("NEW APPLICATION") && !advisorKanbanHtml.includes("Set up a student journey"), "advisor student page still shows the new application section");
 assert(advisorKanbanHtml.includes("left and right arrow keys"), "advisor Kanban is missing keyboard phase movement guidance");
+const advisorPaymentsPage = await request("/advisor/payments", { headers: { cookie: advisorCookie } });
+assert((await advisorPaymentsPage.text()).includes("Student payments"), "advisor payment management view is missing");
+const invalidPaymentEdit = await request("/api/advisor/payments/payment-does-not-exist", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ amountCents: -1, advisorNote: "" }) });
+assert(invalidPaymentEdit.status === 400, "invalid payment amount was accepted");
+const missingPaymentDelete = await request("/api/advisor/payments/payment-does-not-exist", { method: "DELETE", headers: { cookie: advisorCookie } });
+assert(missingPaymentDelete.status === 404, "unknown payment delete was accepted");
+const crossSitePaymentDelete = await request("/api/advisor/payments/payment-does-not-exist", { method: "DELETE", headers: { cookie: advisorCookie, origin: "https://evil.example" } });
+assert(crossSitePaymentDelete.status === 403, "cross-site payment delete was not rejected");
+if (paidPayment) {
+  const paidEdit = await request(`/api/advisor/payments/${paidPayment.id}`, { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ amountCents: paidPayment.amountCents, advisorNote: "" }) });
+  const paidDelete = await request(`/api/advisor/payments/${paidPayment.id}`, { method: "DELETE", headers: { cookie: advisorCookie } });
+  assert(paidEdit.status === 409 && paidDelete.status === 409, "confirmed payment was editable or deletable");
+}
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
 assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)"), "advisor phase management page is missing pricing controls");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ChevronDownIcon from "./chevron-down-icon";
 
 type NavigationItem = readonly [label: string, href: string, icon: string];
 type SidebarApplication = { id: string; title: string; status: string; progress: number };
@@ -21,11 +22,15 @@ function SidebarContent({ home, title, active, navigation, counts, applications 
 
   return <>
     <div className="portal-brand"><a className="portal-logo-link" href={home} aria-label="Studio in Italia home"><img className="portal-logo" src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a></div>
+    <nav className="portal-nav" aria-label={`${title} navigation`}>
+      {navigation.map(([label, href, icon]) => <a className={`portal-nav-link ${active === label ? "active" : ""}`} href={href} key={label} onClick={onNavigate}>{icon} <span>{label}</span>{counts[label] ? <em>{counts[label]}</em> : null}</a>)}
+    </nav>
+    <div className="portal-sidebar-footer">
     {applications.length ? <details className="portal-sidebar-application-menu">
       <summary className="portal-sidebar-application-summary" aria-label="Choose application">
         <span className="portal-sidebar-application-icon" aria-hidden="true">◌</span>
         <span className="portal-sidebar-application-current"><small>Applications</small><strong>{selectedApplication?.title ?? "Choose application"}</strong></span>
-        <span className="portal-sidebar-application-chevron" aria-hidden="true">⌄</span>
+        <ChevronDownIcon className="portal-sidebar-application-chevron" />
       </summary>
       <div className="portal-sidebar-application-panel" role="menu">
         {applications.map((application) => <a className={application.id === selectedApplication?.id ? "selected" : ""} href={`${currentPath}?applicationId=${encodeURIComponent(application.id)}`} role="menuitem" key={application.id} onClick={onNavigate}>
@@ -34,10 +39,6 @@ function SidebarContent({ home, title, active, navigation, counts, applications 
         </a>)}
       </div>
     </details> : null}
-    <nav className="portal-nav" aria-label={`${title} navigation`}>
-      {navigation.map(([label, href, icon]) => <a className={`portal-nav-link ${active === label ? "active" : ""}`} href={href} key={label} onClick={onNavigate}>{icon} <span>{label}</span>{counts[label] ? <em>{counts[label]}</em> : null}</a>)}
-    </nav>
-    <div className="portal-sidebar-footer">
       <footer className="portal-footer">© 2026 Studio Italia</footer>
     </div>
   </>;

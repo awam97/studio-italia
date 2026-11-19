@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import PortalLogout from "../portal-logout";
 import PortalSidebar from "./portal-sidebar";
+import ChevronDownIcon from "./chevron-down-icon";
 import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";
 
@@ -20,6 +21,7 @@ const advisorNavigation = [
   ["Overview", "/advisor", "⌂"],
   ["Students", "/advisor/students", "♙"],
   ["Phases", "/advisor/phases", "◒"],
+  ["Payments", "/advisor/payments", "€"],
   ["Documents", "/advisor/documents", "▣"],
   ["Appointments", "/advisor/appointments", "◷"],
   ["Messages", "/advisor/messages", "✉"],
@@ -66,7 +68,7 @@ export default async function PortalLayout({ role, name, initials, active, child
               <summary className="portal-account-trigger" aria-label={`Open account menu for ${name}`}>
                 <span className="avatar">{notificationData.avatarStorageKey ? <img className="portal-avatar-image" src="/api/profile/avatar" alt="" /> : initials}</span>
                 <span className="portal-account-name">{name}</span>
-                <span className="portal-account-chevron" aria-hidden="true">⌄</span>
+                <ChevronDownIcon className="portal-account-chevron" />
               </summary>
               <div className="portal-account-panel" role="menu">
                 <div className="portal-account-summary"><strong>{name}</strong><small>{accountRole}</small></div>

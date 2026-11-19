@@ -19,7 +19,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const name = user?.name ?? "Student";
   const currentPhase = phases.find((phase) => phase.status === "CURRENT");
   const existingPayment = currentPhase ? payments.find((payment) => payment.phaseId === currentPhase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED") : undefined;
-  const amount = currentPhase?.priceCents ?? 0;
+  const amount = existingPayment?.amountCents ?? currentPhase?.priceCents ?? 0;
   const formattedAmount = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(amount / 100);
   const paymentMode = getPaymentMode();
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";

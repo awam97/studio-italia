@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { getStandardApplicationPhaseName, STANDARD_APPLICATION_PHASES, type ApplicationPhaseStatus } from "./application-phases";
 import { isValidStudyDetails, type StudyType } from "./study-catalog";
+import { getPaymentMode } from "./payments";
 
 export type LocalRole = "student" | "advisor_admin";
 
@@ -40,7 +41,7 @@ export type LocalData = {
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
   appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
   phases: Array<{ id: string; applicationId: string; name: string; order: number; status: ApplicationPhaseStatus; priceCents: number }>;
-  payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; createdAt: string; paidAt?: string }>;
+  payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; providerRef?: string; advisorNote?: string; createdAt: string; paidAt?: string }>;
   messages: Array<{ id: string; applicationId: string; senderId: string; recipientId: string; body: string; read: boolean; createdAt: string }>;
   auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
 };
@@ -74,6 +75,10 @@ function mapLocalApplication(application: LocalData["applications"][number], pha
 
 function serializePayment(payment: { id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: string; createdAt: Date; paidAt: Date | null }) {
   return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
+}
+
+function serializeLocalPayment(payment: LocalData["payments"][number]) {
+  return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt, paidAt: payment.paidAt };
 }
 
 function serializePhase(phase: { id: string; applicationId: string; name: string; order: number; status: ApplicationPhaseStatus; priceCents: number }) {
@@ -228,6 +233,33 @@ export async function getDocumentAccess(documentId: string, userId: string, role
   return role === "advisor_admin" ? application.advisorId === userId ? document : null : application.studentId === userId ? document : null;
 }
 
+export async function deleteStudentDocument(documentId: string, studentId: string): Promise<{ storageKey: string } | { error: "NOT_FOUND" | "APPROVED" | "NOT_UPLOADED" | "CONFLICT" }> {
+  if (process.env.NODE_ENV === "production") {
+    const document = await prisma.document.findUnique({ where: { id: documentId }, include: { application: true } });
+    if (!document || document.application.studentId !== studentId || document.uploadedById !== studentId) return { error: "NOT_FOUND" };
+    if (document.status === "APPROVED") return { error: "APPROVED" };
+    if (document.status === "REQUIRED") return { error: "NOT_UPLOADED" };
+    return prisma.$transaction(async (tx) => {
+      const removed = await tx.document.deleteMany({ where: { id: documentId, uploadedById: studentId, application: { studentId }, status: { in: ["PENDING_REVIEW", "REJECTED"] } } });
+      if (!removed.count) return { error: "CONFLICT" as const };
+      await tx.auditLog.create({ data: { actorId: studentId, action: "DOCUMENT_DELETED", entity: "Document", entityId: documentId, metadata: JSON.stringify({ applicationId: document.applicationId, name: document.name }) } });
+      if (document.application.advisorId) await tx.notification.create({ data: { userId: document.application.advisorId, title: "Document deleted", message: `${document.name} was removed by the student.` } });
+      return { storageKey: document.storageKey };
+    });
+  }
+  const data = await readLocalData();
+  const document = data.documents.find((item) => item.id === documentId);
+  const application = data.applications.find((item) => item.id === document?.applicationId && item.studentId === studentId);
+  if (!document || !application || document.uploadedById !== studentId) return { error: "NOT_FOUND" };
+  if (document.status === "APPROVED") return { error: "APPROVED" };
+  if (document.status === "REQUIRED") return { error: "NOT_UPLOADED" };
+  data.documents = data.documents.filter((item) => item.id !== documentId);
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "DOCUMENT_DELETED", entity: "Document", entityId: documentId, createdAt: new Date().toISOString() });
+  if (application.advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.advisorId, title: "Document deleted", message: `${document.name} was removed by the student.`, read: false });
+  await saveLocalData(data);
+  return { storageKey: document.storageKey ?? "" };
+}
+
 export async function getAdvisorStudents(advisorId = "advisor-001") {
   if (process.env.NODE_ENV === "production") return (await getAdvisorWorkspace(advisorId)).students;
   const data = await readLocalData();
@@ -329,7 +361,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
       application: { id: application.id, studentId: student.id, advisorId: application.advisorId ?? "", title: application.title, status: application.status, destination: application.destination, country: application.country ?? undefined, university: application.university ?? undefined, applicationDate: formatDateOfBirth(application.applicationDate), studyType: application.studyType ?? undefined, progress: application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0 },
       phases: application.phases.slice().sort((left, right) => left.order - right.order).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: getStandardApplicationPhaseName(phase.order) ?? phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })),
       documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })),
-      payments: application.payments.map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })),
+      payments: application.payments.map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, providerRef: payment.providerRef ?? undefined, advisorNote: payment.advisorNote ?? undefined, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })),
     })));
     return { students, pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
   }
@@ -352,12 +384,15 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
 
 export async function reviewDocument(documentId: string, status: "APPROVED" | "REJECTED", advisorNote?: string, advisorId = "advisor-001") {
   if (process.env.NODE_ENV === "production") {
-    const existing = await prisma.document.findUnique({ where: { id: documentId }, include: { application: true } });
-    if (!existing || existing.application.advisorId !== advisorId) return null;
-    const document = await prisma.document.update({ where: { id: documentId }, data: { status, advisorNote, reviewedAt: new Date(), reviewedById: advisorId } });
-    await prisma.notification.create({ data: { userId: document.uploadedById, title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.` } });
-    await prisma.auditLog.create({ data: { actorId: advisorId, action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id } });
-    return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
+    return prisma.$transaction(async (tx) => {
+      const changed = await tx.document.updateMany({ where: { id: documentId, application: { advisorId } }, data: { status, advisorNote, reviewedAt: new Date(), reviewedById: advisorId } });
+      if (!changed.count) return null;
+      const document = await tx.document.findUnique({ where: { id: documentId } });
+      if (!document) return null;
+      await tx.notification.create({ data: { userId: document.uploadedById, title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.` } });
+      await tx.auditLog.create({ data: { actorId: advisorId, action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id } });
+      return { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote };
+    });
   }
   const data = await readLocalData();
   const document = data.documents.find((item) => item.id === documentId);
@@ -590,7 +625,69 @@ export async function getStudentPayments(studentId: string, applicationId?: stri
   const applications = data.applications.filter((item) => item.studentId === studentId);
   const application = (applicationId ? applications.find((item) => item.id === applicationId) : undefined) ?? applications[applications.length - 1];
   if (!application) return { payments: [], phases: [] };
-  return { payments: data.payments.filter((payment) => payment.applicationId === application.id), phases: data.phases.filter((phase) => phase.applicationId === application.id).sort((left, right) => left.order - right.order) };
+  return { payments: data.payments.filter((payment) => payment.applicationId === application.id).map(serializeLocalPayment), phases: data.phases.filter((phase) => phase.applicationId === application.id).sort((left, right) => left.order - right.order) };
+}
+
+type EditablePayment = { status: string; providerRef?: string | null; paidAt?: string | Date | null };
+
+export function canAdvisorManagePayment(payment: EditablePayment, localTest = process.env.NODE_ENV !== "production" && getPaymentMode() === "local-test") {
+  return !payment.providerRef && !payment.paidAt && (payment.status === "REQUIRES_PAYMENT" || payment.status === "FAILED" || localTest && payment.status === "PROCESSING");
+}
+
+type AdvisorPaymentError = { error: "NOT_FOUND" | "LOCKED" };
+type AdvisorPaymentUpdate = { amountCents: number; advisorNote: string };
+
+export async function updateAdvisorPayment(paymentId: string, advisorId: string, update: AdvisorPaymentUpdate): Promise<{ payment: { id: string; amountCents: number; advisorNote?: string } } | AdvisorPaymentError> {
+  const advisorNote = update.advisorNote.trim();
+  if (process.env.NODE_ENV === "production") {
+    const existing = await prisma.payment.findFirst({ where: { id: paymentId, application: { advisorId } }, include: { application: true } });
+    if (!existing) return { error: "NOT_FOUND" };
+    if (!canAdvisorManagePayment(existing, false)) return { error: "LOCKED" };
+    return prisma.$transaction(async (tx) => {
+      const claimed = await tx.payment.updateMany({ where: { id: paymentId, application: { advisorId }, status: { in: ["REQUIRES_PAYMENT", "FAILED"] }, providerRef: null, paidAt: null }, data: { amountCents: update.amountCents, advisorNote: advisorNote || null } });
+      if (!claimed.count) return { error: "LOCKED" as const };
+      await tx.auditLog.create({ data: { actorId: advisorId, action: "PAYMENT_UPDATED", entity: "Payment", entityId: paymentId, metadata: JSON.stringify({ previousAmountCents: existing.amountCents, amountCents: update.amountCents, applicationId: existing.applicationId }) } });
+      if (existing.amountCents !== update.amountCents) await tx.notification.create({ data: { userId: existing.application.studentId, title: "Payment amount updated", message: "Your advisor updated a pending payment amount." } });
+      return { payment: { id: paymentId, amountCents: update.amountCents, advisorNote: advisorNote || undefined } };
+    });
+  }
+  const data = await readLocalData();
+  const payment = data.payments.find((item) => item.id === paymentId);
+  const application = data.applications.find((item) => item.id === payment?.applicationId && item.advisorId === advisorId);
+  if (!payment || !application) return { error: "NOT_FOUND" };
+  if (!canAdvisorManagePayment(payment)) return { error: "LOCKED" };
+  const previousAmountCents = payment.amountCents;
+  payment.amountCents = update.amountCents;
+  payment.advisorNote = advisorNote || undefined;
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: advisorId, action: "PAYMENT_UPDATED", entity: "Payment", entityId: paymentId, createdAt: new Date().toISOString() });
+  if (previousAmountCents !== update.amountCents) data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.studentId, title: "Payment amount updated", message: "Your advisor updated a pending payment amount.", read: false });
+  await saveLocalData(data);
+  return { payment: { id: paymentId, amountCents: payment.amountCents, advisorNote: payment.advisorNote } };
+}
+
+export async function deleteAdvisorPayment(paymentId: string, advisorId: string): Promise<{ deleted: true } | AdvisorPaymentError> {
+  if (process.env.NODE_ENV === "production") {
+    const existing = await prisma.payment.findFirst({ where: { id: paymentId, application: { advisorId } }, include: { application: true } });
+    if (!existing) return { error: "NOT_FOUND" };
+    if (!canAdvisorManagePayment(existing, false)) return { error: "LOCKED" };
+    return prisma.$transaction(async (tx) => {
+      const claimed = await tx.payment.deleteMany({ where: { id: paymentId, application: { advisorId }, status: { in: ["REQUIRES_PAYMENT", "FAILED"] }, providerRef: null, paidAt: null } });
+      if (!claimed.count) return { error: "LOCKED" as const };
+      await tx.auditLog.create({ data: { actorId: advisorId, action: "PAYMENT_DELETED", entity: "Payment", entityId: paymentId, metadata: JSON.stringify({ applicationId: existing.applicationId, phaseId: existing.phaseId, amountCents: existing.amountCents, currency: existing.currency, status: existing.status }) } });
+      await tx.notification.create({ data: { userId: existing.application.studentId, title: "Payment record updated", message: "Your advisor removed an unpaid payment record." } });
+      return { deleted: true as const };
+    });
+  }
+  const data = await readLocalData();
+  const payment = data.payments.find((item) => item.id === paymentId);
+  const application = data.applications.find((item) => item.id === payment?.applicationId && item.advisorId === advisorId);
+  if (!payment || !application) return { error: "NOT_FOUND" };
+  if (!canAdvisorManagePayment(payment)) return { error: "LOCKED" };
+  data.payments = data.payments.filter((item) => item.id !== paymentId);
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: advisorId, action: "PAYMENT_DELETED", entity: "Payment", entityId: paymentId, createdAt: new Date().toISOString() });
+  data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.studentId, title: "Payment record updated", message: "Your advisor removed an unpaid payment record.", read: false });
+  await saveLocalData(data);
+  return { deleted: true };
 }
 
 export async function createPhasePayment(studentId: string, applicationId?: string) {
@@ -620,12 +717,12 @@ export async function createPhasePayment(studentId: string, applicationId?: stri
   const phase = data.phases.find((item) => item.applicationId === application?.id && item.status === "CURRENT");
   if (!application || !phase) return null;
   const existing = data.payments.find((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED");
-  if (existing) return existing;
+  if (existing) return serializeLocalPayment(existing);
   const payment = { id: `payment-${Date.now()}`, applicationId: application.id, phaseId: phase.id, amountCents: phase.priceCents, currency: "EUR", status: "PROCESSING" as const, createdAt: new Date().toISOString() };
   data.payments.push(payment);
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: studentId, action: "PAYMENT_STARTED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
-  return payment;
+  return serializeLocalPayment(payment);
 }
 
 export async function failPhasePayment(paymentId: string, studentId?: string) {
@@ -681,7 +778,7 @@ export async function completePhasePayment(paymentId: string, studentId?: string
   if (!payment) return null;
   const application = data.applications.find((item) => item.id === payment.applicationId);
   if (studentId && application?.studentId !== studentId) return null;
-  if (payment.status === "PAID") return payment;
+  if (payment.status === "PAID") return serializeLocalPayment(payment);
   if (payment.status !== "PROCESSING") return null;
   payment.status = "PAID";
   payment.paidAt = new Date().toISOString();
@@ -693,7 +790,7 @@ export async function completePhasePayment(paymentId: string, studentId?: string
   if (application?.advisorId) data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: application.advisorId, title: "Payment received", message: "A student payment activated a new phase.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application?.studentId ?? "", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
-  return payment;
+  return serializeLocalPayment(payment);
 }
 
 export async function getUserNotifications(userId: string) {
