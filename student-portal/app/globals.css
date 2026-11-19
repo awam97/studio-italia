@@ -266,7 +266,8 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .portal-avatar-image { border-radius: 50%; display: block; height: 100%; object-fit: cover; width: 100%; }
 .profile-photo-form { align-items: center; display: flex; gap: 12px; }
 .profile-photo-picker { border-radius: 50%; cursor: pointer; display: block; flex: 0 0 auto; height: 48px; overflow: hidden; position: relative; width: 48px; }
-.profile-photo-picker input { display: none; }
+.profile-photo-picker input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+.profile-photo-picker:focus-within { outline: 2px solid var(--orange); outline-offset: 3px; }
 .profile-photo-preview, .profile-photo-preview img { display: block; height: 48px; width: 48px; }
 .profile-photo-preview img { border-radius: 50%; object-fit: cover; }
 .profile-photo-overlay { align-items: center; background: rgba(16,43,69,.72); border-radius: 50%; color: #fff; display: flex; font-size: 8px; font-weight: 700; inset: 0; justify-content: center; opacity: 0; position: absolute; transition: opacity .16s ease; }

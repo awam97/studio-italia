@@ -13,7 +13,7 @@ export async function GET() {
   if (production) {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      const latestSchema = await prisma.$queryRaw<Array<{ complete: boolean }>>`SELECT to_regclass('public."Message"') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'User' AND column_name = 'avatarStorageKey') AS "complete"`;
+      const latestSchema = await prisma.$queryRaw<Array<{ complete: boolean }>>`SELECT to_regclass('public."Message"') IS NOT NULL AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'User' AND column_name = 'avatarStorageKey') AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Notification' AND column_name = 'relatedId') AS "complete"`;
       if (!latestSchema[0]?.complete) issues.push("Database migrations are incomplete; apply the committed Prisma migrations");
       const demoCount = await prisma.user.count({ where: { email: { in: ["student@studio-italia.local", "advisor@studio-italia.local"] } } });
       demoAccounts = demoCount ? "present" : "not-detected";

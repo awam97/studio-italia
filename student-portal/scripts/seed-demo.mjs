@@ -91,6 +91,12 @@ async function main() {
     create: { id: "demo-message-001", applicationId: application.id, senderId: advisor.id, recipientId: student.id, body: "Welcome, Amina. I am here if you have questions about the visa application phase." },
   });
 
+  await prisma.notification.upsert({
+    where: { id: "demo-notification-message-001" },
+    update: { userId: student.id, title: "New portal message", message: "Your advisor sent you a new message.", relatedType: "Message", relatedId: "demo-message-001", readAt: null },
+    create: { id: "demo-notification-message-001", userId: student.id, title: "New portal message", message: "Your advisor sent you a new message.", relatedType: "Message", relatedId: "demo-message-001" },
+  });
+
   const appointmentStart = new Date();
   appointmentStart.setDate(appointmentStart.getDate() + 1);
   while (appointmentStart.getDay() === 0 || appointmentStart.getDay() === 6) appointmentStart.setDate(appointmentStart.getDate() + 1);

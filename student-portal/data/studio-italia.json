@@ -60,6 +60,15 @@
       "title": "University shortlist approved",
       "message": "Your selected programs are now locked in.",
       "read": false
+    },
+    {
+      "id": "notification-message-001",
+      "userId": "student-001",
+      "title": "New portal message",
+      "message": "Your advisor sent you a new message.",
+      "read": false,
+      "relatedType": "Message",
+      "relatedId": "message-001"
     }
   ],
   "messages": [
