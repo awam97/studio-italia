@@ -187,3 +187,61 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .profile-note p { font-size: 12px; margin: 0; }
 .profile-note .secondary-button { display: inline-block; margin-top: 19px; }
 @media(max-width:700px){.portal-account-name{display:none}.portal-account-panel{right:-8px}.portal-notification-panel{min-width:280px;right:-92px}.profile-grid{grid-template-columns:1fr}}
+.student-kanban-card { padding: 22px; }
+.student-kanban-wrap { min-width: 0; }
+.kanban-toolbar { align-items: flex-start; display: flex; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.kanban-toolbar p { font-size: 11px; margin: 6px 0 0; }
+.student-kanban-board { display: grid; grid-auto-columns: minmax(235px, 1fr); grid-auto-flow: column; gap: 14px; overflow-x: auto; padding: 2px 2px 8px; }
+.kanban-column { background: #f7f9fb; border: 1px solid var(--line); border-radius: 12px; min-height: 430px; min-width: 235px; padding: 12px; }
+.kanban-column header { align-items: flex-start; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; margin-bottom: 11px; padding: 2px 2px 11px; }
+.kanban-column header span { color: #9aa6b3; display: block; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+.kanban-column header h2 { font-size: 13px; margin: 5px 0 0; }
+.kanban-column header b { align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); display: grid; font-size: 10px; height: 24px; place-items: center; width: 24px; }
+.kanban-column-cards { display: grid; gap: 10px; }
+.kanban-student-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 18px rgba(31, 57, 82, .05); cursor: grab; padding: 12px; }
+.kanban-student-card:active { cursor: grabbing; }
+.kanban-student-card.dragging { opacity: .45; }
+.kanban-student-heading { align-items: center; display: flex; gap: 9px; min-width: 0; }
+.kanban-student-heading > div { min-width: 0; }
+.kanban-student-heading strong, .kanban-student-heading small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kanban-student-heading strong { font-size: 11px; }
+.kanban-student-heading small { color: #8b98a5; font-size: 9px; margin-top: 3px; }
+.kanban-student-meta { align-items: center; border-top: 1px solid #f0f2f4; display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; }
+.kanban-student-meta > span:first-child { color: #27705e; font-size: 10px; font-weight: 700; }
+.kanban-student-meta .status-pill { font-size: 9px; padding: 4px 7px; }
+.kanban-drag-hint { color: #a0abb6; display: block; font-size: 9px; margin-top: 10px; }
+.kanban-move-label { color: #8b98a5; display: grid; font-size: 9px; gap: 5px; margin-top: 9px; }
+.kanban-move-select { background: #fff; border: 1px solid #d8e1db; border-radius: 7px; color: var(--ink); font: inherit; font-size: 10px; min-width: 0; padding: 7px 8px; width: 100%; }
+.kanban-unassigned-label { color: #a94c4c; display: block; font-size: 10px; margin-top: 10px; }
+.kanban-unassigned { background: #fffaf6; }
+.kanban-empty { border: 1px dashed #d7e0e6; border-radius: 8px; color: #a0abb6; font-size: 10px; margin: 0; padding: 22px 10px; text-align: center; }
+.kanban-feedback { color: #4e9879; font-size: 11px; margin: 12px 2px 0; }
+.advisor-calendar-layout { display: grid; gap: 22px; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .7fr); }
+.advisor-calendar-card { min-width: 0; overflow: hidden; }
+.advisor-calendar-toolbar { align-items: center; display: flex; justify-content: space-between; margin-bottom: 20px; }
+.advisor-calendar-toolbar h2 { font-size: 18px; margin: 7px 0 0; }
+.calendar-nav { display: flex; gap: 7px; }
+.calendar-nav-button { align-items: center; background: #f2f5f7; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); cursor: pointer; display: grid; font: inherit; font-size: 21px; height: 30px; line-height: 1; place-items: center; width: 30px; }
+.calendar-nav-button:hover { background: #e8eff3; }
+.advisor-calendar-weekdays, .advisor-calendar-grid { display: grid; gap: 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.advisor-calendar-weekdays { margin-bottom: 6px; }
+.advisor-calendar-weekdays small { color: #9aa6b3; font-size: 9px; font-weight: 700; text-align: center; }
+.advisor-calendar-empty { min-height: 100px; }
+.advisor-calendar-day { background: #fff; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; font: inherit; min-height: 100px; overflow: hidden; padding: 8px; text-align: left; }
+.advisor-calendar-day:hover, .advisor-calendar-day.selected { border-color: var(--orange); }
+.advisor-calendar-day.selected { background: #fff9f3; box-shadow: 0 0 0 1px rgba(237, 139, 69, .12); }
+.advisor-calendar-day > b { display: block; font-size: 11px; }
+.advisor-calendar-day > em { color: #8b98a5; display: block; font-size: 9px; font-style: normal; margin-top: 5px; }
+.advisor-event-chip { background: #eef4f7; border-left: 3px solid var(--orange); border-radius: 5px; display: block; margin-top: 7px; overflow: hidden; padding: 4px 5px; }
+.advisor-event-chip strong, .advisor-event-chip small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.advisor-event-chip strong { color: var(--ink); font-size: 9px; }
+.advisor-event-chip small { color: #728196; font-size: 8px; margin-top: 2px; }
+.advisor-calendar-agenda h2 { font-size: 18px; margin: 7px 0 18px; }
+.advisor-agenda-list { display: grid; gap: 12px; }
+.advisor-agenda-item { align-items: flex-start; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: space-between; padding-top: 12px; }
+.advisor-agenda-item strong, .advisor-agenda-item small { display: block; }
+.advisor-agenda-item strong { font-size: 12px; }
+.advisor-agenda-item small { color: #8b98a5; font-size: 10px; line-height: 1.5; margin-top: 4px; }
+.advisor-agenda-item .advisor-actions { flex: 0 0 auto; }
+@media(max-width:950px){.advisor-calendar-layout{grid-template-columns:1fr}.student-kanban-board{grid-auto-columns:minmax(260px,1fr)}}
+@media(max-width:700px){.student-kanban-card{padding:16px}.kanban-toolbar{flex-direction:column}.student-kanban-board{grid-auto-columns:minmax(260px,84vw)}.advisor-calendar-card{overflow-x:auto}.advisor-calendar-weekdays,.advisor-calendar-grid{min-width:680px}.advisor-calendar-agenda{min-width:0}}

@@ -31,6 +31,8 @@ This project is intentionally structured as a learning path. The approved LTR wi
 5. Trace appointment selection in `app/student/appointments/appointment-picker.tsx` to the booking API and conflict check.
 6. Trace a message from `app/student/messages` to `app/api/messages`, the recipient notification, and the advisor conversation view.
 7. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
+8. Study the advisor Kanban in `app/advisor/student-kanban.tsx` and `app/api/advisor/phases/[phaseId]/move`; a drag or keyboard selection calls an authorized server transition that completes earlier phases, activates the target, locks later phases, and records a notification and audit event.
+9. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
 
 ## Development loop
 

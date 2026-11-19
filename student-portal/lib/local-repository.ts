@@ -174,6 +174,30 @@ export async function updateApplicationPhase(phaseId: string, status: "LOCKED" |
   return phase;
 }
 
+export async function moveApplicationToPhase(phaseId: string, advisorId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const phase = await prisma.applicationPhase.findUnique({ where: { id: phaseId }, include: { application: true } });
+    if (!phase || phase.application.advisorId !== advisorId) return null;
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { lt: phase.order } }, data: { status: "COMPLETED" } });
+      await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { gt: phase.order } }, data: { status: "LOCKED" } });
+      return tx.applicationPhase.update({ where: { id: phase.id }, data: { status: "CURRENT" } });
+    });
+    await prisma.notification.create({ data: { userId: phase.application.studentId, title: "Application journey updated", message: `${updated.name} is now the active phase.` } });
+    await prisma.auditLog.create({ data: { actorId: advisorId, action: "PHASE_MOVED", entity: "ApplicationPhase", entityId: phaseId, metadata: JSON.stringify({ targetOrder: phase.order }) } });
+    return { id: updated.id, applicationId: updated.applicationId, name: updated.name, order: updated.order, status: updated.status, priceCents: updated.priceCents };
+  }
+  const data = await readLocalData();
+  const phase = data.phases.find((item) => item.id === phaseId);
+  const application = data.applications.find((item) => item.id === phase?.applicationId && item.advisorId === advisorId);
+  if (!phase || !application) return null;
+  data.phases.filter((item) => item.applicationId === phase.applicationId).forEach((item) => { item.status = item.order < phase.order ? "COMPLETED" : item.order > phase.order ? "LOCKED" : "CURRENT"; });
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.studentId, title: "Application journey updated", message: `${phase.name} is now the active phase.`, read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: "PHASE_MOVED", entity: "ApplicationPhase", entityId: phase.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return phase;
+}
+
 export async function addDocument(document: LocalData["documents"][number]): Promise<void> {
   if (process.env.NODE_ENV === "production") {
     await prisma.document.create({ data: { id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById ?? "", name: document.name, storageKey: document.storageKey ?? "", mimeType: document.mimeType ?? "application/octet-stream", sizeBytes: document.sizeBytes ?? 0, status: "PENDING_REVIEW" } });

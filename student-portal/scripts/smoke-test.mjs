@@ -102,5 +102,7 @@ const advisorStudentPage = await request("/student", { headers: { cookie: adviso
 assert(advisorStudentPage.status === 307 || advisorStudentPage.status === 401, "advisor accessed student page");
 const malformedPhase = await request("/api/advisor/phases/phase-does-not-exist", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: "{bad-json" });
 assert(malformedPhase.status === 400, "malformed phase body was not rejected");
+const missingMovePhase = await request("/api/advisor/phases/phase-does-not-exist/move", { method: "POST", headers: { cookie: advisorCookie } });
+assert(missingMovePhase.status === 404, "phase move endpoint accepted an unknown phase");
 
 console.log("Smoke test passed: health, authentication, roles, protected documents, payment ownership, notifications, and validation.");
