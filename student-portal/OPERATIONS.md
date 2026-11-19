@@ -38,6 +38,7 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, `payments: "live"`, `demoAccounts: "not-detected"`, `launch: "ready"`, an empty `launchIssues` array, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit. A `status: "ok"` response with `launch: "blocked"` is only a healthy test environment, not a release approval.
 10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`, then rerun the smoke test.
 11. Provision real Student and Advisor accounts with `npm run provision:user`, verify their access, back up the test database, and remove the demo dataset with the separately guarded `npm run purge:demo` command before opening the portal to real users.
+12. Run `BASE_URL=https://your-domain.example npm run verify:release` from a secure environment. The command fails closed unless the deployed health endpoint confirms the production launch gate is ready.
 
 Without Stripe, the application can run as an onboarding pilot for documents, appointments, notifications, and advisor workflows. It is not launch-ready for paid phases: the payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured with a live account.
 

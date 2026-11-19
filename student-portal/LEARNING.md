@@ -19,6 +19,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 | Production database | `prisma/schema.prisma`, `prisma/migrations` | PostgreSQL models, relations, indexes, and migrations |
 | File storage | `lib/storage.ts`, `app/api/student/documents/upload` | Private object storage and file validation |
 | Profile photo | `app/profile/profile-photo-form.tsx`, `app/api/profile/avatar` | Protected image uploads, storage replacement, and database metadata |
+| Account details | `app/profile/profile-details-form.tsx`, `app/api/profile`, `lib/password.ts` | Validated profile fields, password verification, and safe profile persistence |
 | Student communication | `app/components/message-thread.tsx`, `app/api/messages` | Role-scoped conversations, notifications, and audit logs |
 | API boundaries | `app/api/**/route.ts` | Request validation, authorization, status codes, and audit logs |
 | Security boundary | `lib/security.ts`, `next.config.ts`, `proxy.ts` | Same-origin checks, rate limiting, private response caching, and HTTP headers |
@@ -37,6 +38,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 9. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
 10. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
 11. Follow a received message from `sendApplicationMessage` to its linked notification, the sidebar unread badge, and the read-state synchronization when the message or notification is opened.
+12. Follow a profile update from `app/profile/profile-details-form.tsx` to `app/api/profile`, the repository adapter, the PostgreSQL migration, and the audit log. Password changes always verify the current password and never return password hashes.
 
 ## Development loop
 
@@ -48,10 +50,12 @@ npm run dev
 npm run typecheck
 npm run build
 npm run test:smoke
+npm run verify:release
 npm audit --omit=dev --audit-level=high
 ```
 
 `npm run test:smoke` expects the local server to be running at `http://localhost:3000`. It checks authentication, role boundaries, protected documents, malformed requests, notifications, and payment ownership.
+`npm run verify:release` is a production-only fail-closed gate. Set `BASE_URL` to the deployed URL; it must report a live Stripe key, no demo accounts, complete migrations, and `launch: ready`.
 `npm run build` generates Prisma Client before TypeScript runs; after a fresh `npm ci`, run `npm run db:generate` first when typechecking directly. The CI workflow performs this in the correct order and audits production dependencies.
 
 ## Database and demo data

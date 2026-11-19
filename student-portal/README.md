@@ -51,7 +51,7 @@ For launch provisioning, create real accounts with `npm run provision:user`. Set
 
 After backing up the test database and verifying the real accounts, remove the demo dataset with `npm run purge:demo` only when both `PURGE_DEMO_DATA=true` and `PURGE_DEMO_CONFIRM=STUDIO_ITALIA_PURGE` are set. This command is intentionally destructive and must never be used against real student data.
 
-The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, and audit logs.
+The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes).
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
@@ -73,6 +73,7 @@ npm run test:smoke
    Configure `DOCUMENT_MAX_BYTES` and `DOCUMENT_QUOTA_BYTES` to control per-file and per-student storage usage.
 5. Run `npm run typecheck`, `npm run build`, and `npm run check:env` in CI.
 6. Run `npm run test:smoke` against the deployed URL after release and confirm `/api/health` reports `checks.launch: "ready"`, `payments: "live"`, `demoAccounts: "not-detected"`, and an empty `launchIssues` array. A liveness response with `status: "ok"` can still represent a healthy test environment when the launch gate is blocked.
+7. Run `BASE_URL=https://your-domain.example npm run verify:release` as the final fail-closed release gate. It exits successfully only when the deployed production checks are ready.
 
 The repository includes a GitHub Actions workflow at `.github/workflows/ci.yml` that runs
 dependency installation, Prisma generation, type checking, production build, and environment validation on every push and pull request.

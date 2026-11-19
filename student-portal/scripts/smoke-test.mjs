@@ -57,7 +57,14 @@ for (const path of ["/student", "/student/journey", "/student/documents", "/stud
   assert(page.status === 200, `student page failed: ${path}`);
 }
 const studentProfilePage = await request("/profile", { headers: { cookie: studentCookie } });
-assert((await studentProfilePage.text()).includes("profile-photo-form"), "profile page is missing photo controls");
+const studentProfileHtml = await studentProfilePage.text();
+assert(studentProfileHtml.includes("profile-photo-form") && studentProfileHtml.includes("profile-settings-form") && studentProfileHtml.includes("Date of birth") && studentProfileHtml.includes("Password change"), "profile page is missing account fields");
+const invalidProfile = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "A", dateOfBirth: "", city: "", phone: "" }) });
+assert(invalidProfile.status === 400, "invalid profile data was accepted");
+const wrongPasswordChange = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "Amina Mohammed", dateOfBirth: "", city: "", phone: "", currentPassword: "wrong-password", newPassword: "new-password-123", confirmPassword: "new-password-123" }) });
+assert(wrongPasswordChange.status === 401, "profile password change did not verify the current password");
+const crossSiteProfile = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ name: "Amina Mohammed" }) });
+assert(crossSiteProfile.status === 403, "cross-site profile update was not rejected");
 const studentMessages = await request("/api/messages", { headers: { cookie: studentCookie } });
 assert(studentMessages.status === 200, "student messages failed");
 const invalidMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ body: "" }) });

@@ -1,0 +1,3 @@
+ALTER TABLE "User" ADD COLUMN "dateOfBirth" DATE;
+ALTER TABLE "User" ADD COLUMN "city" TEXT;
+ALTER TABLE "User" ADD COLUMN "phone" TEXT;

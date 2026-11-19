@@ -1,9 +1,22 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Prisma } from "@prisma/client";
+import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 
 export type LocalRole = "student" | "advisor_admin";
+
+export type PortalUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: LocalRole;
+  dateOfBirth?: string;
+  city?: string;
+  phone?: string;
+  avatarStorageKey?: string;
+  avatarMimeType?: string;
+};
 
 export type PortalMessage = {
   id: string;
@@ -18,7 +31,7 @@ export type PortalMessage = {
 };
 
 export type LocalData = {
-  users: Array<{ id: string; name: string; email: string; role: LocalRole; avatarStorageKey?: string; avatarMimeType?: string }>;
+  users: Array<PortalUser & { passwordHash?: string }>;
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; destination: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
@@ -30,6 +43,15 @@ export type LocalData = {
 };
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
+
+function formatDateOfBirth(value: Date | string | null | undefined) {
+  if (!value) return undefined;
+  return typeof value === "string" ? value : value.toISOString().slice(0, 10);
+}
+
+function mapLocalUser(user: LocalData["users"][number]): PortalUser {
+  return { id: user.id, name: user.name, email: user.email, role: user.role, dateOfBirth: user.dateOfBirth, city: user.city, phone: user.phone, avatarStorageKey: user.avatarStorageKey, avatarMimeType: user.avatarMimeType };
+}
 
 function serializePayment(payment: { id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: string; createdAt: Date; paidAt: Date | null }) {
   return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
@@ -49,7 +71,7 @@ export async function getStudentOverview(studentId: string) {
     const application = await prisma.application.findFirst({ where: { studentId }, include: { student: true, advisor: true, documents: true, phases: true } });
     if (!application) return null;
     const progress = application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0;
-    return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const, avatarStorageKey: application.student.avatarStorageKey ?? undefined, avatarMimeType: application.student.avatarMimeType ?? undefined }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email } : null, application: { id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? "", status: application.status, destination: application.destination, progress }, phases: application.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
+    return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const, dateOfBirth: formatDateOfBirth(application.student.dateOfBirth), city: application.student.city ?? undefined, phone: application.student.phone ?? undefined, avatarStorageKey: application.student.avatarStorageKey ?? undefined, avatarMimeType: application.student.avatarMimeType ?? undefined }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email } : null, application: { id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? "", status: application.status, destination: application.destination, progress }, phases: application.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === studentId);
@@ -58,8 +80,8 @@ export async function getStudentOverview(studentId: string) {
   const advisor = data.users.find((user) => user.id === application.advisorId);
 
   return {
-    student: data.users.find((user) => user.id === studentId) ?? null,
-    advisor: advisor ? { id: advisor.id, name: advisor.name, email: advisor.email } : null,
+    student: data.users.find((user) => user.id === studentId) ? mapLocalUser(data.users.find((user) => user.id === studentId)!) : null,
+    advisor: advisor ? mapLocalUser(advisor) : null,
     application,
     documents: data.documents.filter((document) => document.applicationId === application.id),
     phases: data.phases.filter((phase) => phase.applicationId === application.id),
@@ -74,9 +96,48 @@ export async function getStudentApplication(studentId: string) {
 }
 
 export async function getLocalUser(userId: string) {
-  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId } }).then((user) => user ? { id: user.id, name: user.name, email: user.email, role: user.role === "STUDENT" ? "student" as const : "advisor_admin" as const, avatarStorageKey: user.avatarStorageKey ?? undefined, avatarMimeType: user.avatarMimeType ?? undefined } : null);
+  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId } }).then((user) => user ? { id: user.id, name: user.name, email: user.email, role: user.role === "STUDENT" ? "student" as const : "advisor_admin" as const, dateOfBirth: formatDateOfBirth(user.dateOfBirth), city: user.city ?? undefined, phone: user.phone ?? undefined, avatarStorageKey: user.avatarStorageKey ?? undefined, avatarMimeType: user.avatarMimeType ?? undefined } : null);
   const data = await readLocalData();
-  return data.users.find((user) => user.id === userId) ?? null;
+  const user = data.users.find((item) => item.id === userId);
+  return user ? mapLocalUser(user) : null;
+}
+
+export type ProfileUpdateInput = {
+  name: string;
+  dateOfBirth: string | null;
+  city: string | null;
+  phone: string | null;
+  currentPassword?: string;
+  newPassword?: string;
+};
+
+export async function updateUserProfile(userId: string, input: ProfileUpdateInput) {
+  if (process.env.NODE_ENV === "production") {
+    const existing = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+    if (!existing) return { error: "NOT_FOUND" as const };
+    if (input.newPassword && (!input.currentPassword || !verifyPassword(input.currentPassword, existing.passwordHash))) return { error: "INVALID_CURRENT_PASSWORD" as const };
+    const data: Prisma.UserUpdateInput = { name: input.name, dateOfBirth: input.dateOfBirth ? new Date(`${input.dateOfBirth}T00:00:00.000Z`) : null, city: input.city, phone: input.phone };
+    if (input.newPassword) data.passwordHash = hashPassword(input.newPassword);
+    const updated = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({ where: { id: userId }, data, select: { id: true, name: true, email: true, role: true, dateOfBirth: true, city: true, phone: true, avatarStorageKey: true, avatarMimeType: true } });
+      await tx.auditLog.create({ data: { actorId: userId, action: input.newPassword ? "PROFILE_UPDATED_PASSWORD_CHANGED" : "PROFILE_UPDATED", entity: "User", entityId: userId } });
+      return user;
+    });
+    return { user: { id: updated.id, name: updated.name, email: updated.email, role: updated.role === "STUDENT" ? "student" as const : "advisor_admin" as const, dateOfBirth: formatDateOfBirth(updated.dateOfBirth), city: updated.city ?? undefined, phone: updated.phone ?? undefined, avatarStorageKey: updated.avatarStorageKey ?? undefined, avatarMimeType: updated.avatarMimeType ?? undefined } };
+  }
+
+  const data = await readLocalData();
+  const user = data.users.find((item) => item.id === userId);
+  if (!user) return { error: "NOT_FOUND" as const };
+  if (input.newPassword && (!input.currentPassword || !user.passwordHash || !verifyPassword(input.currentPassword, user.passwordHash))) return { error: "INVALID_CURRENT_PASSWORD" as const };
+  user.name = input.name;
+  if (input.dateOfBirth) user.dateOfBirth = input.dateOfBirth; else delete user.dateOfBirth;
+  if (input.city) user.city = input.city; else delete user.city;
+  if (input.phone) user.phone = input.phone; else delete user.phone;
+  if (input.newPassword) user.passwordHash = hashPassword(input.newPassword);
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: userId, action: input.newPassword ? "PROFILE_UPDATED_PASSWORD_CHANGED" : "PROFILE_UPDATED", entity: "User", entityId: userId, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { user: mapLocalUser(user) };
 }
 
 export async function getUserAvatar(userId: string) {
@@ -122,7 +183,7 @@ export async function getAdvisorStudents(advisorId = "advisor-001") {
   const assignedApplications = data.applications.filter((application) => application.advisorId === advisorId);
   const assignedApplicationIds = new Set(assignedApplications.map((application) => application.id));
   return data.users.filter((user) => user.role === "student" && assignedApplications.some((application) => application.studentId === user.id)).map((student) => ({
-    student,
+    student: mapLocalUser(student),
     applications: assignedApplications.filter((application) => application.studentId === student.id),
     documents: data.documents.filter((document) => assignedApplicationIds.has(document.applicationId) && assignedApplications.some((application) => application.id === document.applicationId && application.studentId === student.id)),
   }));
@@ -135,7 +196,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
       prisma.document.findMany({ where: { status: "PENDING_REVIEW", application: { advisorId } } }),
       prisma.appointment.findMany({ where: { advisorId, status: "BOOKED", startsAt: { gte: new Date() } }, orderBy: { startsAt: "asc" } }),
       prisma.notification.findMany({ where: { userId: advisorId }, orderBy: { createdAt: "desc" }, take: 5 }),
-      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+      prisma.auditLog.findMany({ where: { OR: [{ actorId: advisorId }, { actor: { applications: { some: { advisorId } } } }] }, orderBy: { createdAt: "desc" }, take: 8 }),
     ]);
     return { students: users.map((student) => ({ student: { id: student.id, name: student.name, email: student.email, role: "student" as const }, application: student.applications[0] ? { id: student.applications[0].id, studentId: student.id, advisorId: student.applications[0].advisorId ?? "", status: student.applications[0].status, destination: student.applications[0].destination, progress: student.applications[0].phases.length ? Math.round(student.applications[0].phases.filter((phase) => phase.status === "COMPLETED").length / student.applications[0].phases.length * 100) : 0 } : undefined, phases: student.applications.flatMap((application) => application.phases).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: student.applications.flatMap((application) => application.documents).map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), payments: student.applications.flatMap((application) => application.payments).map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })) })), pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
   }
@@ -146,14 +207,14 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
     const application = assignedApplications.find((item) => item.studentId === student.id);
     const documents = data.documents.filter((document) => document.applicationId === application?.id);
     const payments = data.payments.filter((payment) => payment.applicationId === application?.id);
-    return { student, application, phases: data.phases.filter((phase) => phase.applicationId === application?.id), documents, payments };
+    return { student: mapLocalUser(student), application, phases: data.phases.filter((phase) => phase.applicationId === application?.id), documents, payments };
   });
   return {
     students,
     pendingDocuments: data.documents.filter((document) => document.status === "PENDING_REVIEW" && assignedApplicationIds.has(document.applicationId)),
     upcomingAppointments: data.appointments.filter((appointment) => appointment.advisorId === advisorId && appointment.status === "BOOKED" && new Date(appointment.startsAt).getTime() >= Date.now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     notifications: data.notifications.filter((notification) => notification.userId === advisorId).slice(-5).reverse(),
-    auditLogs: data.auditLogs.slice(-8).reverse(),
+    auditLogs: data.auditLogs.filter((log) => log.actorId === advisorId || assignedApplications.some((application) => application.studentId === log.actorId)).slice(-8).reverse(),
   };
 }
 

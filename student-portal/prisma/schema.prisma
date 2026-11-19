@@ -52,6 +52,9 @@ model User {
   email          String         @unique
   passwordHash   String
   role           Role
+  dateOfBirth    DateTime?      @db.Date
+  city           String?
+  phone          String?
   avatarStorageKey String?
   avatarMimeType   String?
   createdAt      DateTime       @default(now())
