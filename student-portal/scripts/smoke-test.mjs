@@ -48,7 +48,7 @@ assert(unauthenticatedDownload.status === 401, "document download is not protect
 const studentCookie = await login(studentCredentials.email, studentCredentials.password);
 const studentMe = await request("/api/auth/me", { headers: { cookie: studentCookie } });
 assert(studentMe.status === 200, "student session check failed");
-for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments", "/student/payments", "/student/messages", "/notifications"]) {
+for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments", "/student/payments", "/student/messages", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: studentCookie } });
   assert(page.status === 200, `student page failed: ${path}`);
 }
@@ -88,7 +88,7 @@ assert(studentAdvisorPage.status === 307 || studentAdvisorPage.status === 401, "
 const advisorCookie = await login(advisorCredentials.email, advisorCredentials.password);
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
 assert(advisorPage.status === 200, "advisor page failed");
-for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications"]) {
+for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
