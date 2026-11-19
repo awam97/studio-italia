@@ -1,32 +1,44 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useToast } from "../../components/toast-provider";
 
-type PendingStudent = { id: string; name: string; email: string };
-
-export default function CreateStudentAccount({ pendingStudents }: { pendingStudents: PendingStudent[] }) {
+export default function CreateStudentAccount() {
   const router = useRouter();
   const { showToast } = useToast();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ name: string; email: string; temporaryPassword: string } | null>(null);
 
+  function open() {
+    setCreated(null);
+    dialogRef.current?.showModal();
+  }
+
+  function close() {
+    if (busy) return;
+    dialogRef.current?.close();
+  }
+
+  function handleClosed() {
+    setName("");
+    setEmail("");
+    if (created) router.refresh();
+    setCreated(null);
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setCreated(null);
     try {
       const response = await fetch("/api/advisor/student-accounts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email }) });
       const body = (await response.json().catch(() => ({}))) as { error?: string; student?: { name: string; email: string }; temporaryPassword?: string };
       if (!response.ok || !body.student || !body.temporaryPassword) { showToast(body.error ?? "Could not create the student account.", "error"); return; }
       setCreated({ name: body.student.name, email: body.student.email, temporaryPassword: body.temporaryPassword });
       showToast("Student account created.");
-      setName("");
-      setEmail("");
-      router.refresh();
     } catch {
       showToast("Could not create the student account. Check your connection and try again.", "error");
     } finally {
@@ -34,15 +46,22 @@ export default function CreateStudentAccount({ pendingStudents }: { pendingStude
     }
   }
 
-  return <section className="portal-card advisor-form-card">
-    <div className="card-heading"><div><span className="phase-eyebrow">NEW STUDENT</span><h2>Create a student account</h2><p>The student is assigned to you and signs in with a temporary password they can change from their profile.</p></div></div>
-    <form className="advisor-form" onSubmit={submit}>
-      <label><span>Full name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={busy} required /></label>
-      <label><span>Email</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} required /></label>
-      <span />
-      <button className="primary-button" type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
-    </form>
-    {created ? <p className="advisor-form-result" role="status">Share these details with {created.name}: <strong>{created.email}</strong> · temporary password <code>{created.temporaryPassword}</code>. It is shown only once.</p> : null}
-    {pendingStudents.length ? <div className="advisor-pending-list"><h3>Waiting to start an application</h3>{pendingStudents.map((student) => <div className="review-row" key={student.id}><div><strong>{student.name}</strong><small>{student.email}</small></div><span className="status-pill">No application yet</span></div>)}</div> : null}
-  </section>;
+  return <>
+    <button className="primary-button" type="button" onClick={open}>+ Create student account</button>
+    <dialog ref={dialogRef} className="portal-modal" aria-labelledby="create-student-title" onClose={handleClosed} onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (event.target === dialogRef.current) close(); }}>
+      <div className="portal-modal-body">
+        <div className="portal-modal-header"><div><span className="phase-eyebrow">NEW STUDENT</span><h2 id="create-student-title">Create a student account</h2></div><button className="portal-modal-close" type="button" onClick={close} aria-label="Close" disabled={busy}>×</button></div>
+        {created ? <>
+          <p className="portal-modal-copy">Share these sign-in details with {created.name}. The temporary password is shown only once; they can change it from their profile.</p>
+          <dl className="portal-modal-credentials"><div><dt>Email</dt><dd>{created.email}</dd></div><div><dt>Temporary password</dt><dd><code>{created.temporaryPassword}</code></dd></div></dl>
+          <div className="portal-modal-actions"><button className="secondary-button" type="button" onClick={() => { void navigator.clipboard?.writeText(`${created.email}\n${created.temporaryPassword}`).then(() => showToast("Sign-in details copied.")).catch(() => undefined); }}>Copy details</button><button className="primary-button" type="button" onClick={close}>Done</button></div>
+        </> : <form className="portal-modal-form" onSubmit={submit}>
+          <p className="portal-modal-copy">The student is assigned to you and signs in with a temporary password.</p>
+          <label><span>Full name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={busy} required autoFocus /></label>
+          <label><span>Email</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} required /></label>
+          <div className="portal-modal-actions"><button className="secondary-button" type="button" onClick={close} disabled={busy}>Cancel</button><button className="primary-button" type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</button></div>
+        </form>}
+      </div>
+    </dialog>
+  </>;
 }

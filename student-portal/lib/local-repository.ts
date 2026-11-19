@@ -1008,29 +1008,55 @@ function mapLocalMessage(message: LocalData["messages"][number], data: LocalData
   return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: sender?.name ?? "Portal user", senderRole: sender?.role ?? "student", recipientId: message.recipientId, body: message.body, read: message.read, createdAt: message.createdAt };
 }
 
-export async function getStudentMessages(studentId: string, applicationId?: string): Promise<PortalMessage[]> {
-  if (process.env.NODE_ENV === "production") {
-    const application = await prisma.application.findFirst({ where: { studentId, ...(applicationId ? { id: applicationId } : {}) }, orderBy: { updatedAt: "desc" } });
-    if (!application) return [];
-    const messages = await prisma.message.findMany({ where: { applicationId: application.id }, include: { sender: true }, orderBy: { createdAt: "asc" } });
-    return messages.map((message) => ({ id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: Boolean(message.readAt), createdAt: message.createdAt.toISOString() }));
-  }
-  const data = await readLocalData();
-  const applications = data.applications.filter((item) => item.studentId === studentId);
-  const application = (applicationId ? applications.find((item) => item.id === applicationId) : undefined) ?? applications[applications.length - 1];
-  return application ? data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) : [];
+// One conversation per student–advisor pair: every message between the two people,
+// whichever application it was originally sent on.
+function sortConversationsByActivity<T extends { messages: PortalMessage[]; updatedAt: string }>(items: T[]) {
+  const lastActivity = (item: T) => item.messages[item.messages.length - 1]?.createdAt ?? item.updatedAt;
+  return items.sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)));
 }
 
-export async function getAdvisorConversations(advisorId: string) {
+function mapPrismaMessage(message: { id: string; applicationId: string; senderId: string; recipientId: string; body: string; readAt: Date | null; createdAt: Date; sender: { name: string; role: string } }): PortalMessage {
+  return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: Boolean(message.readAt), createdAt: message.createdAt.toISOString() };
+}
+
+export async function getStudentMessages(studentId: string, applicationId?: string): Promise<PortalMessage[]> {
   if (process.env.NODE_ENV === "production") {
-    const applications = await prisma.application.findMany({ where: { advisorId }, include: { student: true, messages: { include: { sender: true }, orderBy: { createdAt: "asc" } } }, orderBy: { updatedAt: "desc" } });
-    return applications.map((application) => ({ applicationId: application.id, applicationTitle: application.title, student: { id: application.student.id, name: application.student.name, email: application.student.email, hasPhoto: Boolean(application.student.avatarStorageKey) }, messages: application.messages.map((message) => ({ id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" as const : "advisor_admin" as const, recipientId: message.recipientId, body: message.body, read: Boolean(message.readAt), createdAt: message.createdAt.toISOString() })) }));
+    const application = await prisma.application.findFirst({ where: { studentId, advisorId: { not: null }, ...(applicationId ? { id: applicationId } : {}) }, orderBy: { updatedAt: "desc" } });
+    if (!application?.advisorId) return [];
+    const advisorId = application.advisorId;
+    const messages = await prisma.message.findMany({ where: { OR: [{ senderId: studentId, recipientId: advisorId }, { senderId: advisorId, recipientId: studentId }] }, include: { sender: true }, orderBy: { createdAt: "asc" } });
+    return messages.map(mapPrismaMessage);
   }
   const data = await readLocalData();
-  return data.applications.filter((application) => application.advisorId === advisorId).map((application) => {
-    const student = data.users.find((user) => user.id === application.studentId);
-    return { applicationId: application.id, applicationTitle: getApplicationTitle(application), student: { id: student?.id ?? application.studentId, name: student?.name ?? "Student", email: student?.email ?? "", hasPhoto: Boolean(student?.avatarStorageKey) }, messages: data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
-  });
+  const applications = data.applications.filter((item) => item.studentId === studentId && item.advisorId);
+  const application = (applicationId ? applications.find((item) => item.id === applicationId) : undefined) ?? applications[applications.length - 1];
+  if (!application) return [];
+  const advisorId = application.advisorId;
+  return data.messages.filter((message) => (message.senderId === studentId && message.recipientId === advisorId) || (message.senderId === advisorId && message.recipientId === studentId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data));
+}
+
+export type AdvisorConversation = { studentId: string; applicationId: string; applicationCount: number; student: { id: string; name: string; email: string; hasPhoto: boolean }; messages: PortalMessage[] };
+
+export async function getAdvisorConversations(advisorId: string): Promise<AdvisorConversation[]> {
+  if (process.env.NODE_ENV === "production") {
+    const applications = await prisma.application.findMany({ where: { advisorId }, include: { student: true }, orderBy: { updatedAt: "desc" } });
+    const studentIds = [...new Set(applications.map((application) => application.studentId))];
+    const messages = studentIds.length ? await prisma.message.findMany({ where: { OR: [{ senderId: advisorId, recipientId: { in: studentIds } }, { recipientId: advisorId, senderId: { in: studentIds } }] }, include: { sender: true }, orderBy: { createdAt: "asc" } }) : [];
+    return sortConversationsByActivity(studentIds.map((studentId) => {
+      const studentApplications = applications.filter((application) => application.studentId === studentId);
+      const latest = studentApplications[0];
+      return { studentId, applicationId: latest.id, applicationCount: studentApplications.length, updatedAt: latest.updatedAt.toISOString(), student: { id: latest.student.id, name: latest.student.name, email: latest.student.email, hasPhoto: Boolean(latest.student.avatarStorageKey) }, messages: messages.filter((message) => message.senderId === studentId || message.recipientId === studentId).map(mapPrismaMessage) };
+    })).map(({ updatedAt: _updatedAt, ...conversation }) => conversation);
+  }
+  const data = await readLocalData();
+  const applications = data.applications.filter((application) => application.advisorId === advisorId);
+  const studentIds = [...new Set(applications.map((application) => application.studentId))];
+  return sortConversationsByActivity(studentIds.map((studentId) => {
+    const studentApplications = applications.filter((application) => application.studentId === studentId);
+    const latest = studentApplications[studentApplications.length - 1];
+    const student = data.users.find((user) => user.id === studentId);
+    return { studentId, applicationId: latest.id, applicationCount: studentApplications.length, updatedAt: "", student: { id: studentId, name: student?.name ?? "Student", email: student?.email ?? "", hasPhoto: Boolean(student?.avatarStorageKey) }, messages: data.messages.filter((message) => (message.senderId === advisorId && message.recipientId === studentId) || (message.senderId === studentId && message.recipientId === advisorId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
+  })).map(({ updatedAt: _updatedAt, ...conversation }) => conversation);
 }
 
 export async function sendApplicationMessage(input: { senderId: string; role: LocalRole; applicationId?: string; body: string }): Promise<PortalMessage | null> {

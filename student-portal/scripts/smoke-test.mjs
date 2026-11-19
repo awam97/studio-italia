@@ -236,6 +236,8 @@ const unknownRequestResponse = await request("/api/student/documents/upload", { 
 assert(unknownRequestResponse.status === 404, "student uploaded against a document request that does not exist");
 const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });
 assert(advisorMessages.status === 200, "advisor messages failed");
+const advisorConversations = (await advisorMessages.json()).conversations ?? [];
+assert(new Set(advisorConversations.map((conversation) => conversation.studentId)).size === advisorConversations.length, "advisor has more than one conversation with the same student");
 const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });
 assert(advisorPaymentSimulator.status === 307 || advisorPaymentSimulator.status === 401, "advisor reached student payment API");
 const advisorStudentPage = await request("/student", { headers: { cookie: advisorCookie } });
