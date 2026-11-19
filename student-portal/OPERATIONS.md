@@ -35,11 +35,11 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 6. Run `npm run typecheck` and `npm run build`.
 7. Deploy the container or Next.js standalone output.
 8. Run `npm run test:smoke` with `BASE_URL` set to the deployed URL and `SMOKE_STUDENT_EMAIL`, `SMOKE_STUDENT_PASSWORD`, `SMOKE_ADVISOR_EMAIL`, and `SMOKE_ADVISOR_PASSWORD` set through your secure shell or CI secret store. The script keeps local demo defaults only when those variables are absent.
-9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, the expected `payments` state (`disabled`, `test`, or `live`), `demoAccounts: "not-detected"` after the test-data transition, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit.
+9. Confirm the deployed `/api/health` response includes `status: "ok"`, `database: "passed"`, `payments: "live"`, `demoAccounts: "not-detected"`, `launch: "ready"`, an empty `launchIssues` array, and no environment issues. A successful Git push alone is not proof that Vercel deployed the new commit. A `status: "ok"` response with `launch: "blocked"` is only a healthy test environment, not a release approval.
 10. When Stripe is enabled, configure webhook delivery to `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`, then rerun the smoke test.
 11. Provision real Student and Advisor accounts with `npm run provision:user`, verify their access, back up the test database, and remove the demo dataset with the separately guarded `npm run purge:demo` command before opening the portal to real users.
 
-Without Stripe, the application can launch for onboarding, documents, appointments, notifications, and advisor workflows. The payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured.
+Without Stripe, the application can run as an onboarding pilot for documents, appointments, notifications, and advisor workflows. It is not launch-ready for paid phases: the payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured with a live account.
 
 ### Enable Stripe payments
 

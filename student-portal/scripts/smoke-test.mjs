@@ -32,6 +32,8 @@ assert(health.headers.get("cache-control")?.includes("no-store"), "health respon
 assert(health.headers.get("x-content-type-options") === "nosniff", "security headers are missing");
 const healthBody = await health.json();
 assert(["disabled", "test", "live"].includes(healthBody.checks?.payments), "health response has an invalid payment mode");
+assert(["ready", "blocked", "not-evaluated"].includes(healthBody.checks?.launch), "health response has an invalid launch state");
+assert(Array.isArray(healthBody.launchIssues), "health response is missing launch issues");
 const missingStripeSignature = await request("/api/stripe/webhook", { method: "POST", body: "{}" });
 assert(missingStripeSignature.status === 400, "Stripe webhook accepted a request without a signature");
 const unconfiguredStripe = await request("/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": "test-signature" }, body: "{}" });
