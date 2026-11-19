@@ -126,6 +126,7 @@ const advisorKanbanPage = await request("/advisor/students", { headers: { cookie
 const advisorKanbanHtml = await advisorKanbanPage.text();
 assert(advisorKanbanHtml.includes("student-kanban-board"), "advisor student page is missing the Kanban board");
 assert(!advisorKanbanHtml.includes("kanban-move-select"), "advisor Kanban still exposes the phase dropdown");
+assert(!advisorKanbanHtml.includes("NEW APPLICATION") && !advisorKanbanHtml.includes("Set up a student journey"), "advisor student page still shows the new application section");
 assert(advisorKanbanHtml.includes("left and right arrow keys"), "advisor Kanban is missing keyboard phase movement guidance");
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
@@ -141,6 +142,11 @@ const advisorStudents = await request("/api/advisor/students", { headers: { cook
 assert(advisorStudents.status === 200, "advisor students API failed");
 const advisorStudentsBody = await advisorStudents.json();
 for (const student of advisorStudentsBody.students ?? []) assert((student.phases ?? []).filter((phase) => phase.status === "CURRENT").length <= 1, "an application has multiple current phases");
+const activePhase = (advisorStudentsBody.students ?? []).flatMap((student) => student.phases ?? []).find((phase) => phase.status === "CURRENT");
+if (activePhase) {
+  const lockActivePhase = await request(`/api/advisor/phases/${activePhase.id}`, { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ status: "LOCKED" }) });
+  assert(lockActivePhase.status === 409, "the active phase could be removed without a replacement");
+}
 const invalidStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ currentPhasePriceCents: -1 }) });
 assert(invalidStudentSetup.status === 400, "invalid student application setup was accepted");
 const invalidApplicationDetails = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-001", title: "Invalid details", country: "Italy", university: "Not a university", applicationDate: "2026-11-19", studyType: "MASTER", currentPhasePriceCents: 1000 }) });

@@ -22,7 +22,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ phase
   if (!Object.keys(update).length) return NextResponse.json({ error: "At least one phase field is required" }, { status: 400 });
   const result = await updateAdvisorPhase(phaseId, update, session.userId);
   if ("error" in result) {
-    const message = result.error === "PRICE_LOCKED" ? "This phase price cannot change after payment has started" : result.error === "CURRENT_REQUIRED" ? "Each application must keep one active phase" : "Phase not found";
+    const message = result.error === "PRICE_LOCKED" ? "This phase price cannot change after payment has started" : result.error === "CURRENT_REQUIRED" ? "Each application must keep one active phase" : result.error === "INVALID_TRANSITION" ? "Only the active phase can be completed; choose Current to move the application" : result.error === "PHASE_CONFLICT" ? "The application changed in another request. Refresh and try again" : "Phase not found";
     return NextResponse.json({ error: message }, { status: result.error === "NOT_FOUND" ? 404 : 409 });
   }
   return NextResponse.json(result);

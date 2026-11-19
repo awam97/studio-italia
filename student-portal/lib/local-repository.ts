@@ -377,32 +377,43 @@ export async function updateAdvisorPhase(phaseId: string, input: AdvisorPhaseUpd
   if (process.env.NODE_ENV === "production") {
     const phase = await prisma.applicationPhase.findUnique({ where: { id: phaseId }, include: { application: true } });
     if (!phase || phase.application.advisorId !== advisorId) return { error: "NOT_FOUND" as const };
-    const result = await prisma.$transaction(async (tx) => {
-      const phases = await tx.applicationPhase.findMany({ where: { applicationId: phase.applicationId }, orderBy: { order: "asc" } });
-      const target = phases.find((item) => item.id === phaseId);
-      if (!target) return { error: "NOT_FOUND" as const };
-      if (input.priceCents !== undefined && input.priceCents !== target.priceCents) {
-        const existingPayment = await tx.payment.findFirst({ where: { phaseId, status: { notIn: ["FAILED", "REFUNDED"] } }, select: { id: true } });
-        if (existingPayment) return { error: "PRICE_LOCKED" as const };
-      }
-      if (input.status === "LOCKED" && target.status === "CURRENT" && !phases.some((item) => item.id !== phaseId && item.status === "CURRENT")) return { error: "CURRENT_REQUIRED" as const };
-      const data = { ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}) };
-      if (input.status === "CURRENT") {
-        await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { lt: target.order } }, data: { status: "COMPLETED" } });
-        await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { gt: target.order } }, data: { status: "LOCKED" } });
-        return tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, status: "CURRENT" } });
-      }
-      if (input.status === "COMPLETED" && target.status === "CURRENT") {
-        const nextPhase = phases.find((item) => item.order > target.order);
-        const updated = await tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, status: "COMPLETED" } });
-        if (nextPhase) {
-          await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { gt: nextPhase.order } }, data: { status: "LOCKED" } });
-          await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
+    type PhaseMutationResult =
+      | { error: "NOT_FOUND" | "PRICE_LOCKED" | "CURRENT_REQUIRED" | "INVALID_TRANSITION" }
+      | { id: string; applicationId: string; name: string; order: number; status: ApplicationPhaseStatus; priceCents: number };
+    let result: PhaseMutationResult;
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        const phases = await tx.applicationPhase.findMany({ where: { applicationId: phase.applicationId }, orderBy: { order: "asc" } });
+        const target = phases.find((item) => item.id === phaseId);
+        if (!target) return { error: "NOT_FOUND" as const };
+        if (input.priceCents !== undefined && input.priceCents !== target.priceCents) {
+          const existingPayment = await tx.payment.findFirst({ where: { phaseId, status: { notIn: ["FAILED", "REFUNDED"] } }, select: { id: true } });
+          if (existingPayment) return { error: "PRICE_LOCKED" as const };
         }
-        return updated;
-      }
-      return tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, ...(input.status !== undefined ? { status: input.status } : {}) } });
-    });
+        if (input.status === "LOCKED" && target.status === "CURRENT" && !phases.some((item) => item.id !== phaseId && item.status === "CURRENT")) return { error: "CURRENT_REQUIRED" as const };
+        if (input.status === "COMPLETED" && target.status === "LOCKED") return { error: "INVALID_TRANSITION" as const };
+        if (input.status === "LOCKED" && target.status === "COMPLETED") return { error: "INVALID_TRANSITION" as const };
+        const data = { ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}) };
+        if (input.status === "CURRENT") {
+          await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { lt: target.order } }, data: { status: "COMPLETED" } });
+          await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { gt: target.order } }, data: { status: "LOCKED" } });
+          return tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, status: "CURRENT" } });
+        }
+        if (input.status === "COMPLETED" && target.status === "CURRENT") {
+          const nextPhase = phases.find((item) => item.order > target.order);
+          const updated = await tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, status: "COMPLETED" } });
+          if (nextPhase) {
+            await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, order: { gt: nextPhase.order } }, data: { status: "LOCKED" } });
+            await tx.applicationPhase.update({ where: { id: nextPhase.id }, data: { status: "CURRENT" } });
+          }
+          return updated;
+        }
+        return tx.applicationPhase.update({ where: { id: phaseId }, data: { ...data, ...(input.status !== undefined ? { status: input.status } : {}) } });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && ["P2002", "P2034"].includes(error.code)) return { error: "PHASE_CONFLICT" as const };
+      throw error;
+    }
     if ("error" in result) return result;
     const phases = await prisma.applicationPhase.findMany({ where: { applicationId: phase.applicationId }, orderBy: { order: "asc" } });
     const action = input.status ? `PHASE_${input.status}` : "PHASE_UPDATED";
@@ -418,6 +429,8 @@ export async function updateAdvisorPhase(phaseId: string, input: AdvisorPhaseUpd
   const applicationPhases = data.phases.filter((item) => item.applicationId === phase.applicationId).sort((left, right) => left.order - right.order);
   if (input.priceCents !== undefined && input.priceCents !== phase.priceCents && data.payments.some((payment) => payment.phaseId === phaseId && payment.status !== "FAILED" && payment.status !== "REFUNDED")) return { error: "PRICE_LOCKED" as const };
   if (input.status === "LOCKED" && phase.status === "CURRENT" && !applicationPhases.some((item) => item.id !== phaseId && item.status === "CURRENT")) return { error: "CURRENT_REQUIRED" as const };
+  if (input.status === "COMPLETED" && phase.status === "LOCKED") return { error: "INVALID_TRANSITION" as const };
+  if (input.status === "LOCKED" && phase.status === "COMPLETED") return { error: "INVALID_TRANSITION" as const };
   if (input.status === "CURRENT") applicationPhases.forEach((item) => { item.status = item.id === phaseId ? "CURRENT" : item.order < phase.order ? "COMPLETED" : "LOCKED"; });
   else if (input.status === "COMPLETED" && phase.status === "CURRENT") {
     phase.status = "COMPLETED";
