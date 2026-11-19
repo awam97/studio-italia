@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { updateUserProfile } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
-import { isSameOrigin } from "../../../lib/security";
+import { getClientKey, isLoginRateLimited, isSameOrigin } from "../../../lib/security";
 
 function optionalText(value: unknown, maximum: number) {
   if (value === undefined || value === null || value === "") return null;
@@ -41,6 +41,7 @@ export async function PATCH(request: Request) {
 
   const passwordValues = [body.currentPassword, body.newPassword, body.confirmPassword];
   const changingPassword = passwordValues.some((value) => typeof value === "string" && value.length > 0);
+  if (changingPassword && isLoginRateLimited(getClientKey(request))) return NextResponse.json({ error: "Too many password attempts. Try again later." }, { status: 429 });
   let currentPassword: string | undefined;
   let newPassword: string | undefined;
   if (changingPassword) {
