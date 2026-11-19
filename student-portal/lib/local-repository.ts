@@ -436,6 +436,12 @@ export async function getUserNotifications(userId: string) {
   return data.notifications.filter((notification) => notification.userId === userId).sort((a, b) => b.id.localeCompare(a.id));
 }
 
+export async function getUnreadMessageCount(userId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.message.count({ where: { recipientId: userId, readAt: null } });
+  const data = await readLocalData();
+  return data.messages.filter((message) => message.recipientId === userId && !message.read).length;
+}
+
 function mapLocalMessage(message: LocalData["messages"][number], data: LocalData): PortalMessage {
   const sender = data.users.find((user) => user.id === message.senderId);
   return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: sender?.name ?? "Portal user", senderRole: sender?.role ?? "student", recipientId: message.recipientId, body: message.body, read: message.read, createdAt: message.createdAt };

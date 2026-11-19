@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import PortalLogout from "../portal-logout";
 import PortalSidebar from "./portal-sidebar";
-import { getLocalUser, getUserNotifications } from "../../lib/local-repository";
+import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";
 
 type PortalRole = "student" | "advisor";
@@ -27,11 +27,11 @@ const advisorNavigation = [
 async function getNotificationMenuData() {
   try {
     const session = await getAuthenticatedSession();
-    if (!session) return { items: [], unreadCount: 0, avatarStorageKey: undefined };
-    const [notifications, user] = await Promise.all([getUserNotifications(session.userId), getLocalUser(session.userId)]);
-    return { items: notifications.slice(0, 4), unreadCount: notifications.filter((notification) => !notification.read).length, avatarStorageKey: user?.avatarStorageKey };
+    if (!session) return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
+    const [notifications, user, unreadMessageCount] = await Promise.all([getUserNotifications(session.userId), getLocalUser(session.userId), getUnreadMessageCount(session.userId)]);
+    return { items: notifications.slice(0, 4), unreadCount: notifications.filter((notification) => !notification.read).length, unreadMessageCount, avatarStorageKey: user?.avatarStorageKey };
   } catch {
-    return { items: [], unreadCount: 0, avatarStorageKey: undefined };
+    return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
   }
 }
 
@@ -42,9 +42,10 @@ export default async function PortalLayout({ role, name, initials, active, child
   const accountRole = role === "student" ? "Student" : "Advisor / Consultant — Admin";
   const notificationData = await getNotificationMenuData();
   const unreadCount = notificationCount ?? notificationData.unreadCount;
+  const sidebarCounts = { ...counts, Messages: notificationData.unreadMessageCount };
   return (
     <main className={`portal-shell ${role === "advisor" ? "advisor-shell" : ""}`}>
-      <PortalSidebar home={home} title={title} active={active} navigation={navigation} counts={counts} />
+      <PortalSidebar home={home} title={title} active={active} navigation={navigation} counts={sidebarCounts} />
       <section className="portal-main">
         <header className="portal-topbar">
           <span className="portal-crumb">{title} <b>/</b> <strong>{active}</strong></span>
