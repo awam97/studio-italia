@@ -42,6 +42,7 @@ export type LocalData = {
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
   appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
   phases: Array<{ id: string; applicationId: string; name: string; order: number; status: ApplicationPhaseStatus; priceCents: number }>;
+  phasePrices?: Array<{ order: number; priceCents: number }>;
   payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; providerRef?: string; advisorNote?: string; createdAt: string; paidAt?: string }>;
   messages: Array<{ id: string; applicationId: string; senderId: string; recipientId: string; body: string; read: boolean; createdAt: string }>;
   auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
@@ -369,9 +370,50 @@ function syncLocalApplicationStatus(data: LocalData, applicationId: string) {
   if (status === "COMPLETED") data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.studentId, title: "Application completed", message: `Every phase of ${getApplicationTitle(application)} is complete. Congratulations!`, read: false });
 }
 
+export type StandardPhasePrice = { order: number; name: string; priceCents: number };
+
+export async function getStandardPhasePrices(): Promise<StandardPhasePrice[]> {
+  const stored = process.env.NODE_ENV === "production" ? await prisma.standardPhasePrice.findMany() : (await readLocalData()).phasePrices ?? [];
+  return STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, priceCents: stored.find((item) => item.order === phase.order)?.priceCents ?? 0 }));
+}
+
+export async function updateStandardPhasePrices(advisorId: string, prices: Array<{ order: number; priceCents: number }>) {
+  const byOrder = new Map(prices.map((price) => [price.order, price.priceCents]));
+  if (process.env.NODE_ENV === "production") {
+    const updatedPhases = await prisma.$transaction(async (tx) => {
+      let count = 0;
+      for (const phase of STANDARD_APPLICATION_PHASES) {
+        const priceCents = byOrder.get(phase.order);
+        if (priceCents === undefined) continue;
+        await tx.standardPhasePrice.upsert({ where: { order: phase.order }, create: { order: phase.order, priceCents }, update: { priceCents } });
+        const result = await tx.applicationPhase.updateMany({ where: { order: phase.order, status: { not: "COMPLETED" }, payments: { none: { status: { notIn: ["FAILED", "REFUNDED"] } } } }, data: { priceCents } });
+        count += result.count;
+      }
+      await tx.auditLog.create({ data: { actorId: advisorId, action: "PHASE_PRICES_UPDATED", entity: "StandardPhasePrice", entityId: "standard", metadata: JSON.stringify(prices) } });
+      return count;
+    });
+    return { prices: await getStandardPhasePrices(), updatedPhases };
+  }
+  const data = await readLocalData();
+  data.phasePrices = STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, priceCents: byOrder.get(phase.order) ?? data.phasePrices?.find((item) => item.order === phase.order)?.priceCents ?? 0 }));
+  let updatedPhases = 0;
+  for (const phase of data.phases) {
+    const priceCents = byOrder.get(phase.order);
+    if (priceCents === undefined || phase.status === "COMPLETED" || phase.priceCents === priceCents) continue;
+    if (data.payments.some((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED")) continue;
+    phase.priceCents = priceCents;
+    updatedPhases += 1;
+  }
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: advisorId, action: "PHASE_PRICES_UPDATED", entity: "StandardPhasePrice", entityId: "standard", createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { prices: await getStandardPhasePrices(), updatedPhases };
+}
+
 export async function createStudentApplication(studentId: string, title: string, details: ApplicationStudyDetails) {
   if (!isValidStudyDetails(details)) return { error: "INVALID_DETAILS" as const };
   const advisorId = await findAdvisorForNewApplication(studentId);
+  const standardPrices = await getStandardPhasePrices();
+  const priceFor = (order: number) => standardPrices.find((price) => price.order === order)?.priceCents ?? 0;
   if (process.env.NODE_ENV === "production") {
     const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true } });
     if (!student || student.role !== "STUDENT") return { error: "STUDENT_NOT_FOUND" as const };
@@ -387,11 +429,11 @@ export async function createStudentApplication(studentId: string, title: string,
           university: details.university,
           applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`),
           studyType: details.studyType,
-          phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ ...phase, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: 0 })) },
+          phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ ...phase, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: priceFor(phase.order) })) },
         },
         select: { id: true },
       });
-      if (advisorId) await tx.notification.create({ data: { userId: advisorId, title: "New application", message: `${student.name} started ${title}. Set the first phase price to continue.` } });
+      if (advisorId) await tx.notification.create({ data: { userId: advisorId, title: "New application", message: `${student.name} started ${title}. It uses the standard phase prices.` } });
       await tx.auditLog.create({ data: { actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: created.id } });
       return created;
     });
@@ -403,8 +445,8 @@ export async function createStudentApplication(studentId: string, title: string,
   if (!student) return { error: "STUDENT_NOT_FOUND" as const };
   const applicationId = `application-${randomUUID()}`;
   data.applications.push({ id: applicationId, studentId, advisorId: advisorId ?? "", status: "DRAFT", title, destination: details.country, country: details.country, university: details.university, applicationDate: details.applicationDate, studyType: details.studyType, progress: 0 });
-  STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: 0 }));
-  if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application", message: `${student.name} started ${title}. Set the first phase price to continue.`, read: false });
+  STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: priceFor(phase.order) }));
+  if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application", message: `${student.name} started ${title}. It uses the standard phase prices.`, read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { application: { id: applicationId } };

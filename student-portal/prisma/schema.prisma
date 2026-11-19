@@ -108,6 +108,12 @@ model Application {
   @@index([advisorId])
 }
 
+model StandardPhasePrice {
+  order      Int      @id
+  priceCents Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
 model ApplicationPhase {
   id            String      @id @default(cuid())
   applicationId String

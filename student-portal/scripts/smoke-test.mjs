@@ -170,9 +170,22 @@ if (paidPayment) {
   const paidDelete = await request(`/api/advisor/payments/${paidPayment.id}`, { method: "DELETE", headers: { cookie: advisorCookie } });
   assert(paidEdit.status === 409 && paidDelete.status === 409, "confirmed payment was editable or deletable");
 }
+const studentPhasePrices = await request("/api/advisor/phase-prices", { headers: { cookie: studentCookie } });
+assert(studentPhasePrices.status === 307 || studentPhasePrices.status === 401, "student reached the standard phase prices API");
+const phasePricesResponse = await request("/api/advisor/phase-prices", { headers: { cookie: advisorCookie } });
+const phasePrices = (await phasePricesResponse.json()).prices ?? [];
+assert(phasePricesResponse.status === 200 && phasePrices.length === 4 && phasePrices.every((price) => Number.isInteger(price.priceCents)), "standard phase prices are missing");
+const invalidPhasePrices = await request("/api/advisor/phase-prices", { method: "PUT", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ prices: [{ order: 9, priceCents: 100 }] }) });
+assert(invalidPhasePrices.status === 400, "an unknown standard phase price was accepted");
+const negativePhasePrices = await request("/api/advisor/phase-prices", { method: "PUT", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ prices: [{ order: 1, priceCents: -1 }] }) });
+assert(negativePhasePrices.status === 400, "a negative standard phase price was accepted");
+const crossSitePhasePrices = await request("/api/advisor/phase-prices", { method: "PUT", headers: { cookie: advisorCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ prices: phasePrices.map(({ order, priceCents }) => ({ order, priceCents })) }) });
+assert(crossSitePhasePrices.status === 403, "cross-site phase price update was accepted");
+const unchangedPhasePrices = await request("/api/advisor/phase-prices", { method: "PUT", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ prices: phasePrices.map(({ order, priceCents }) => ({ order, priceCents })) }) });
+assert(unchangedPhasePrices.status === 200, "advisor could not save the standard phase prices");
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
-assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)"), "advisor phase management page is missing pricing controls");
+assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)") && advisorPhasesHtml.includes("One price list for every application") && !advisorPhasesHtml.includes("Choose a journey"), "advisor phase management page is missing pricing controls");
 assert(advisorPhasesHtml.includes("standard phases") && !advisorPhasesHtml.includes("Application details") && !advisorPhasesHtml.includes("Date of application") && !advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace shows application details or is missing standard phases");
 const advisorMessagesWorkspacePage = await request("/advisor/messages", { headers: { cookie: advisorCookie } });
 const advisorMessagesWorkspaceHtml = await advisorMessagesWorkspacePage.text();
