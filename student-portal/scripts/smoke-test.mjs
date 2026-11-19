@@ -44,6 +44,8 @@ const crossSiteLogin = await request("/api/auth/login", { method: "POST", header
 assert(crossSiteLogin.status === 403, "cross-site login request was not rejected");
 const unauthenticatedDownload = await request("/api/documents/document-32d1210a-dc4d-4cd0-b372-8235b43ff373/download");
 assert(unauthenticatedDownload.status === 401, "document download is not protected");
+const unauthenticatedAvatar = await request("/api/profile/avatar");
+assert(unauthenticatedAvatar.status === 401, "profile avatar is not protected");
 
 const studentCookie = await login(studentCredentials.email, studentCredentials.password);
 const studentMe = await request("/api/auth/me", { headers: { cookie: studentCookie } });
@@ -52,6 +54,8 @@ for (const path of ["/student", "/student/journey", "/student/documents", "/stud
   const page = await request(path, { headers: { cookie: studentCookie } });
   assert(page.status === 200, `student page failed: ${path}`);
 }
+const studentProfilePage = await request("/profile", { headers: { cookie: studentCookie } });
+assert((await studentProfilePage.text()).includes("profile-photo-form"), "profile page is missing photo controls");
 const studentMessages = await request("/api/messages", { headers: { cookie: studentCookie } });
 assert(studentMessages.status === 200, "student messages failed");
 const invalidMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ body: "" }) });
@@ -88,12 +92,16 @@ assert(studentAdvisorPage.status === 307 || studentAdvisorPage.status === 401, "
 const advisorCookie = await login(advisorCredentials.email, advisorCredentials.password);
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
 assert(advisorPage.status === 200, "advisor page failed");
+const advisorOverviewHtml = await advisorPage.text();
+assert(advisorOverviewHtml.includes("mobile-menu-toggle") && advisorOverviewHtml.includes("mobile-portal-navigation"), "portal shell is missing mobile navigation controls");
 for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
 const advisorKanbanPage = await request("/advisor/students", { headers: { cookie: advisorCookie } });
-assert((await advisorKanbanPage.text()).includes("student-kanban-board"), "advisor student page is missing the Kanban board");
+const advisorKanbanHtml = await advisorKanbanPage.text();
+assert(advisorKanbanHtml.includes("student-kanban-board"), "advisor student page is missing the Kanban board");
+assert(!advisorKanbanHtml.includes("kanban-move-select"), "advisor Kanban still exposes the phase dropdown");
 const advisorCalendarPage = await request("/advisor/appointments", { headers: { cookie: advisorCookie } });
 assert((await advisorCalendarPage.text()).includes("advisor-calendar-grid"), "advisor appointments page is missing the calendar");
 const advisorStudents = await request("/api/advisor/students", { headers: { cookie: advisorCookie } });

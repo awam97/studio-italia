@@ -210,8 +210,6 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .kanban-student-meta > span:first-child { color: #27705e; font-size: 10px; font-weight: 700; }
 .kanban-student-meta .status-pill { font-size: 9px; padding: 4px 7px; }
 .kanban-drag-hint { color: #a0abb6; display: block; font-size: 9px; margin-top: 10px; }
-.kanban-move-label { color: #8b98a5; display: grid; font-size: 9px; gap: 5px; margin-top: 9px; }
-.kanban-move-select { background: #fff; border: 1px solid #d8e1db; border-radius: 7px; color: var(--ink); font: inherit; font-size: 10px; min-width: 0; padding: 7px 8px; width: 100%; }
 .kanban-unassigned-label { color: #a94c4c; display: block; font-size: 10px; margin-top: 10px; }
 .kanban-unassigned { background: #fffaf6; }
 .kanban-empty { border: 1px dashed #d7e0e6; border-radius: 8px; color: #a0abb6; font-size: 10px; margin: 0; padding: 22px 10px; text-align: center; }
@@ -245,3 +243,35 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .advisor-agenda-item .advisor-actions { flex: 0 0 auto; }
 @media(max-width:950px){.advisor-calendar-layout{grid-template-columns:1fr}.student-kanban-board{grid-auto-columns:minmax(260px,1fr)}}
 @media(max-width:700px){.student-kanban-card{padding:16px}.kanban-toolbar{flex-direction:column}.student-kanban-board{grid-auto-columns:minmax(260px,84vw)}.advisor-calendar-card{overflow-x:auto}.advisor-calendar-weekdays,.advisor-calendar-grid{min-width:680px}.advisor-calendar-agenda{min-width:0}}
+
+.mobile-menu-toggle,.mobile-sidebar-backdrop,.portal-sidebar-mobile { display: none; }
+@media(max-width:700px){
+  .portal-main { padding: 64px 16px 60px; }
+  .portal-sidebar-desktop { display: none; }
+  .mobile-menu-toggle { align-items: center; background: var(--navy); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; color: #fff; cursor: pointer; display: grid; font: inherit; font-size: 24px; height: 42px; left: 16px; line-height: 1; place-items: center; position: fixed; top: 14px; width: 42px; z-index: 70; }
+  .mobile-menu-toggle:hover { background: #173b5d; }
+  .mobile-sidebar-backdrop { background: rgba(16,43,69,.42); border: 0; inset: 0; opacity: 0; pointer-events: none; position: fixed; visibility: hidden; width: 100%; z-index: 55; }
+  .mobile-sidebar-backdrop.is-visible { opacity: 1; pointer-events: auto; visibility: visible; }
+  .portal-sidebar-mobile { bottom: 0; display: flex; flex: 0 0 min(280px,86vw); left: 0; overflow-y: auto; position: fixed; top: 0; transform: translateX(-102%); transition: transform .22s ease, visibility .22s ease; visibility: hidden; width: min(280px,86vw); z-index: 60; }
+  .portal-sidebar-mobile.is-open { transform: translateX(0); visibility: visible; }
+}
+
+.empty-state-card { align-items: center; display: flex; gap: 18px; justify-content: center; min-height: 190px; text-align: center; }
+.empty-state-card > div { max-width: 440px; }
+.empty-state-card h2 { margin: 8px 0 6px; }
+.empty-state-card p { font-size: 12px; margin: 0; }
+.empty-state-card .secondary-button { display: inline-block; margin-top: 16px; }
+.empty-state-card.compact { min-height: 150px; padding: 22px; }
+.empty-state-icon { align-items: center; background: #f2f5f7; border-radius: 50%; color: #9aa6b3; display: grid; flex: 0 0 36px; font-size: 20px; height: 36px; place-items: center; width: 36px; }
+.portal-avatar-image { border-radius: 50%; display: block; height: 100%; object-fit: cover; width: 100%; }
+.profile-photo-form { align-items: flex-start; display: flex; gap: 12px; }
+.profile-photo-preview { flex: 0 0 auto; }
+.profile-photo-preview img { border-radius: 50%; display: block; height: 48px; object-fit: cover; width: 48px; }
+.profile-photo-controls { display: grid; gap: 6px; }
+.profile-photo-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 7px; }
+.profile-photo-actions .primary-button, .profile-photo-actions .secondary-button { font-size: 10px; padding: 8px 10px; }
+.profile-photo-choose { cursor: pointer; display: inline-block; }
+.profile-photo-choose input { display: none; }
+.profile-photo-controls > small { color: #9aa6b3; font-size: 9px; }
+.profile-photo-feedback { color: #4e9879; font-size: 10px; }
+@media(max-width:700px){.empty-state-card{flex-direction:column}.profile-card-heading{align-items:flex-start;flex-wrap:wrap}.profile-photo-form{flex:1 1 100%;order:2}.profile-card-heading>div:not(.profile-photo-form){flex:1 1 auto}}

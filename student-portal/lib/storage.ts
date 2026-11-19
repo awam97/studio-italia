@@ -5,7 +5,7 @@ function getS3() {
   if (getStorageProvider() !== "s3" || !process.env.S3_BUCKET || !process.env.S3_REGION) return null;
   return { client: new S3Client({ region: process.env.S3_REGION, endpoint: process.env.S3_ENDPOINT || undefined }), bucket: process.env.S3_BUCKET };
 }
-export async function uploadStoredDocument(key: string, body: Buffer, contentType: string) {
+export async function uploadStoredObject(key: string, body: Buffer, contentType: string) {
   const supabase = getSupabaseStorage();
   if (supabase) {
     const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, { method: "POST", headers: { Authorization: `Bearer ${supabase.serviceKey}`, "Content-Type": contentType, "x-upsert": "false" }, body: new Uint8Array(body) });
@@ -18,7 +18,7 @@ export async function uploadStoredDocument(key: string, body: Buffer, contentTyp
   return true;
 }
 
-export async function deleteStoredDocument(key: string) {
+export async function deleteStoredObject(key: string) {
   const supabase = getSupabaseStorage();
   if (supabase) {
     const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, {
@@ -34,7 +34,7 @@ export async function deleteStoredDocument(key: string) {
   return true;
 }
 
-export async function readStoredDocument(key: string) {
+export async function readStoredObject(key: string) {
   const supabase = getSupabaseStorage();
   if (supabase) {
     const response = await fetch(`${supabase.url}/storage/v1/object/${supabase.bucket}/${encodeURIComponent(key)}`, { headers: { Authorization: `Bearer ${supabase.serviceKey}` }, cache: "no-store" });
@@ -50,3 +50,7 @@ function getSupabaseStorage() {
   return { url: process.env.SUPABASE_URL.replace(/\/$/, ""), serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY, bucket: process.env.SUPABASE_STORAGE_BUCKET };
 }
 export function isS3StorageConfigured() { return Boolean(getS3() || getSupabaseStorage()); }
+
+export async function uploadStoredDocument(key: string, body: Buffer, contentType: string) { return uploadStoredObject(key, body, contentType); }
+export async function deleteStoredDocument(key: string) { return deleteStoredObject(key); }
+export async function readStoredDocument(key: string) { return readStoredObject(key); }

@@ -18,7 +18,7 @@ export type PortalMessage = {
 };
 
 export type LocalData = {
-  users: Array<{ id: string; name: string; email: string; role: LocalRole }>;
+  users: Array<{ id: string; name: string; email: string; role: LocalRole; avatarStorageKey?: string; avatarMimeType?: string }>;
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; destination: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean }>;
@@ -49,7 +49,7 @@ export async function getStudentOverview(studentId: string) {
     const application = await prisma.application.findFirst({ where: { studentId }, include: { student: true, advisor: true, documents: true, phases: true } });
     if (!application) return null;
     const progress = application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0;
-    return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email } : null, application: { id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? "", status: application.status, destination: application.destination, progress }, phases: application.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
+    return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const, avatarStorageKey: application.student.avatarStorageKey ?? undefined, avatarMimeType: application.student.avatarMimeType ?? undefined }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email } : null, application: { id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? "", status: application.status, destination: application.destination, progress }, phases: application.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === studentId);
@@ -74,9 +74,32 @@ export async function getStudentApplication(studentId: string) {
 }
 
 export async function getLocalUser(userId: string) {
-  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId } }).then((user) => user ? { id: user.id, name: user.name, email: user.email, role: user.role === "STUDENT" ? "student" as const : "advisor_admin" as const } : null);
+  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId } }).then((user) => user ? { id: user.id, name: user.name, email: user.email, role: user.role === "STUDENT" ? "student" as const : "advisor_admin" as const, avatarStorageKey: user.avatarStorageKey ?? undefined, avatarMimeType: user.avatarMimeType ?? undefined } : null);
   const data = await readLocalData();
   return data.users.find((user) => user.id === userId) ?? null;
+}
+
+export async function getUserAvatar(userId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.user.findUnique({ where: { id: userId }, select: { avatarStorageKey: true, avatarMimeType: true } }).then((user) => user?.avatarStorageKey ? { storageKey: user.avatarStorageKey, mimeType: user.avatarMimeType ?? "application/octet-stream" } : null);
+  const data = await readLocalData();
+  const user = data.users.find((item) => item.id === userId);
+  return user?.avatarStorageKey ? { storageKey: user.avatarStorageKey, mimeType: user.avatarMimeType ?? "application/octet-stream" } : null;
+}
+
+export async function updateUserAvatar(userId: string, storageKey: string, mimeType: string) {
+  if (process.env.NODE_ENV === "production") {
+    const user = await prisma.user.update({ where: { id: userId }, data: { avatarStorageKey: storageKey, avatarMimeType: mimeType }, select: { avatarStorageKey: true, avatarMimeType: true } });
+    await prisma.auditLog.create({ data: { actorId: userId, action: "PROFILE_PHOTO_UPDATED", entity: "User", entityId: userId } });
+    return { storageKey: user.avatarStorageKey as string, mimeType: user.avatarMimeType as string };
+  }
+  const data = await readLocalData();
+  const user = data.users.find((item) => item.id === userId);
+  if (!user) return null;
+  user.avatarStorageKey = storageKey;
+  user.avatarMimeType = mimeType;
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: userId, action: "PROFILE_PHOTO_UPDATED", entity: "User", entityId: userId, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { storageKey, mimeType };
 }
 
 export async function getDocumentAccess(documentId: string, userId: string, role: LocalRole) {

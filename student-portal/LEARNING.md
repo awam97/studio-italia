@@ -12,11 +12,13 @@ This project is intentionally structured as a learning path. The approved LTR wi
 | Page views and layouts | `app/**/page.tsx` | Next.js App Router and server components |
 | Interactive UI | `app/**/**.tsx` files marked `"use client"` | React state, events, and browser APIs |
 | Shared portal template | `app/components/portal-layout.tsx` | Reusable components and composition |
+| Responsive navigation | `app/components/portal-sidebar.tsx`, `app/globals.css` | Client state, responsive drawers, backdrop, and keyboard close behavior |
 | Styling | `app/globals.css` | CSS variables, responsive layout, and the approved visual system |
 | Authentication | `lib/session.ts`, `lib/auth.ts`, `app/api/auth` | Signed cookies, password hashing, expiry, and role checks |
 | Data access | `lib/local-repository.ts` | Repository separation and local/production adapters |
 | Production database | `prisma/schema.prisma`, `prisma/migrations` | PostgreSQL models, relations, indexes, and migrations |
 | File storage | `lib/storage.ts`, `app/api/student/documents/upload` | Private object storage and file validation |
+| Profile photo | `app/profile/profile-photo-form.tsx`, `app/api/profile/avatar` | Protected image uploads, storage replacement, and database metadata |
 | Student communication | `app/components/message-thread.tsx`, `app/api/messages` | Role-scoped conversations, notifications, and audit logs |
 | API boundaries | `app/api/**/route.ts` | Request validation, authorization, status codes, and audit logs |
 | Security boundary | `lib/security.ts`, `next.config.ts`, `proxy.ts` | Same-origin checks, rate limiting, private response caching, and HTTP headers |
@@ -33,6 +35,7 @@ This project is intentionally structured as a learning path. The approved LTR wi
 7. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
 8. Study the advisor Kanban in `app/advisor/student-kanban.tsx` and `app/api/advisor/phases/[phaseId]/move`; a drag or keyboard selection calls an authorized server transition that completes earlier phases, activates the target, locks later phases, and records a notification and audit event.
 9. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
+10. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
 
 ## Development loop
 
@@ -68,6 +71,8 @@ It creates the two demo accounts plus representative phases, documents, appointm
 - Treat every role boundary as a server-side authorization rule; hiding a link is not security.
 - Keep uploaded documents private and validate both declared MIME type and file signature.
 - Define appointment slots once in `lib/appointments.ts` so the calendar and server-side booking validation use the same Rome-time rules.
+- Give empty collections an explicit next action; never leave a blank column or misleading fallback record on a real user screen.
+- Keep profile photos behind the authenticated avatar route; store only the private object key and MIME type in PostgreSQL.
 - Do not expose service-role, database, session, or payment secrets to browser code.
 - Add a regression check when fixing a security or validation bug.
 - Commit one coherent change at a time and verify it before pushing to `main`.

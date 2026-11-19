@@ -52,6 +52,8 @@ model User {
   email          String         @unique
   passwordHash   String
   role           Role
+  avatarStorageKey String?
+  avatarMimeType   String?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   applications   Application[]  @relation("StudentApplications")

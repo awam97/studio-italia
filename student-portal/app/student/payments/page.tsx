@@ -1,4 +1,5 @@
 import PortalLayout from "../../components/portal-layout";
+import EmptyStateCard from "../../components/empty-state-card";
 import { getLocalUser, getStudentPayments } from "../../../lib/local-repository";
 import { getPaymentMode } from "../../../lib/payments";
 import { requireSession } from "../../../lib/session";
@@ -55,7 +56,7 @@ export default async function PaymentsPage() {
             <div className="activation-note"><strong>Activation rule</strong><p>When payment is confirmed, {currentPhase.name} will unlock automatically and your advisor will be notified.</p></div>
           </section>
         </div>
-      ) : <article className="portal-card"><h2>No payment required</h2><p>Your current application phases are already paid or waiting for advisor action.</p></article>}
+      ) : <EmptyStateCard eyebrow="PAYMENT STATUS" title="No payment required" description="Your current application phases are already paid or waiting for advisor action." />}
 
       {sortedPayments.length ? <section className="portal-card payment-history-card"><div className="card-heading"><div><span className="phase-eyebrow">TRANSACTION HISTORY</span><h2>Payment history</h2></div><span className="muted-label">{sortedPayments.length} record{sortedPayments.length === 1 ? "" : "s"}</span></div><div className="payment-history-list">{sortedPayments.map((payment) => <div className="payment-history-row" key={payment.id}><div><strong>{phases.find((phase) => phase.id === payment.phaseId)?.name ?? "Application phase"}</strong><small>{formatPaymentDate(payment.createdAt)} · {formatPaymentAmount(payment.amountCents, payment.currency)}</small></div><span className={`status-pill ${payment.status === "PAID" ? "" : "attention"}`}>{paymentStatusLabel(payment.status)}</span></div>)}</div></section> : null}
     </PortalLayout>
