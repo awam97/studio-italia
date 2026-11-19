@@ -44,9 +44,11 @@ npm run dev
 npm run typecheck
 npm run build
 npm run test:smoke
+npm audit --omit=dev --audit-level=high
 ```
 
 `npm run test:smoke` expects the local server to be running at `http://localhost:3000`. It checks authentication, role boundaries, protected documents, malformed requests, notifications, and payment ownership.
+`npm run build` generates Prisma Client before TypeScript runs; after a fresh `npm ci`, run `npm run db:generate` first when typechecking directly. The CI workflow performs this in the correct order and audits production dependencies.
 
 ## Database and demo data
 
