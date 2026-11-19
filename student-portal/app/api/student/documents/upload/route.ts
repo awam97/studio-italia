@@ -8,8 +8,14 @@ import { isSameOrigin } from "../../../../../lib/security";
 import { deleteStoredDocument, isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
 
 const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
-const maxBytes = Number(process.env.DOCUMENT_MAX_BYTES ?? 5 * 1024 * 1024);
-const quotaBytes = Number(process.env.DOCUMENT_QUOTA_BYTES ?? 50 * 1024 * 1024);
+
+function positiveLimit(value: string | undefined, fallback: number) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+const maxBytes = positiveLimit(process.env.DOCUMENT_MAX_BYTES, 5 * 1024 * 1024);
+const quotaBytes = positiveLimit(process.env.DOCUMENT_QUOTA_BYTES, 50 * 1024 * 1024);
 
 function matchesFileSignature(type: string, bytes: Buffer) {
   if (type === "application/pdf") return bytes.subarray(0, 5).toString("ascii") === "%PDF-";
@@ -27,6 +33,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
   if (file.size > maxBytes) return NextResponse.json({ error: `The file must be smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB` }, { status: 413 });
+  if (file.name.length > 160) return NextResponse.json({ error: "The file name is too long" }, { status: 400 });
 
   const application = await getStudentApplication(session.userId);
   if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -34,7 +41,7 @@ export async function POST(request: Request) {
   const usedBytes = overview?.documents.reduce((total, document) => total + (document.sizeBytes ?? 0), 0) ?? 0;
   if (usedBytes + file.size > quotaBytes) return NextResponse.json({ error: "Your document storage quota has been reached" }, { status: 413 });
   const applicationId = application.id;
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "document";
   const storageKey = `${randomUUID()}-${safeName}`;
   const bytes = Buffer.from(await file.arrayBuffer());
   if (!matchesFileSignature(file.type, bytes)) return NextResponse.json({ error: "The file content does not match its declared type" }, { status: 415 });

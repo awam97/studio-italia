@@ -168,11 +168,12 @@ export async function reviewDocument(documentId: string, status: "APPROVED" | "R
   }
   const data = await readLocalData();
   const document = data.documents.find((item) => item.id === documentId);
-  if (!document) return null;
+  const application = data.applications.find((item) => item.id === document?.applicationId && item.advisorId === advisorId);
+  if (!document || !application) return null;
   document.status = status;
   if (advisorNote) document.advisorNote = advisorNote;
   data.notifications.push({ id: `notification-${Date.now()}`, userId: document.uploadedById ?? "student-001", title: "Document review updated", message: `${document.name} was ${status.toLowerCase()}.`, read: false });
-  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: "advisor-001", action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id, createdAt: new Date().toISOString() });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: `DOCUMENT_${status}`, entity: "Document", entityId: document.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return document;
 }
@@ -235,7 +236,8 @@ export async function addDocument(document: LocalData["documents"][number]): Pro
   }
   const data = await readLocalData();
   data.documents.push(document);
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: "advisor-001", title: "New document uploaded", message: `${document.name} is ready for review.`, read: false });
+  const application = data.applications.find((item) => item.id === document.applicationId);
+  if (application?.advisorId) data.notifications.push({ id: `notification-${Date.now()}`, userId: application.advisorId, title: "New document uploaded", message: `${document.name} is ready for review.`, read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: document.uploadedById ?? "student-001", action: "DOCUMENT_UPLOADED", entity: "Document", entityId: document.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
 }
@@ -292,7 +294,8 @@ export async function bookAppointment(input: { studentId: string; startsAt: stri
       return await prisma.$transaction(async (tx) => {
         const application = await tx.application.findFirst({ where: { studentId: input.studentId } });
         if (!application || !application.advisorId) return { conflict: false as const, error: "Application not found" };
-        const conflict = await tx.appointment.findFirst({ where: { status: "BOOKED", startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
+        const advisorId = application.advisorId;
+        const conflict = await tx.appointment.findFirst({ where: { status: "BOOKED", OR: [{ advisorId }, { studentId: input.studentId }], startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
         if (conflict) return { conflict: true as const };
         const appointment = await tx.appointment.create({ data: { applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), status: "BOOKED" } });
         await tx.notification.create({ data: { userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call." } });
@@ -306,14 +309,14 @@ export async function bookAppointment(input: { studentId: string; startsAt: stri
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.studentId === input.studentId);
-  if (!application) return { conflict: false as const, error: "Application not found" };
+  if (!application || !application.advisorId) return { conflict: false as const, error: "Application not found" };
   const start = new Date(input.startsAt);
   const end = new Date(input.endsAt);
-  const conflict = data.appointments.some((appointment) => appointment.status === "BOOKED" && new Date(appointment.startsAt) < end && new Date(appointment.endsAt) > start);
+  const conflict = data.appointments.some((appointment) => appointment.status === "BOOKED" && (appointment.advisorId === application.advisorId || appointment.studentId === input.studentId) && new Date(appointment.startsAt) < end && new Date(appointment.endsAt) > start);
   if (conflict) return { conflict: true as const };
   const appointment = { id: `appointment-${Date.now()}`, applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: input.startsAt, endsAt: input.endsAt, status: "BOOKED" as const };
   data.appointments.push(appointment);
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: "advisor-001", title: "Appointment booked", message: "A student booked a consulting call.", read: false });
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { conflict: false as const, appointment };
@@ -428,7 +431,7 @@ export async function completePhasePayment(paymentId: string, studentId?: string
   const nextPhase = data.phases.find((item) => item.applicationId === payment.applicationId && item.order === (phase?.order ?? 0) + 1);
   if (nextPhase) nextPhase.status = "CURRENT";
   data.notifications.push({ id: `notification-${Date.now()}`, userId: application?.studentId ?? "", title: "Payment confirmed", message: "Your next application phase is now active.", read: false });
-  data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: "advisor-001", title: "Payment received", message: "A student payment activated a new phase.", read: false });
+  if (application?.advisorId) data.notifications.push({ id: `notification-${Date.now() + 1}`, userId: application.advisorId, title: "Payment received", message: "A student payment activated a new phase.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: application?.studentId ?? "", action: "PAYMENT_COMPLETED", entity: "Payment", entityId: payment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return payment;
