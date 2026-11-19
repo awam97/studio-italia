@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
 
-export default function MessageThread({ initialMessages, currentUserId, applicationId, placeholder = "Write a message to your advisor…" }: { initialMessages: PortalMessage[]; currentUserId: string; applicationId?: string; placeholder?: string }) {
+export default function MessageThread({ initialMessages, currentUserId, applicationId, placeholder = "Write a message to your advisor…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
   const { showToast } = useToast();
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");
@@ -15,7 +15,8 @@ export default function MessageThread({ initialMessages, currentUserId, applicat
     if (!unread.length) return;
     void Promise.all(unread.map((message) => fetch(`/api/messages/${message.id}`, { method: "PATCH" })));
     setMessages((current) => current.map((message) => unread.some((item) => item.id === message.id) ? { ...message, read: true } : message));
-  }, [currentUserId, initialMessages]);
+    onRead?.(unread.map((message) => message.id));
+  }, [currentUserId, initialMessages, onRead]);
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

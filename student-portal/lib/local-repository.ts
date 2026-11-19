@@ -314,28 +314,47 @@ export async function reviewDocument(documentId: string, status: "APPROVED" | "R
   return document;
 }
 
-export async function updateApplicationPhase(phaseId: string, status: "LOCKED" | "CURRENT" | "COMPLETED", advisorId: string) {
+export type AdvisorPhaseUpdate = { name?: string; priceCents?: number; status?: "LOCKED" | "CURRENT" | "COMPLETED" };
+
+export async function updateAdvisorPhase(phaseId: string, input: AdvisorPhaseUpdate, advisorId: string) {
   if (process.env.NODE_ENV === "production") {
     const phase = await prisma.applicationPhase.findUnique({ where: { id: phaseId }, include: { application: true } });
-    if (!phase || phase.application.advisorId !== advisorId) return null;
+    if (!phase || phase.application.advisorId !== advisorId) return { error: "NOT_FOUND" as const };
     const updated = await prisma.$transaction(async (tx) => {
-      if (status === "CURRENT") await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, status: "CURRENT", id: { not: phaseId } }, data: { status: "LOCKED" } });
-      return tx.applicationPhase.update({ where: { id: phaseId }, data: { status } });
+      if (input.priceCents !== undefined && input.priceCents !== phase.priceCents) {
+        const existingPayment = await tx.payment.findFirst({ where: { phaseId, status: { notIn: ["FAILED", "REFUNDED"] } }, select: { id: true } });
+        if (existingPayment) return null;
+      }
+      if (input.status === "CURRENT") await tx.applicationPhase.updateMany({ where: { applicationId: phase.applicationId, status: "CURRENT", id: { not: phaseId } }, data: { status: "LOCKED" } });
+      return tx.applicationPhase.update({ where: { id: phaseId }, data: { ...(input.name !== undefined ? { name: input.name } : {}), ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}), ...(input.status !== undefined ? { status: input.status } : {}) } });
     });
-    await prisma.notification.create({ data: { userId: phase.application.studentId, title: "Application journey updated", message: `${updated.name} is now ${status.toLowerCase()}.` } });
-    await prisma.auditLog.create({ data: { actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phaseId } });
-    return { id: updated.id, applicationId: updated.applicationId, name: updated.name, order: updated.order, status: updated.status, priceCents: updated.priceCents };
+    if (!updated) return { error: "PRICE_LOCKED" as const };
+    const action = input.status ? `PHASE_${input.status}` : "PHASE_UPDATED";
+    const message = input.status ? `${updated.name} is now ${input.status.toLowerCase()}.` : `${updated.name} was updated by your advisor.`;
+    await prisma.notification.create({ data: { userId: phase.application.studentId, title: "Application phase updated", message } });
+    await prisma.auditLog.create({ data: { actorId: advisorId, action, entity: "ApplicationPhase", entityId: phaseId } });
+    return { phase: { id: updated.id, applicationId: updated.applicationId, name: updated.name, order: updated.order, status: updated.status, priceCents: updated.priceCents } };
   }
   const data = await readLocalData();
   const phase = data.phases.find((item) => item.id === phaseId);
   const application = data.applications.find((item) => item.id === phase?.applicationId && item.advisorId === advisorId);
-  if (!phase || !application) return null;
-  if (status === "CURRENT") data.phases.filter((item) => item.applicationId === phase.applicationId && item.id !== phaseId && item.status === "CURRENT").forEach((item) => { item.status = "LOCKED"; });
-  phase.status = status;
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.studentId, title: "Application journey updated", message: `${phase.name} is now ${status.toLowerCase()}.`, read: false });
-  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: `PHASE_${status}`, entity: "ApplicationPhase", entityId: phase.id, createdAt: new Date().toISOString() });
+  if (!phase || !application) return { error: "NOT_FOUND" as const };
+  if (input.priceCents !== undefined && input.priceCents !== phase.priceCents && data.payments.some((payment) => payment.phaseId === phaseId && payment.status !== "FAILED" && payment.status !== "REFUNDED")) return { error: "PRICE_LOCKED" as const };
+  if (input.status === "CURRENT") data.phases.filter((item) => item.applicationId === phase.applicationId && item.id !== phaseId && item.status === "CURRENT").forEach((item) => { item.status = "LOCKED"; });
+  if (input.name !== undefined) phase.name = input.name;
+  if (input.priceCents !== undefined) phase.priceCents = input.priceCents;
+  if (input.status !== undefined) phase.status = input.status;
+  const action = input.status ? `PHASE_${input.status}` : "PHASE_UPDATED";
+  const message = input.status ? `${phase.name} is now ${input.status.toLowerCase()}.` : `${phase.name} was updated by your advisor.`;
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.studentId, title: "Application phase updated", message, read: false });
+  data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action, entity: "ApplicationPhase", entityId: phase.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
-  return phase;
+  return { phase };
+}
+
+export async function updateApplicationPhase(phaseId: string, status: "LOCKED" | "CURRENT" | "COMPLETED", advisorId: string) {
+  const result = await updateAdvisorPhase(phaseId, { status }, advisorId);
+  return "error" in result ? null : result.phase;
 }
 
 export async function moveApplicationToPhase(phaseId: string, advisorId: string) {

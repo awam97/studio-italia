@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 type NavigationItem = readonly [label: string, href: string, icon: string];
+type SidebarApplication = { id: string; title: string; status: string; progress: number };
 
 type PortalSidebarProps = {
   home: string;
@@ -10,11 +11,29 @@ type PortalSidebarProps = {
   active: string;
   navigation: readonly NavigationItem[];
   counts: Record<string, number>;
+  applications?: readonly SidebarApplication[];
+  applicationId?: string;
 };
 
-function SidebarContent({ home, title, active, navigation, counts, onNavigate }: PortalSidebarProps & { onNavigate?: () => void }) {
+function SidebarContent({ home, title, active, navigation, counts, applications = [], applicationId, onNavigate }: PortalSidebarProps & { onNavigate?: () => void }) {
+  const selectedApplication = applications.find((application) => application.id === applicationId) ?? applications[0];
+  const currentPath = navigation.find(([label]) => label === active)?.[1].split("?")[0] ?? home;
+
   return <>
     <div className="portal-brand"><a className="portal-logo-link" href={home} aria-label="Studio in Italia home"><img className="portal-logo" src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a></div>
+    {applications.length ? <details className="portal-sidebar-application-menu">
+      <summary className="portal-sidebar-application-summary" aria-label="Choose application">
+        <span className="portal-sidebar-application-icon" aria-hidden="true">◌</span>
+        <span className="portal-sidebar-application-current"><small>Applications</small><strong>{selectedApplication?.title ?? "Choose application"}</strong></span>
+        <span className="portal-sidebar-application-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div className="portal-sidebar-application-panel" role="menu">
+        {applications.map((application) => <a className={application.id === selectedApplication?.id ? "selected" : ""} href={`${currentPath}?applicationId=${encodeURIComponent(application.id)}`} role="menuitem" key={application.id} onClick={onNavigate}>
+          <strong>{application.title}</strong>
+          <small>{application.progress}% complete · {application.status.toLowerCase()}</small>
+        </a>)}
+      </div>
+    </details> : null}
     <nav className="portal-nav" aria-label={`${title} navigation`}>
       {navigation.map(([label, href, icon]) => <a className={`portal-nav-link ${active === label ? "active" : ""}`} href={href} key={label} onClick={onNavigate}>{icon} <span>{label}</span>{counts[label] ? <em>{counts[label]}</em> : null}</a>)}
     </nav>
@@ -24,7 +43,7 @@ function SidebarContent({ home, title, active, navigation, counts, onNavigate }:
   </>;
 }
 
-export default function PortalSidebar({ home, title, active, navigation, counts }: PortalSidebarProps) {
+export default function PortalSidebar({ home, title, active, navigation, counts, applications, applicationId }: PortalSidebarProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -43,12 +62,12 @@ export default function PortalSidebar({ home, title, active, navigation, counts 
 
   return <>
     <aside className="portal-sidebar portal-sidebar-desktop">
-      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} />
+      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} applications={applications} applicationId={applicationId} />
     </aside>
     <button className="mobile-menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-portal-navigation" onClick={() => setOpen((current) => !current)}><span aria-hidden="true">{open ? "×" : "☰"}</span></button>
     <button className={`mobile-sidebar-backdrop ${open ? "is-visible" : ""}`} type="button" aria-label="Close navigation" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} />
     <aside id="mobile-portal-navigation" className={`portal-sidebar portal-sidebar-mobile ${open ? "is-open" : ""}`} aria-label={`${title} mobile navigation`} aria-hidden={!open}>
-      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} onNavigate={() => setOpen(false)} />
+      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} applications={applications} applicationId={applicationId} onNavigate={() => setOpen(false)} />
     </aside>
   </>;
 }

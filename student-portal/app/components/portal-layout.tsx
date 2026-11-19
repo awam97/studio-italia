@@ -19,6 +19,7 @@ const studentNavigation = [
 const advisorNavigation = [
   ["Overview", "/advisor", "⌂"],
   ["Students", "/advisor/students", "♙"],
+  ["Phases", "/advisor/phases", "◒"],
   ["Documents", "/advisor/documents", "▣"],
   ["Appointments", "/advisor/appointments", "◷"],
   ["Messages", "/advisor/messages", "✉"],
@@ -46,12 +47,11 @@ export default async function PortalLayout({ role, name, initials, active, child
   const sidebarCounts = { ...counts, Messages: notificationData.unreadMessageCount };
   return (
     <main className={`portal-shell ${role === "advisor" ? "advisor-shell" : ""}`}>
-      <PortalSidebar home={home} title={title} active={active} navigation={navigation} counts={sidebarCounts} />
+      <PortalSidebar home={home} title={title} active={active} navigation={navigation} counts={sidebarCounts} applications={role === "student" ? applications : undefined} applicationId={applicationId} />
       <section className="portal-main">
         <header className="portal-topbar">
           <span className="portal-crumb">{title} <b>/</b> <strong>{active}</strong></span>
           <div className="portal-user">
-            {role === "student" && applications.length ? <details className="portal-application-menu"><summary aria-label="Choose application"><span className="portal-application-label">Application</span><strong>{applications.find((item) => item.id === applicationId)?.title ?? applications[0].title}</strong><span aria-hidden="true">⌄</span></summary><div className="portal-application-panel" role="menu">{applications.map((application) => <a className={application.id === applicationId ? "selected" : ""} href={`?applicationId=${encodeURIComponent(application.id)}`} role="menuitem" key={application.id}><strong>{application.title}</strong><small>{application.progress}% complete · {application.status.toLowerCase()}</small></a>)}</div></details> : null}
             <details className="portal-notification-menu">
               <summary className="notification" aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 10h18c0-3-3-3-3-10" /><path d="M10 21h4" /></svg>
