@@ -1,32 +1,45 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "../../components/toast-provider";
 
 type PaymentMode = "stripe" | "local-test";
 
 export default function PaymentAction({ existingPaymentId, applicationId, mode }: { existingPaymentId?: string; applicationId?: string; mode: PaymentMode }) {
-  const [message, setMessage] = useState("");
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [localPaymentId, setLocalPaymentId] = useState(mode === "local-test" ? existingPaymentId ?? "" : "");
 
   async function startPayment() {
     setLoading(true);
-    const response = await fetch("/api/student/payments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ applicationId }) });
-    const body = (await response.json()) as { message?: string; error?: string; checkoutUrl?: string; payment?: { id: string } };
-    if (response.ok && body.checkoutUrl) window.location.assign(body.checkoutUrl);
-    if (response.ok && !body.checkoutUrl && body.payment?.id && mode === "local-test") setLocalPaymentId(body.payment.id);
-    setMessage(response.ok ? body.message ?? "Payment created" : body.error ?? "Payment could not be created");
-    setLoading(false);
+    try {
+      const response = await fetch("/api/student/payments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ applicationId }) });
+      const body = (await response.json()) as { message?: string; error?: string; checkoutUrl?: string; payment?: { id: string } };
+      if (!response.ok) { showToast(body.error ?? "Payment could not be created.", "error"); return; }
+      if (body.checkoutUrl) { showToast("Opening secure checkout…", "info"); window.location.assign(body.checkoutUrl); return; }
+      if (body.payment?.id && mode === "local-test") setLocalPaymentId(body.payment.id);
+      showToast(body.message ?? "Payment created.");
+    } catch {
+      showToast("Payment could not be created. Check your connection and try again.", "error");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function completeLocalPayment() {
     if (!localPaymentId) return;
     setLoading(true);
-    const response = await fetch(`/api/student/payments/${localPaymentId}/complete`, { method: "POST" });
-    setMessage(response.ok ? "Test payment confirmed. Refreshing your journey…" : "Test payment could not be completed.");
-    if (response.ok) window.location.reload();
-    setLoading(false);
+    try {
+      const response = await fetch(`/api/student/payments/${localPaymentId}/complete`, { method: "POST" });
+      if (!response.ok) { showToast("Test payment could not be completed.", "error"); return; }
+      showToast("Test payment confirmed. Refreshing your journey…");
+      window.setTimeout(() => window.location.reload(), 650);
+    } catch {
+      showToast("Test payment could not be completed. Check your connection and try again.", "error");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  return <>{mode === "stripe" || !localPaymentId ? <button className="primary-button payment-button" onClick={startPayment} disabled={loading}>{loading ? "Opening secure checkout…" : "Continue to secure payment →"}</button> : <button className="secondary-button payment-button" onClick={completeLocalPayment} disabled={loading}>{loading ? "Confirming…" : "Complete local test payment"}</button>}{message ? <small className="payment-feedback">{message}</small> : null}</>;
+  return <>{mode === "stripe" || !localPaymentId ? <button className="primary-button payment-button" onClick={startPayment} disabled={loading}>{loading ? "Opening secure checkout…" : "Continue to secure payment →"}</button> : <button className="secondary-button payment-button" onClick={completeLocalPayment} disabled={loading}>{loading ? "Confirming…" : "Complete local test payment"}</button>}</>;
 }

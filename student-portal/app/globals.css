@@ -204,6 +204,16 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .portal-notification-indicator { background: transparent; border-radius: 50%; flex: 0 0 6px; height: 6px; margin-top: 5px; width: 6px; }
 .portal-notification-item.unread .portal-notification-indicator { background: var(--orange); }
 .portal-notification-empty { color: #8b98a5; font-size: 11px; margin: 12px 10px; }
+.portal-toast-region { display: grid; gap: 10px; max-width: min(380px, calc(100vw - 28px)); pointer-events: none; position: fixed; right: 22px; top: 22px; z-index: 100; }
+.portal-toast { align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 4px solid #4e9879; border-radius: 10px; box-shadow: 0 14px 34px rgba(31,57,82,.16); color: var(--ink); display: grid; font-size: 11px; gap: 9px; grid-template-columns: 20px 1fr 20px; line-height: 1.45; min-width: 260px; padding: 12px 10px; pointer-events: auto; }
+.portal-toast-error { border-left-color: #b85c5c; }
+.portal-toast-info { border-left-color: #4d7caf; }
+.portal-toast-icon { align-items: center; background: #e5f2eb; border-radius: 50%; color: #4e9879; display: inline-flex; font-size: 11px; font-weight: 800; height: 18px; justify-content: center; width: 18px; }
+.portal-toast-error .portal-toast-icon { background: #fbeaea; color: #b85c5c; }
+.portal-toast-info .portal-toast-icon { background: #eaf1f8; color: #4d7caf; }
+.portal-toast button { background: transparent; border: 0; color: #8b98a5; cursor: pointer; font-size: 17px; line-height: 1; padding: 0; }
+.portal-toast button:hover { color: var(--ink); }
+@media(max-width:700px){.portal-toast-region{left:14px;max-width:none;right:14px;top:14px}.portal-toast{min-width:0}}
 .profile-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); }
 .profile-card-heading { align-items: center; display: flex; gap: 14px; }
 .profile-avatar { height: 48px; width: 48px; }

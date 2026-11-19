@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useToast } from "../../components/toast-provider";
 
 type StudentCandidate = { id: string; name: string; email: string };
 
 export default function StudentSetup({ candidates }: { candidates: StudentCandidate[] }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [studentId, setStudentId] = useState("");
   const [title, setTitle] = useState("Italy study application");
   const [price, setPrice] = useState("0");
@@ -25,14 +27,14 @@ export default function StudentSetup({ candidates }: { candidates: StudentCandid
     try {
       const response = await fetch("/api/advisor/students", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ studentId, title: title.trim(), currentPhasePriceCents: Math.round(euros * 100) }) });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : "Could not create the application.");
-      setFeedback({ kind: "success", text: "Application created. The student can now complete their profile." });
+      if (!response.ok) { const errorMessage = typeof body.error === "string" ? body.error : "Could not create the application."; showToast(errorMessage, "error"); return; }
+      showToast("Application created. The student can now complete their profile.");
       setStudentId("");
       setTitle("Italy study application");
       setPrice("0");
       router.refresh();
     } catch (error) {
-      setFeedback({ kind: "error", text: error instanceof Error ? error.message : "Could not create the application." });
+      showToast(error instanceof Error ? error.message : "Could not create the application.", "error");
     } finally {
       setBusy(false);
     }

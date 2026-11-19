@@ -2,27 +2,27 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "../components/toast-provider";
 
 export default function ProfilePhotoForm({ initials, name, hasPhoto }: { initials: string; name: string; hasPhoto: boolean }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [preview, setPreview] = useState(hasPhoto ? "/api/profile/avatar" : "");
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function uploadPhoto(selected: File) {
     setBusy(true);
-    setMessage("Uploading…");
     const form = new FormData();
     form.append("file", selected);
     try {
       const response = await fetch("/api/profile/avatar", { method: "POST", body: form });
       const payload = (await response.json()) as { error?: string };
-      if (!response.ok) { setMessage(payload.error ?? "Could not update your profile photo."); return; }
+      if (!response.ok) { showToast(payload.error ?? "Could not update your profile photo.", "error"); return; }
       setPreview(`/api/profile/avatar?updated=${Date.now()}`);
-      setMessage("Profile photo updated.");
+      showToast("Profile photo updated.");
       router.refresh();
     } catch {
-      setMessage("Could not update your profile photo. Check your connection and try again.");
+      showToast("Could not update your profile photo. Check your connection and try again.", "error");
     } finally {
       setBusy(false);
     }
@@ -30,7 +30,7 @@ export default function ProfilePhotoForm({ initials, name, hasPhoto }: { initial
 
   function chooseFile(selected: File | undefined) {
     if (!selected) return;
-    if (selected.size > 2 * 1024 * 1024) { setMessage("The profile photo must be smaller than 2 MB."); return; }
+    if (selected.size > 2 * 1024 * 1024) { showToast("The profile photo must be smaller than 2 MB.", "error"); return; }
     setPreview(URL.createObjectURL(selected));
     void uploadPhoto(selected);
   }
@@ -41,6 +41,6 @@ export default function ProfilePhotoForm({ initials, name, hasPhoto }: { initial
       <span className="profile-photo-overlay" aria-hidden="true">{busy ? "…" : "Change"}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Change profile photo" disabled={busy} onChange={(event) => { chooseFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
     </label>
-    <div className="profile-photo-controls">{message ? <span className="profile-photo-feedback" role="status">{message}</span> : null}</div>
+    <div className="profile-photo-controls" aria-live="polite" />
   </div>;
 }

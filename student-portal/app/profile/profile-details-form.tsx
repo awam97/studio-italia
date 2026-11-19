@@ -2,36 +2,32 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "../components/toast-provider";
 
 type Profile = { name: string; email: string; dateOfBirth?: string; city?: string; phone?: string };
 
 export default function ProfileDetailsForm({ profile }: { profile: Profile }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [form, setForm] = useState({ name: profile.name, dateOfBirth: profile.dateOfBirth ?? "", city: profile.city ?? "", phone: profile.phone ?? "", currentPassword: "", newPassword: "", confirmPassword: "" });
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
-    setMessage("");
-    setError("");
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage("");
-    setError("");
     try {
       const response = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const payload = (await response.json()) as { error?: string };
-      if (!response.ok) { setError(payload.error ?? "Could not update your profile."); return; }
-      setMessage("Profile updated successfully.");
+      if (!response.ok) { showToast(payload.error ?? "Could not update your profile.", "error"); return; }
+      showToast("Profile updated successfully.");
       setForm((current) => ({ ...current, currentPassword: "", newPassword: "", confirmPassword: "" }));
       router.refresh();
     } catch {
-      setError("Could not update your profile. Check your connection and try again.");
+      showToast("Could not update your profile. Check your connection and try again.", "error");
     } finally {
       setBusy(false);
     }
@@ -54,6 +50,6 @@ export default function ProfileDetailsForm({ profile }: { profile: Profile }) {
         <label><span>Confirm new password</span><input type="password" value={form.confirmPassword} onChange={(event) => update("confirmPassword", event.target.value)} minLength={12} maxLength={200} autoComplete="new-password" /></label>
       </div>
     </fieldset>
-    <div className="profile-form-actions"><button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button>{message ? <small className="profile-form-feedback" role="status">{message}</small> : null}{error ? <small className="profile-form-feedback error" role="alert">{error}</small> : null}</div>
+    <div className="profile-form-actions"><button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button></div>
   </form>;
 }

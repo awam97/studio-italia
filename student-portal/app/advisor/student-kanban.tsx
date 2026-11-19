@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useToast } from "../components/toast-provider";
 
 type PhaseStatus = "LOCKED" | "CURRENT" | "COMPLETED";
 
@@ -30,6 +31,7 @@ function getInitials(name: string) {
 }
 
 export default function StudentKanban({ students }: { students: BoardStudent[] }) {
+  const { showToast } = useToast();
   const [items, setItems] = useState(students);
   const [draggingStudentId, setDraggingStudentId] = useState<string | null>(null);
   const [busyStudentId, setBusyStudentId] = useState<string | null>(null);
@@ -57,10 +59,10 @@ export default function StudentKanban({ students }: { students: BoardStudent[] }
     try {
       const response = await fetch(`/api/advisor/phases/${targetPhase.id}/move`, { method: "POST" });
       if (!response.ok) throw new Error("Phase move failed");
-      setMessage(`${student.student.name} moved to Phase ${targetOrder}.`);
+      showToast(`${student.student.name} moved to Phase ${targetOrder}.`);
     } catch {
       setItems(previous);
-      setMessage(`Could not move ${student.student.name}. Please try again.`);
+      showToast(`Could not move ${student.student.name}. Please try again.`, "error");
     } finally {
       setBusyStudentId(null);
     }
