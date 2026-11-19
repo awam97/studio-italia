@@ -41,6 +41,10 @@ p { color: var(--muted); line-height: 1.7; }
 .appointment-layout{align-items:start}
 .payment-feedback{color:#4e9879;display:block;font-size:10px;margin-top:8px;text-align:center}
 .appointment-layout .calendar-card{box-sizing:border-box;height:420px}
+.appointment-layout .time-list{max-height:276px;overflow-y:auto;padding-right:6px;scrollbar-color:#c4d0d8 transparent;scrollbar-width:thin}
+.appointment-layout .time-list::-webkit-scrollbar{width:6px}
+.appointment-layout .time-list::-webkit-scrollbar-thumb{background:#c4d0d8;border-radius:8px}
+.appointment-layout .time-list::-webkit-scrollbar-track{background:transparent}
 @media(max-width:700px){.appointment-layout .calendar-card{height:auto}}
 .success-feedback{color:#4e9879}
 .document-filters{display:flex;gap:8px;margin-bottom:15px}.filter-button{background:#fff;border:1px solid var(--line);border-radius:7px;color:#718195;font:inherit;font-size:11px;padding:8px 11px}.filter-button.active{background:#eef2f5;color:var(--ink);font-weight:700}.document-layout{align-items:start;display:grid;grid-template-columns:1.4fr .8fr;gap:22px}.upload-card{box-sizing:border-box;height:420px}.upload-card h2,.review-card h2{margin-bottom:8px}.upload-intro{font-size:11px;margin:0}.dropzone{border:2px dashed #cfd9e0;border-radius:10px;cursor:pointer;margin:22px 0;padding:24px;text-align:center;transition:background .15s,border-color .15s}.dropzone:hover,.dropzone:focus-visible{background:#fafcfd;border-color:#9db4c5;outline:none}.dropzone-icon{color:#9aabba;display:block;font-size:28px}.dropzone h3{font-size:14px;margin:8px 0}.dropzone p{font-size:11px;margin:0}.upload-form>.secondary-button{display:block;margin:0 auto}.advisor-note{background:#fff9f3;border-left:3px solid var(--orange);font-size:11px;padding:12px}.advisor-note strong{color:var(--orange);display:block;font-size:10px}.advisor-note p{margin:4px 0 0}.review-row{align-items:center;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:13px 0}.review-row:last-child{border-bottom:0}@media(max-width:700px){.document-layout{grid-template-columns:1fr}.upload-card{height:auto}.document-filters{overflow:auto}}
