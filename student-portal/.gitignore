@@ -2,7 +2,8 @@ node_modules/
 .next/
 *.tsbuildinfo
 .env
-storage/documents/
+storage/documents/*
+!storage/documents/830bd943-917f-4e5d-aadc-002465a58645-proof.pdf
 data/*.db
 node_modules.*-backup/
 node_modules.*-failed/
