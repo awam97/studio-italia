@@ -4,9 +4,10 @@ import { createStripeCheckoutSession, getPaymentMode } from "../../../../lib/pay
 import { requireSession } from "../../../../lib/session";
 import { isSameOrigin } from "../../../../lib/security";
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await requireSession("student");
-  return NextResponse.json(await getStudentPayments(session.userId));
+  const applicationId = new URL(request.url).searchParams.get("applicationId") ?? undefined;
+  return NextResponse.json(await getStudentPayments(session.userId, applicationId));
 }
 
 export async function POST(request: Request) {
@@ -15,10 +16,15 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV === "production" && getPaymentMode() !== "stripe") {
     return NextResponse.json({ error: "Online payments are not enabled yet" }, { status: 503 });
   }
-  const payment = await createPhasePayment(session.userId);
+  let body: { applicationId?: string } = {};
+  try { body = (await request.json()) as { applicationId?: string }; } catch {
+    // An empty body is still valid for backwards-compatible callers; the repository selects the latest application.
+  }
+  if (body.applicationId !== undefined && (typeof body.applicationId !== "string" || body.applicationId.length > 120)) return NextResponse.json({ error: "Invalid application" }, { status: 400 });
+  const payment = await createPhasePayment(session.userId, body.applicationId);
   if (!payment) return NextResponse.json({ error: "No payable phase is available" }, { status: 409 });
   if (getPaymentMode() === "stripe") {
-    const phase = (await getStudentPayments(session.userId)).phases.find((item) => item.id === payment.phaseId);
+    const phase = (await getStudentPayments(session.userId, body.applicationId)).phases.find((item) => item.id === payment.phaseId);
     let checkout;
     try {
       checkout = await createStripeCheckoutSession({

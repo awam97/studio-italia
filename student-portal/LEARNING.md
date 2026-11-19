@@ -35,10 +35,11 @@ This project is intentionally structured as a learning path. The approved LTR wi
 6. Trace a message from `app/student/messages` to `app/api/messages`, the recipient notification, and the advisor conversation view.
 7. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
 8. Study the advisor Kanban in `app/advisor/student-kanban.tsx` and `app/api/advisor/phases/[phaseId]/move`; a drag or keyboard selection calls an authorized server transition that completes earlier phases, activates the target, locks later phases, and records a notification and audit event.
-9. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
-10. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
-11. Follow a received message from `sendApplicationMessage` to its linked notification, the sidebar unread badge, and the read-state synchronization when the message or notification is opened.
-12. Follow a profile update from `app/profile/profile-details-form.tsx` to `app/api/profile`, the repository adapter, the PostgreSQL migration, and the audit log. Password changes always verify the current password and never return password hashes.
+9. Follow advisor onboarding from `app/advisor/students/student-setup.tsx` to `app/api/advisor/students`, `createStudentApplication`, the four default phases, the student notification, and the audit log. The student selector can create multiple independent applications for the same student; the application selector in the student shell keeps each journey's data separate.
+10. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
+11. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
+12. Follow a received message from `sendApplicationMessage` to its linked notification, the sidebar unread badge, and the read-state synchronization when the message or notification is opened.
+13. Follow a profile update from `app/profile/profile-details-form.tsx` to `app/api/profile`, the repository adapter, the PostgreSQL migration, and the audit log. Password changes always verify the current password and never return password hashes.
 
 ## Development loop
 

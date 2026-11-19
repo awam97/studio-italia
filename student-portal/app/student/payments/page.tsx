@@ -1,6 +1,6 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
-import { getLocalUser, getStudentPayments } from "../../../lib/local-repository";
+import { getLocalUser, getStudentOverview, getStudentPayments } from "../../../lib/local-repository";
 import { getPaymentMode } from "../../../lib/payments";
 import { requireSession } from "../../../lib/session";
 import PaymentAction from "./payment-action";
@@ -11,9 +11,11 @@ const benefits = [
   ["Appointment preparation", "Final review before your consulate appointment."],
 ];
 
-export default async function PaymentsPage() {
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ applicationId?: string | string[] }> }) {
   const session = await requireSession("student");
-  const [{ payments, phases }, user] = await Promise.all([getStudentPayments(session.userId), getLocalUser(session.userId)]);
+  const params = await searchParams;
+  const applicationId = typeof params.applicationId === "string" ? params.applicationId : undefined;
+  const [{ payments, phases }, user, overview] = await Promise.all([getStudentPayments(session.userId, applicationId), getLocalUser(session.userId), getStudentOverview(session.userId, applicationId)]);
   const name = user?.name ?? "Student";
   const currentPhase = phases.find((phase) => phase.status === "CURRENT");
   const existingPayment = currentPhase ? payments.find((payment) => payment.phaseId === currentPhase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED") : undefined;
@@ -25,7 +27,7 @@ export default async function PaymentsPage() {
   const sortedPayments = payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <PortalLayout role="student" name={name} initials={getInitials(name)} active="Payments">
+    <PortalLayout role="student" name={name} initials={getInitials(name)} active="Payments" applications={overview?.applications} applicationId={overview?.application?.id}>
       <div className="portal-heading">
         <div>
           <span className="portal-date">NEXT APPLICATION PHASE</span>
@@ -50,7 +52,7 @@ export default async function PaymentsPage() {
               <div className="summary-line"><span>{currentPhase.name}</span><strong>{formattedAmount}</strong></div>
               <div className="summary-line"><span>VAT</span><span>Included</span></div>
               <div className="summary-total"><span>Total due today</span><strong>{formattedAmount}</strong></div>
-              {existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}
+              {existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction applicationId={currentPhase?.applicationId} mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}
               <small className="secure-note">{paymentMode === "stripe" ? "Secure checkout · Stripe" : localPaymentMode ? "Local test payment" : "Online checkout pending setup"}</small>
             </article>
             <div className="activation-note"><strong>Activation rule</strong><p>When payment is confirmed, {currentPhase.name} will unlock automatically and your advisor will be notified.</p></div>

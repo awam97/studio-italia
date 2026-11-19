@@ -5,6 +5,7 @@ import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../..
 import { getAuthenticatedSession } from "../../lib/session";
 
 type PortalRole = "student" | "advisor";
+type LayoutApplication = { id: string; title: string; status: string; progress: number };
 
 const studentNavigation = [
   ["Overview", "/student", "⌂"],
@@ -35,8 +36,8 @@ async function getNotificationMenuData() {
   }
 }
 
-export default async function PortalLayout({ role, name, initials, active, children, counts = {}, notificationCount }: { role: PortalRole; name: string; initials: string; active: string; children: ReactNode; counts?: Record<string, number>; notificationCount?: number }) {
-  const navigation = role === "student" ? studentNavigation : advisorNavigation;
+export default async function PortalLayout({ role, name, initials, active, children, counts = {}, notificationCount, applications = [], applicationId }: { role: PortalRole; name: string; initials: string; active: string; children: ReactNode; counts?: Record<string, number>; notificationCount?: number; applications?: LayoutApplication[]; applicationId?: string }) {
+  const navigation = role === "student" && applicationId ? studentNavigation.map(([label, href, icon]) => [label, `${href}?applicationId=${encodeURIComponent(applicationId)}`, icon] as const) : role === "student" ? studentNavigation : advisorNavigation;
   const title = role === "student" ? "student portal" : "advisor workspace";
   const home = role === "student" ? "/student" : "/advisor";
   const accountRole = role === "student" ? "Student" : "Advisor / Consultant — Admin";
@@ -50,6 +51,7 @@ export default async function PortalLayout({ role, name, initials, active, child
         <header className="portal-topbar">
           <span className="portal-crumb">{title} <b>/</b> <strong>{active}</strong></span>
           <div className="portal-user">
+            {role === "student" && applications.length ? <details className="portal-application-menu"><summary aria-label="Choose application"><span className="portal-application-label">Application</span><strong>{applications.find((item) => item.id === applicationId)?.title ?? applications[0].title}</strong><span aria-hidden="true">⌄</span></summary><div className="portal-application-panel" role="menu">{applications.map((application) => <a className={application.id === applicationId ? "selected" : ""} href={`?applicationId=${encodeURIComponent(application.id)}`} role="menuitem" key={application.id}><strong>{application.title}</strong><small>{application.progress}% complete · {application.status.toLowerCase()}</small></a>)}</div></details> : null}
             <details className="portal-notification-menu">
               <summary className="notification" aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 10h18c0-3-3-3-3-10" /><path d="M10 21h4" /></svg>

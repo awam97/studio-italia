@@ -40,6 +40,8 @@ Keep the Supabase Storage bucket private. The service role key must never be exp
 11. Provision real Student and Advisor accounts with `npm run provision:user`, verify their access, back up the test database, and remove the demo dataset with the separately guarded `npm run purge:demo` command before opening the portal to real users.
 12. Run `BASE_URL=https://your-domain.example npm run verify:release` from a secure environment. The command fails closed unless the deployed health endpoint confirms the production launch gate is ready.
 
+From `Students → Set up a student journey`, an advisor can choose any student account and create another named application, even when that student already has an application. Each application gets its own standard four phases and is assigned to the signed-in advisor. Use the first-phase price field for the initial payable phase; later phase prices can be maintained in the database/admin workflow until a dedicated phase pricing editor is added.
+
 Without Stripe, the application can run as an onboarding pilot for documents, appointments, notifications, and advisor workflows. It is not launch-ready for paid phases: the payment screen remains visible but online checkout is clearly disabled, and the payment API refuses to create production test payments until Stripe is configured with a live account.
 
 ### Enable Stripe payments

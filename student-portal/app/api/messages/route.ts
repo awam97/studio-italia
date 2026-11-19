@@ -3,9 +3,10 @@ import { getAdvisorConversations, getStudentMessages, sendApplicationMessage } f
 import { requireSession } from "../../../lib/session";
 import { isSameOrigin } from "../../../lib/security";
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await requireSession();
-  if (session.role === "student") return NextResponse.json({ messages: await getStudentMessages(session.userId) });
+  const applicationId = new URL(request.url).searchParams.get("applicationId") ?? undefined;
+  if (session.role === "student") return NextResponse.json({ messages: await getStudentMessages(session.userId, applicationId) });
   return NextResponse.json({ conversations: await getAdvisorConversations(session.userId) });
 }
 

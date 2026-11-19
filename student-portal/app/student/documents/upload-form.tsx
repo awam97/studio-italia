@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-export default function DocumentUploadForm() {
+export default function DocumentUploadForm({ applicationId }: { applicationId: string }) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -14,6 +15,7 @@ export default function DocumentUploadForm() {
     setMessage("");
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("applicationId", applicationId);
     try {
       const response = await fetch("/api/student/documents/upload", { method: "POST", body: formData });
       const body = (await response.json()) as { name?: string; error?: string };
@@ -26,5 +28,11 @@ export default function DocumentUploadForm() {
     }
   }
 
-  return <form className="dropzone" onSubmit={upload}><span className="dropzone-icon">↑</span><h3>Drop your file here</h3><p>or choose a file from your device · PDF, JPG, PNG</p><input className="document-file-input" type="file" accept="application/pdf,image/jpeg,image/png" required onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><button className="secondary-button" type="submit" disabled={busy}>{busy ? "Uploading…" : "Upload file"}</button>{message ? <small className="upload-feedback" role="status">{message}</small> : null}</form>;
+  function selectFile(fileToSet: File | undefined) {
+    if (!fileToSet) return;
+    setFile(fileToSet);
+    setMessage("");
+  }
+
+  return <form className="upload-form" onSubmit={upload}><div className="dropzone" role="button" tabIndex={0} onClick={() => fileInputRef.current?.click()} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); selectFile(event.dataTransfer.files?.[0]); }}><span className="dropzone-icon">↑</span><h3>Drop your file here</h3><p>{file ? file.name : "Click here to choose a file · PDF, JPG, PNG"}</p><input ref={fileInputRef} className="document-file-input" type="file" accept="application/pdf,image/jpeg,image/png" required={!file} onChange={(event) => selectFile(event.target.files?.[0])} /></div><button className="secondary-button" type="submit" disabled={busy || !file}>{busy ? "Uploading…" : "Upload file"}</button>{message ? <small className="upload-feedback" role="status">{message}</small> : null}</form>;
 }

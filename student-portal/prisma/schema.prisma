@@ -76,6 +76,7 @@ model Application {
   studentId   String
   advisorId   String?
   status      ApplicationStatus @default(DRAFT)
+  title       String            @default("Italy study application")
   destination String            @default("Italy")
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt

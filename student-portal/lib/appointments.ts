@@ -1,9 +1,14 @@
-export const consultationTimes = [
-  { label: "09:00 – 09:30", start: "09:00", end: "09:30" },
-  { label: "10:30 – 11:00", start: "10:30", end: "11:00" },
-  { label: "14:00 – 14:30", start: "14:00", end: "14:30" },
-  { label: "16:30 – 17:00", start: "16:30", end: "17:00" },
-] as const;
+function formatTime(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+export const consultationTimes = Array.from({ length: 18 }, (_, index) => {
+  const startMinutes = 9 * 60 + index * 30;
+  const endMinutes = startMinutes + 30;
+  const start = formatTime(startMinutes);
+  const end = formatTime(endMinutes);
+  return { label: `${start} – ${end}`, start, end };
+});
 
 export type ConsultationSlot = {
   label: string;
@@ -79,9 +84,9 @@ function overlaps(first: BookedConsultation, second: ConsultationSlot) {
   return Number.isFinite(firstStart) && Number.isFinite(firstEnd) && firstStart < secondEnd && firstEnd > secondStart;
 }
 
-export function buildConsultationCalendar(initialDate: Date, bookedAppointments: BookedConsultation[] = []) {
+export function buildConsultationCalendar(initialDate: Date, bookedAppointments: BookedConsultation[] = [], monthDate = initialDate) {
   const initialDateKey = getRomeDateKey(initialDate);
-  const romeParts = getRomeParts(initialDate);
+  const romeParts = getRomeParts(monthDate);
   const year = Number(romeParts.year);
   const month = Number(romeParts.month);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -98,7 +103,7 @@ export function buildConsultationCalendar(initialDate: Date, bookedAppointments:
 
   const firstAvailableDateKey = calendarDays.find((day): day is CalendarDay => Boolean(day?.available))?.dateKey ?? initialDateKey;
   return {
-    monthLabel: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", month: "long", year: "numeric" }).format(initialDate),
+    monthLabel: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", month: "long", year: "numeric" }).format(monthDate),
     initialDateKey: firstAvailableDateKey,
     calendarDays,
     slotsByDate: Object.fromEntries(calendarDays.filter((day): day is CalendarDay => Boolean(day?.available)).map((day) => [day.dateKey, getSlotsForDate(day.dateKey).filter((slot) => !bookedAppointments.some((appointment) => overlaps(appointment, slot)))])),

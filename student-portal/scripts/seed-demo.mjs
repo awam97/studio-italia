@@ -67,8 +67,8 @@ async function main() {
 
   const documents = [
     { id: "demo-document-passport", name: "Passport.pdf", status: "APPROVED", advisorNote: "Demo document approved." },
-    { id: "demo-document-proof-of-funds", name: "Proof of funds", status: "REQUIRED", advisorNote: null },
   ];
+  await prisma.document.deleteMany({ where: { id: "demo-document-proof-of-funds" } });
   for (const document of documents) {
     await prisma.document.upsert({
       where: { id: document.id },

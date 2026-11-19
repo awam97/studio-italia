@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getStudentOverview } from "../../../../lib/local-repository";
 import { requireSession } from "../../../../lib/session";
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await requireSession("student");
-  const overview = await getStudentOverview(session.userId);
+  const applicationId = new URL(request.url).searchParams.get("applicationId") ?? undefined;
+  const overview = await getStudentOverview(session.userId, applicationId);
   return NextResponse.json({ documents: overview?.documents ?? [] });
 }

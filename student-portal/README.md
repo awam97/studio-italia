@@ -53,6 +53,8 @@ After backing up the test database and verifying the real accounts, remove the d
 
 The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes).
 
+After a student account is provisioned, an Advisor / Consultant — Admin can open Students, choose any student account, name the application, set the first phase price, and create another Italy application directly from the portal. A student can have multiple independent applications with separate phases, documents, appointments, messages, and payments. The setup creates four ordered phases, activates the first phase, notifies the student, and records an audit event.
+
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
 ## Checks

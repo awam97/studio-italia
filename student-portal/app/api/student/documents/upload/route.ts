@@ -30,14 +30,16 @@ export async function POST(request: Request) {
   let form: FormData;
   try { form = await request.formData(); } catch { return NextResponse.json({ error: "Invalid multipart form" }, { status: 400 }); }
   const file = form.get("file");
+  const applicationIdValue = form.get("applicationId");
+  const requestedApplicationId = typeof applicationIdValue === "string" && applicationIdValue.length <= 120 ? applicationIdValue : undefined;
   if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
   if (!allowedTypes.has(file.type)) return NextResponse.json({ error: "Only PDF, JPG, and PNG files are allowed" }, { status: 415 });
   if (file.size > maxBytes) return NextResponse.json({ error: `The file must be smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB` }, { status: 413 });
   if (file.name.length > 160) return NextResponse.json({ error: "The file name is too long" }, { status: 400 });
 
-  const application = await getStudentApplication(session.userId);
+  const application = await getStudentApplication(session.userId, requestedApplicationId);
   if (!application) return NextResponse.json({ error: "Application not found" }, { status: 404 });
-  const overview = await getStudentOverview(session.userId);
+  const overview = await getStudentOverview(session.userId, application.id);
   const usedBytes = overview?.documents.reduce((total, document) => total + (document.sizeBytes ?? 0), 0) ?? 0;
   if (usedBytes + file.size > quotaBytes) return NextResponse.json({ error: "Your document storage quota has been reached" }, { status: 413 });
   const applicationId = application.id;
