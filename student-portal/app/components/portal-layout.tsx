@@ -23,14 +23,14 @@ const advisorNavigation = [
   ["Activity", "/advisor/activity", "◌"],
 ] as const;
 
-async function getUnreadNotificationCount() {
+async function getNotificationMenuData() {
   try {
     const session = await getAuthenticatedSession();
-    if (!session) return 0;
+    if (!session) return { items: [], unreadCount: 0 };
     const notifications = await getUserNotifications(session.userId);
-    return notifications.filter((notification) => !notification.read).length;
+    return { items: notifications.slice(0, 4), unreadCount: notifications.filter((notification) => !notification.read).length };
   } catch {
-    return 0;
+    return { items: [], unreadCount: 0 };
   }
 }
 
@@ -39,7 +39,8 @@ export default async function PortalLayout({ role, name, initials, active, child
   const title = role === "student" ? "student portal" : "advisor workspace";
   const home = role === "student" ? "/student" : "/advisor";
   const accountRole = role === "student" ? "Student" : "Advisor / Consultant — Admin";
-  const unreadCount = notificationCount ?? await getUnreadNotificationCount();
+  const notificationData = await getNotificationMenuData();
+  const unreadCount = notificationCount ?? notificationData.unreadCount;
   return (
     <main className={`portal-shell ${role === "advisor" ? "advisor-shell" : ""}`}>
       <aside className="portal-sidebar">
@@ -48,7 +49,6 @@ export default async function PortalLayout({ role, name, initials, active, child
           {navigation.map(([label, href, icon]) => <a className={active === label ? "active" : ""} href={href} key={label}>{icon} <span>{label}</span>{counts[label] ? <em>{counts[label]}</em> : null}</a>)}
         </nav>
         <div className="portal-sidebar-footer">
-          <p className="portal-help">Need help?<br /><a href="mailto:support@studio-italia.local">Contact support →</a></p>
           <footer className="portal-footer">© 2026 Studio Italia</footer>
         </div>
       </aside>
@@ -56,10 +56,16 @@ export default async function PortalLayout({ role, name, initials, active, child
         <header className="portal-topbar">
           <span className="portal-crumb">{title} <b>/</b> <strong>{active}</strong></span>
           <div className="portal-user">
-            <a className="notification" href="/notifications" aria-label={unreadCount ? `View notifications, ${unreadCount} unread` : "View notifications"}>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 10h18c0-3-3-3-3-10" /><path d="M10 21h4" /></svg>
-              {unreadCount ? <i aria-hidden="true" /> : null}
-            </a>
+            <details className="portal-notification-menu">
+              <summary className="notification" aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 10h18c0-3-3-3-3-10" /><path d="M10 21h4" /></svg>
+                {unreadCount ? <i aria-hidden="true" /> : null}
+              </summary>
+              <div className="portal-notification-panel" role="menu">
+                <div className="portal-notification-heading"><strong>Notifications</strong><a href="/notifications">View all</a></div>
+                {notificationData.items.length ? notificationData.items.map((notification) => <a className={`portal-notification-item ${notification.read ? "" : "unread"}`} href="/notifications" role="menuitem" key={notification.id}><span className="portal-notification-indicator" aria-hidden="true" /> <span><strong>{notification.title}</strong><small>{notification.message}</small></span></a>) : <p className="portal-notification-empty">No notifications yet.</p>}
+              </div>
+            </details>
             <details className="portal-account-menu">
               <summary className="portal-account-trigger" aria-label={`Open account menu for ${name}`}>
                 <span className="avatar">{initials}</span>
