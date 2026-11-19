@@ -248,6 +248,12 @@ export async function getStudentAppointments(studentId: string) {
   return data.appointments.filter((appointment) => appointment.studentId === studentId && appointment.status === "BOOKED");
 }
 
+export async function getAdvisorBookedAppointments(advisorId: string) {
+  if (process.env.NODE_ENV === "production") return prisma.appointment.findMany({ where: { advisorId, status: "BOOKED", startsAt: { gte: new Date() } }, select: { startsAt: true, endsAt: true } }).then((items) => items.map((item) => ({ startsAt: item.startsAt.toISOString(), endsAt: item.endsAt.toISOString() })));
+  const data = await readLocalData();
+  return data.appointments.filter((appointment) => appointment.advisorId === advisorId && appointment.status === "BOOKED" && new Date(appointment.startsAt).getTime() >= Date.now()).map((appointment) => ({ startsAt: appointment.startsAt, endsAt: appointment.endsAt }));
+}
+
 export async function cancelAppointment(appointmentId: string, studentId: string) {
   if (process.env.NODE_ENV === "production") {
     const appointment = await prisma.appointment.findFirst({ where: { id: appointmentId, studentId, status: "BOOKED" } });
