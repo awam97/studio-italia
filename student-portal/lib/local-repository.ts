@@ -53,6 +53,10 @@ function mapLocalUser(user: LocalData["users"][number]): PortalUser {
   return { id: user.id, name: user.name, email: user.email, role: user.role, dateOfBirth: user.dateOfBirth, city: user.city, phone: user.phone, avatarStorageKey: user.avatarStorageKey, avatarMimeType: user.avatarMimeType };
 }
 
+function mapAssignedStudent(user: LocalData["users"][number]) {
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
+}
+
 function serializePayment(payment: { id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: string; createdAt: Date; paidAt: Date | null }) {
   return { id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() };
 }
@@ -183,7 +187,7 @@ export async function getAdvisorStudents(advisorId = "advisor-001") {
   const assignedApplications = data.applications.filter((application) => application.advisorId === advisorId);
   const assignedApplicationIds = new Set(assignedApplications.map((application) => application.id));
   return data.users.filter((user) => user.role === "student" && assignedApplications.some((application) => application.studentId === user.id)).map((student) => ({
-    student: mapLocalUser(student),
+    student: mapAssignedStudent(student),
     applications: assignedApplications.filter((application) => application.studentId === student.id),
     documents: data.documents.filter((document) => assignedApplicationIds.has(document.applicationId) && assignedApplications.some((application) => application.id === document.applicationId && application.studentId === student.id)),
   }));
@@ -207,7 +211,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
     const application = assignedApplications.find((item) => item.studentId === student.id);
     const documents = data.documents.filter((document) => document.applicationId === application?.id);
     const payments = data.payments.filter((payment) => payment.applicationId === application?.id);
-    return { student: mapLocalUser(student), application, phases: data.phases.filter((phase) => phase.applicationId === application?.id), documents, payments };
+    return { student: mapAssignedStudent(student), application, phases: data.phases.filter((phase) => phase.applicationId === application?.id), documents, payments };
   });
   return {
     students,
