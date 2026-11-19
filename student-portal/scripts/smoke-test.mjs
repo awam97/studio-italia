@@ -92,6 +92,22 @@ assert(studentNotifications.status === 200, "student notifications failed");
 const studentOverviewResponse = await request("/api/student/overview", { headers: { cookie: studentCookie } });
 assert(studentOverviewResponse.status === 200, "student overview failed");
 const studentOverview = await studentOverviewResponse.json();
+const studentApplication = studentOverview.application;
+assert(studentApplication?.id, "student overview is missing the selected application");
+const jsonHeaders = { cookie: studentCookie, "content-type": "application/json" };
+const invalidApplicationCreate = await request("/api/student/applications", { method: "POST", headers: jsonHeaders, body: JSON.stringify({ title: "Smoke test", country: "Italy", university: "Not a real university", applicationDate: "2026-11-19", studyType: "MASTER" }) });
+assert(invalidApplicationCreate.status === 400, "student created an application with an unknown university");
+const crossSiteApplicationCreate = await request("/api/student/applications", { method: "POST", headers: { ...jsonHeaders, origin: "https://evil.example" }, body: JSON.stringify({ title: "Smoke test" }) });
+assert(crossSiteApplicationCreate.status === 403, "cross-site application creation was accepted");
+const invalidApplicationDetails = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ country: "Italy", university: "University of Bologna", applicationDate: "2026-02-30", studyType: "MASTER" }) });
+assert(invalidApplicationDetails.status === 400, "student saved an impossible application date");
+const foreignApplicationDetails = await request("/api/student/applications/application-does-not-exist", { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ country: "Italy", university: "University of Bologna", applicationDate: "2026-11-17", studyType: "MASTER" }) });
+assert(foreignApplicationDetails.status === 404, "student edited an application they do not own");
+if (studentApplication.status !== "COMPLETED" && studentApplication.country && studentApplication.university && studentApplication.applicationDate && studentApplication.studyType) {
+  const unchangedDetails = { country: studentApplication.country, university: studentApplication.university, applicationDate: studentApplication.applicationDate.slice(0, 10), studyType: studentApplication.studyType };
+  const saveApplicationDetails = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify(unchangedDetails) });
+  assert(saveApplicationDetails.status === 200, "student could not save their application details");
+}
 const storedDocument = studentOverview.documents?.find((document) => document.storageKey);
 const documentId = storedDocument?.id ?? "document-does-not-exist";
 const crossSiteDocumentDelete = await request(`/api/student/documents/${documentId}`, { method: "DELETE", headers: { cookie: studentCookie, origin: "https://evil.example" } });
@@ -177,6 +193,8 @@ const advisorStudentSetup = await request("/api/advisor/students", { method: "PO
 assert(advisorStudentSetup.status === 405, "advisor can still create an application");
 const advisorApplicationDetails = await request("/api/advisor/applications/application-001", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy" }) });
 assert(advisorApplicationDetails.status === 404, "advisor can still edit application details");
+const advisorStudentApplication = await request("/api/student/applications", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ title: "Advisor attempt" }) });
+assert(advisorStudentApplication.status === 307 || advisorStudentApplication.status === 401, "advisor reached the student application API");
 const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });
 assert(advisorMessages.status === 200, "advisor messages failed");
 const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });

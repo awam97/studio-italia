@@ -438,3 +438,14 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .profile-photo-controls { left: 0; position: absolute; top: 55px; width: 190px; }
 .profile-photo-feedback { color: #4e9879; font-size: 10px; }
 @media(max-width:700px){.empty-state-card{flex-direction:column}.profile-card-heading{align-items:center;flex-wrap:nowrap}.profile-card-heading>div:not(.profile-photo-form){flex:1 1 auto;min-width:0}.profile-form-grid{grid-template-columns:1fr}}
+.portal-sidebar-application-panel a.portal-sidebar-application-new { border-top: 1px solid rgba(255,255,255,.14); border-radius: 0 0 8px 8px; margin-top: 4px; }
+.application-details-card .card-heading { align-items: flex-start; }
+.application-details-form { display: grid; gap: 12px; margin-top: 16px; }
+.application-details-form .study-details-fields { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.application-details-form label { display: grid; gap: 6px; min-width: 0; }
+.application-details-form label > span { color: var(--ink); font-size: 11px; font-weight: 700; }
+.application-details-form select, .application-details-form input { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; min-width: 0; padding: 10px 11px; width: 100%; }
+.application-details-form select:focus, .application-details-form input:focus { border-color: var(--orange); outline: 2px solid rgba(237,139,69,.18); }
+.application-details-form label small { color: #8b98a5; font-size: 9px; line-height: 1.35; }
+.application-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media(max-width:700px){.application-details-form .study-details-fields{grid-template-columns:1fr}.application-details-actions > *{width:100%}}

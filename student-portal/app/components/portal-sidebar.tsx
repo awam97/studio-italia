@@ -37,6 +37,7 @@ function SidebarContent({ home, title, active, navigation, counts, applications 
           <strong>{application.title}</strong>
           <small>{application.progress}% complete · {application.status.toLowerCase()}</small>
         </a>)}
+        {home === "/student" ? <a className="portal-sidebar-application-new" href="/student/applications/new" role="menuitem" onClick={onNavigate}><strong>+ New application</strong></a> : null}
       </div>
     </details> : null}
       <footer className="portal-footer">© 2026 Studio Italia</footer>

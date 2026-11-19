@@ -35,3 +35,13 @@ export function isValidStudyDetails(input: { country: string; university: string
   const dateIsValid = /^\d{4}-\d{2}-\d{2}$/.test(input.applicationDate) && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === input.applicationDate;
   return Boolean(country && country.universities.includes(input.university as (typeof country.universities)[number]) && dateIsValid && STUDY_TYPES.some((type) => type.value === input.studyType));
 }
+
+export function parseStudyDetails(body: Record<string, unknown>) {
+  const details = {
+    country: typeof body.country === "string" ? body.country.trim() : "",
+    university: typeof body.university === "string" ? body.university.trim() : "",
+    applicationDate: typeof body.applicationDate === "string" ? body.applicationDate.trim() : "",
+    studyType: (typeof body.studyType === "string" ? body.studyType : "") as StudyType,
+  };
+  return isValidStudyDetails(details) ? details : null;
+}
