@@ -35,7 +35,7 @@ async function deleteStorageObjects(documents) {
 }
 
 async function main() {
-  const users = await prisma.user.findMany({ where: { email: { in: demoEmails } }, select: { id: true, email: true } });
+  const users = await prisma.user.findMany({ where: { email: { in: demoEmails } }, select: { id: true, email: true, avatarStorageKey: true } });
   if (!users.length) {
     console.log("No demo users found; nothing to purge.");
     return;
@@ -57,7 +57,7 @@ async function main() {
     await tx.user.deleteMany({ where: { id: { in: userIds } } });
   });
 
-  await deleteStorageObjects(documents);
+  await deleteStorageObjects([...documents, ...users.map((user) => ({ storageKey: user.avatarStorageKey })).filter((object) => object.storageKey)]);
   console.log(`Purged ${users.length} demo user(s), ${applicationIds.length} application(s), and their related test data.`);
 }
 
