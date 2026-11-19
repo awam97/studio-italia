@@ -264,7 +264,7 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .empty-state-card.compact { min-height: 150px; padding: 22px; }
 .empty-state-icon { align-items: center; background: #f2f5f7; border-radius: 50%; color: #9aa6b3; display: grid; flex: 0 0 36px; font-size: 20px; height: 36px; place-items: center; width: 36px; }
 .portal-avatar-image { border-radius: 50%; display: block; height: 100%; object-fit: cover; width: 100%; }
-.profile-photo-form { align-items: center; display: flex; gap: 12px; }
+.profile-photo-form { align-items: center; display: flex; flex: 0 0 48px; gap: 0; height: 48px; position: relative; }
 .profile-photo-picker { border-radius: 50%; cursor: pointer; display: block; flex: 0 0 auto; height: 48px; overflow: hidden; position: relative; width: 48px; }
 .profile-photo-picker input { height: 1px; opacity: 0; position: absolute; width: 1px; }
 .profile-photo-picker:focus-within { outline: 2px solid var(--orange); outline-offset: 3px; }
@@ -272,7 +272,6 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .profile-photo-preview img { border-radius: 50%; object-fit: cover; }
 .profile-photo-overlay { align-items: center; background: rgba(16,43,69,.72); border-radius: 50%; color: #fff; display: flex; font-size: 8px; font-weight: 700; inset: 0; justify-content: center; opacity: 0; position: absolute; transition: opacity .16s ease; }
 .profile-photo-picker:hover .profile-photo-overlay, .profile-photo-picker:focus-within .profile-photo-overlay, .profile-photo-picker.is-busy .profile-photo-overlay { opacity: 1; }
-.profile-photo-controls { display: grid; gap: 6px; }
-.profile-photo-controls > small { color: #9aa6b3; font-size: 9px; }
+.profile-photo-controls { left: 0; position: absolute; top: 55px; width: 190px; }
 .profile-photo-feedback { color: #4e9879; font-size: 10px; }
-@media(max-width:700px){.empty-state-card{flex-direction:column}.profile-card-heading{align-items:flex-start;flex-wrap:wrap}.profile-photo-form{flex:1 1 100%;order:2}.profile-card-heading>div:not(.profile-photo-form){flex:1 1 auto}}
+@media(max-width:700px){.empty-state-card{flex-direction:column}.profile-card-heading{align-items:center;flex-wrap:nowrap}.profile-card-heading>div:not(.profile-photo-form){flex:1 1 auto;min-width:0}}

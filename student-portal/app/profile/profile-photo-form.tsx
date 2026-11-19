@@ -41,6 +41,6 @@ export default function ProfilePhotoForm({ initials, name, hasPhoto }: { initial
       <span className="profile-photo-overlay" aria-hidden="true">{busy ? "…" : "Change"}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Change profile photo" disabled={busy} onChange={(event) => { chooseFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
     </label>
-    <div className="profile-photo-controls"><small>Click your avatar to change it · JPG, PNG, or WebP · maximum 2 MB</small>{message ? <span className="profile-photo-feedback" role="status">{message}</span> : null}</div>
+    <div className="profile-photo-controls">{message ? <span className="profile-photo-feedback" role="status">{message}</span> : null}</div>
   </div>;
 }
