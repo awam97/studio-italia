@@ -103,6 +103,10 @@ const invalidApplicationDetails = await request(`/api/student/applications/${enc
 assert(invalidApplicationDetails.status === 400, "student saved an impossible application date");
 const foreignApplicationDetails = await request("/api/student/applications/application-does-not-exist", { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ country: "Italy", university: "University of Bologna", applicationDate: "2026-11-17", studyType: "MASTER" }) });
 assert(foreignApplicationDetails.status === 404, "student edited an application they do not own");
+const unknownUniversity = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ country: "Italy", university: "Not A Real University", applicationDate: "2026-11-17", studyType: "MASTER" }) });
+assert(unknownUniversity.status === 400, "student saved a university that is not on the MUR list");
+const newApplicationHtml = await (await request("/student/applications/new", { headers: { cookie: studentCookie } })).text();
+assert(["Università Commerciale Luigi Bocconi di Milano", "Università telematica &quot;Pegaso&quot; di Napoli", "Università degli Studi di Cagliari"].every((name) => newApplicationHtml.includes(name)), "university list is missing public, private or online universities");
 if (studentApplication.status !== "COMPLETED" && studentApplication.country && studentApplication.university && studentApplication.applicationDate && studentApplication.studyType) {
   const unchangedDetails = { country: studentApplication.country, university: studentApplication.university, applicationDate: studentApplication.applicationDate.slice(0, 10), studyType: studentApplication.studyType };
   const saveApplicationDetails = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify(unchangedDetails) });

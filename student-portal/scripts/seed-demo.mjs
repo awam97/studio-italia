@@ -40,14 +40,14 @@ async function main() {
 
   const application = await prisma.application.upsert({
     where: { id: "demo-application-001" },
-    update: { studentId: student.id, advisorId: advisor.id, status: "IN_PROGRESS", destination: "Italy", country: "Italy", university: "University of Bologna", applicationDate: new Date("2026-11-17T00:00:00.000Z"), studyType: "MASTER" },
+    update: { studentId: student.id, advisorId: advisor.id, status: "IN_PROGRESS", destination: "Italy", country: "Italy", university: "Università degli Studi di Bologna", applicationDate: new Date("2026-11-17T00:00:00.000Z"), studyType: "MASTER" },
     create: {
       id: "demo-application-001",
       studentId: student.id,
       advisorId: advisor.id,
       status: "IN_PROGRESS",
       country: "Italy",
-      university: "University of Bologna",
+      university: "Università degli Studi di Bologna",
       applicationDate: new Date("2026-11-17T00:00:00.000Z"),
       studyType: "MASTER",
       destination: "Italy",
