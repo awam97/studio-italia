@@ -21,6 +21,8 @@ export async function POST(request: Request) {
     // An empty body is still valid for backwards-compatible callers; the repository selects the latest application.
   }
   if (body.applicationId !== undefined && (typeof body.applicationId !== "string" || body.applicationId.length > 120)) return NextResponse.json({ error: "Invalid application" }, { status: 400 });
+  const currentPhase = (await getStudentPayments(session.userId, body.applicationId)).phases.find((phase) => phase.status === "CURRENT");
+  if (currentPhase && currentPhase.priceCents <= 0) return NextResponse.json({ error: "Your advisor has not set a price for this phase yet" }, { status: 409 });
   const payment = await createPhasePayment(session.userId, body.applicationId);
   if (!payment) return NextResponse.json({ error: "No payable phase is available" }, { status: 409 });
   if (getPaymentMode() === "stripe") {

@@ -127,6 +127,24 @@
       "priceCents": 49000
     }
   ],
+  "phasePrices": [
+    {
+      "order": 1,
+      "priceCents": 0
+    },
+    {
+      "order": 2,
+      "priceCents": 0
+    },
+    {
+      "order": 3,
+      "priceCents": 49000
+    },
+    {
+      "order": 4,
+      "priceCents": 49000
+    }
+  ],
   "payments": [
     {
       "id": "payment-1794954465186",

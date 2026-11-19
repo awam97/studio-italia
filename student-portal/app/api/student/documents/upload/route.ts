@@ -2,7 +2,7 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { addDocument, getStudentApplication, getStudentOverview } from "../../../../../lib/local-repository";
+import { addDocument, fulfilRequestedDocument, getRequestedDocument, getStudentApplication, getStudentOverview } from "../../../../../lib/local-repository";
 import { requireSession } from "../../../../../lib/session";
 import { isSameOrigin } from "../../../../../lib/security";
 import { deleteStoredDocument, isS3StorageConfigured, uploadStoredDocument } from "../../../../../lib/storage";
@@ -43,6 +43,9 @@ export async function POST(request: Request) {
   const usedBytes = overview?.documents.reduce((total, document) => total + (document.sizeBytes ?? 0), 0) ?? 0;
   if (usedBytes + file.size > quotaBytes) return NextResponse.json({ error: "Your document storage quota has been reached" }, { status: 413 });
   const applicationId = application.id;
+  const documentIdValue = form.get("documentId");
+  const requestedDocument = typeof documentIdValue === "string" && documentIdValue ? await getRequestedDocument(documentIdValue.slice(0, 120), session.userId, applicationId) : null;
+  if (typeof documentIdValue === "string" && documentIdValue && !requestedDocument) return NextResponse.json({ error: "This document request was not found or is already uploaded" }, { status: 404 });
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "document";
   const storageKey = `${randomUUID()}-${safeName}`;
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -53,7 +56,12 @@ export async function POST(request: Request) {
   else { await mkdir(storageDirectory, { recursive: true }); await writeFile(path.join(storageDirectory, storageKey), bytes); }
 
   try {
-    await addDocument({ id: `document-${randomUUID()}`, applicationId, uploadedById: session.userId, name: file.name, storageKey, mimeType: file.type, sizeBytes: file.size, status: "PENDING_REVIEW" });
+    if (requestedDocument) {
+      const fulfilled = await fulfilRequestedDocument(requestedDocument.id, session.userId, { storageKey, mimeType: file.type, sizeBytes: file.size });
+      if (!fulfilled) throw new Error("Document request was already fulfilled");
+    } else {
+      await addDocument({ id: `document-${randomUUID()}`, applicationId, uploadedById: session.userId, name: file.name, storageKey, mimeType: file.type, sizeBytes: file.size, status: "PENDING_REVIEW" });
+    }
   } catch (error) {
     try {
       if (isS3StorageConfigured()) await deleteStoredDocument(storageKey);
@@ -63,5 +71,5 @@ export async function POST(request: Request) {
     }
     throw error;
   }
-  return NextResponse.json({ success: true, status: "PENDING_REVIEW", name: file.name }, { status: 201 });
+  return NextResponse.json({ success: true, status: "PENDING_REVIEW", name: requestedDocument?.name ?? file.name }, { status: 201 });
 }

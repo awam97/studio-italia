@@ -53,7 +53,7 @@ After backing up the test database and verifying the real accounts, remove the d
 
 The schema supports the two roles and the full student journey: applications with country, searchable university selection, application date, and study type; standard phases with per-application prices and statuses; documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes). A partial unique index prevents more than one current phase per application.
 
-After a student account is provisioned and assigned an application, an Advisor / Consultant — Admin can open Students to manage the assigned pipeline, then use Phases to update that application's academic details, prices, and statuses. A student can have multiple independent applications with separate phase statuses, documents, appointments, messages, and payments. Every provisioned application receives the same four ordered standard phases, activates the first phase, notifies the student, and records an audit event.
+Students can open their own account at `/register`, or an Advisor / Consultant — Admin can create one from Students (the student is assigned to that advisor and receives a temporary password). Students then start their own applications and choose the study destination; each application gets the same four ordered standard phases, the advisor sets the price of each standard phase once for the whole portal on Phases, and moves applications between phases on Students. A student can have multiple independent applications with separate phase statuses, documents, appointments, messages, and payments.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
