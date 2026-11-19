@@ -130,9 +130,12 @@ p { color: var(--muted); line-height: 1.7; }
 .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9a96e; flex: 0 0 auto; }
 .message-intro { font-size: 12px; margin: 8px 0 18px; }
 .message-history { display: grid; gap: 11px; max-height: 420px; overflow-y: auto; padding: 4px 2px 16px; }
-.message-bubble { border-radius: 10px; max-width: 82%; padding: 11px 13px; }
-.message-sent { background: #eef4f7; justify-self: end; }
-.message-received { background: #fff8f2; border-left: 3px solid var(--orange); justify-self: start; }
+.message-entry { align-items: flex-end; display: flex; gap: 9px; justify-self: start; max-width: 90%; min-width: 0; }
+.message-entry-own { flex-direction: row-reverse; justify-self: end; }
+.message-entry-avatar { flex: 0 0 34px; }
+.message-bubble { border-radius: 10px; max-width: 100%; min-width: 0; padding: 11px 13px; }
+.message-sent { background: #eef4f7; }
+.message-received { background: #fff8f2; border-left: 3px solid var(--orange); }
 .message-meta { align-items: baseline; display: flex; gap: 10px; justify-content: space-between; }
 .message-meta strong { font-size: 11px; }
 .message-meta small { color: #9aa6b3; font-size: 9px; }
@@ -160,6 +163,10 @@ p { color: var(--muted); line-height: 1.7; }
 .messages-chat-heading { align-items: flex-start; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 14px; }
 .messages-chat-heading h2 { margin: 5px 0 3px; }
 .messages-chat-heading p { color: #8b98a5; font-size: 10px; margin: 0; }
+.messages-chat-person, .student-message-heading { align-items: center; display: flex; gap: 10px; min-width: 0; }
+.messages-chat-person > div, .student-message-heading > div { min-width: 0; }
+.student-message-heading { margin-bottom: 18px; }
+.student-message-heading .message-intro { margin: 4px 0 0; }
 @media(max-width:900px){.messages-workspace{grid-template-columns:1fr}.messages-inbox-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.messages-inbox-list{grid-template-columns:1fr}.messages-chat-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media (max-width: 950px) { .advisor-stat-grid { grid-template-columns: repeat(2, 1fr); } .advisor-grid { grid-template-columns: 1fr; } }
@@ -170,23 +177,7 @@ p { color: var(--muted); line-height: 1.7; }
 .payment-history-row strong, .payment-history-row small { display: block; }
 .payment-history-row strong { font-size: 12px; }
 .payment-history-row small { color: #9aa6b3; font-size: 10px; margin-top: 3px; }
-.student-setup-card { margin-bottom: 22px; }
-.student-setup-card .card-heading p { font-size: 11px; margin: 6px 0 0; }
-.student-setup-form { align-items: end; display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.student-setup-form .study-details-fields { display: contents; }
-.student-setup-form label { display: grid; gap: 6px; }
-.student-setup-form label > span { color: var(--ink); font-size: 11px; font-weight: 700; }
-.student-setup-form select, .student-setup-form input { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; min-width: 0; padding: 10px 11px; width: 100%; }
-.student-setup-form select:focus, .student-setup-form input:focus { border-color: var(--orange); outline: 2px solid rgba(237,139,69,.18); }
-.student-setup-form label small { color: #8b98a5; font-size: 9px; line-height: 1.35; }
-.student-setup-price { align-items: center; display: flex; gap: 7px; }
-.student-setup-price small { color: #8b98a5; font-size: 10px; font-weight: 700; }
-.student-setup-feedback { color: #4e9879; font-size: 11px; margin: 12px 0 0; }
-.student-setup-feedback.error { color: #a94c4c; }
-@media(max-width:1000px){.student-setup-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.student-setup-form{grid-template-columns:1fr}.student-setup-form .primary-button{width:100%}}
 .phase-management-layout { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(240px, .55fr) minmax(0, 1.45fr); }
-.phase-management-editor-column { display: grid; gap: 22px; min-width: 0; }
 .phase-application-card { min-width: 0; }
 .phase-application-list { display: grid; gap: 6px; margin-top: 18px; }
 .phase-application-link { align-items: flex-start; border: 1px solid transparent; border-radius: 9px; color: var(--ink); display: flex; gap: 10px; padding: 10px; text-decoration: none; }
@@ -214,15 +205,6 @@ p { color: var(--muted); line-height: 1.7; }
 .phase-editor-row .secondary-button { white-space: nowrap; }
 @media(max-width:1000px){.phase-management-layout{grid-template-columns:1fr}.phase-application-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.phase-application-list{grid-template-columns:1fr}.phase-editor-row{grid-template-columns:30px 1fr}.phase-editor-row label:nth-of-type(1), .phase-editor-row label:nth-of-type(2), .phase-editor-row label:nth-of-type(3), .phase-editor-row .secondary-button{grid-column:2}.phase-editor-row .secondary-button{width:100%}}
-.application-details-form { display: grid; gap: 12px; }
-.application-details-form .study-details-fields { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.application-details-form label { display: grid; gap: 6px; min-width: 0; }
-.application-details-form label > span { color: var(--ink); font-size: 10px; font-weight: 700; }
-.application-details-form select, .application-details-form input { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 11px; min-width: 0; padding: 9px 10px; width: 100%; }
-.application-details-form label small { color: #8b98a5; font-size: 9px; line-height: 1.35; }
-.application-details-form select:focus, .application-details-form input:focus { border-color: var(--orange); outline: 2px solid rgba(237,139,69,.18); }
-.application-details-form .secondary-button { justify-self: start; }
-@media(max-width:700px){.application-details-form .study-details-fields{grid-template-columns:1fr}.application-details-form .secondary-button{width:100%}}
 
 button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-button, .selected-label, .logout-button { text-decoration: none; }
 
@@ -444,6 +426,7 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .empty-state-card.compact { min-height: 150px; padding: 22px; }
 .empty-state-icon { align-items: center; background: #f2f5f7; border-radius: 50%; color: #9aa6b3; display: grid; flex: 0 0 36px; font-size: 20px; height: 36px; place-items: center; width: 36px; }
 .portal-avatar-image { border-radius: 50%; display: block; height: 100%; object-fit: cover; width: 100%; }
+.user-avatar { flex: none; overflow: hidden; }
 .profile-photo-form { align-items: center; display: flex; flex: 0 0 48px; gap: 0; height: 48px; position: relative; }
 .profile-photo-picker { border-radius: 50%; cursor: pointer; display: block; flex: 0 0 auto; height: 48px; overflow: hidden; position: relative; width: 48px; }
 .profile-photo-picker input { height: 1px; opacity: 0; position: absolute; width: 1px; }

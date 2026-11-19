@@ -78,6 +78,11 @@ const crossSiteProfile = await request("/api/profile", { method: "PATCH", header
 assert(crossSiteProfile.status === 403, "cross-site profile update was not rejected");
 const studentMessages = await request("/api/messages", { headers: { cookie: studentCookie } });
 assert(studentMessages.status === 200, "student messages failed");
+const studentMessagesBody = await studentMessages.json();
+const studentMessagesPage = await request("/student/messages", { headers: { cookie: studentCookie } });
+const studentMessagesHtml = await studentMessagesPage.text();
+assert(studentMessagesHtml.includes("student-message-heading") && studentMessagesHtml.includes("user-avatar"), "student chat is missing the advisor avatar");
+if (studentMessagesBody.messages?.length) assert(studentMessagesHtml.includes("message-entry-avatar"), "student messages are missing sender avatars");
 const invalidMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ body: "" }) });
 assert(invalidMessage.status === 400, "empty message was accepted");
 const crossSiteMessage = await request("/api/messages", { method: "POST", headers: { cookie: studentCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ body: "Hello" }) });
@@ -152,10 +157,10 @@ if (paidPayment) {
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
 assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)"), "advisor phase management page is missing pricing controls");
-assert(advisorPhasesHtml.includes("standard phases") && advisorPhasesHtml.includes("Application details") && advisorPhasesHtml.includes("University") && advisorPhasesHtml.includes("Date of application") && advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace is missing standard phase or application detail controls");
+assert(advisorPhasesHtml.includes("standard phases") && !advisorPhasesHtml.includes("Application details") && !advisorPhasesHtml.includes("Date of application") && !advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace shows application details or is missing standard phases");
 const advisorMessagesWorkspacePage = await request("/advisor/messages", { headers: { cookie: advisorCookie } });
 const advisorMessagesWorkspaceHtml = await advisorMessagesWorkspacePage.text();
-assert(advisorMessagesWorkspaceHtml.includes("messages-workspace") && advisorMessagesWorkspaceHtml.includes("Student conversations"), "advisor messages workspace is missing the conversation list");
+assert(advisorMessagesWorkspaceHtml.includes("messages-workspace") && advisorMessagesWorkspaceHtml.includes("Student conversations") && advisorMessagesWorkspaceHtml.includes("messages-inbox-item") && advisorMessagesWorkspaceHtml.includes("messages-chat-person") && advisorMessagesWorkspaceHtml.includes("message-entry-avatar"), "advisor messages workspace is missing conversation or chat avatars");
 const advisorCalendarPage = await request("/advisor/appointments", { headers: { cookie: advisorCookie } });
 const advisorCalendarHtml = await advisorCalendarPage.text();
 assert(advisorCalendarHtml.includes("advisor-calendar-grid") || advisorCalendarHtml.includes("No upcoming appointments"), "advisor appointments page is missing the calendar or empty state");
@@ -168,14 +173,10 @@ if (activePhase) {
   const lockActivePhase = await request(`/api/advisor/phases/${activePhase.id}`, { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ status: "LOCKED" }) });
   assert(lockActivePhase.status === 409, "the active phase could be removed without a replacement");
 }
-const invalidStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ currentPhasePriceCents: -1 }) });
-assert(invalidStudentSetup.status === 400, "invalid student application setup was accepted");
-const invalidApplicationDetails = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-001", title: "Invalid details", country: "Italy", university: "Not a university", applicationDate: "2026-11-19", studyType: "MASTER", currentPhasePriceCents: 1000 }) });
-assert(invalidApplicationDetails.status === 400, "invalid application university was accepted");
-const missingStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-does-not-exist", title: "Second application", country: "Italy", university: "University of Bologna", applicationDate: "2026-11-19", studyType: "MASTER", currentPhasePriceCents: 1000 }) });
-assert(missingStudentSetup.status === 404, "unknown student application setup was accepted");
-const crossSiteStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-001" }) });
-assert(crossSiteStudentSetup.status === 403, "cross-site student application setup was not rejected");
+const advisorStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-001" }) });
+assert(advisorStudentSetup.status === 405, "advisor can still create an application");
+const advisorApplicationDetails = await request("/api/advisor/applications/application-001", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy" }) });
+assert(advisorApplicationDetails.status === 404, "advisor can still edit application details");
 const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });
 assert(advisorMessages.status === 200, "advisor messages failed");
 const advisorPaymentSimulator = await request("/api/student/payments/payment-does-not-exist/complete", { method: "POST", headers: { cookie: advisorCookie } });

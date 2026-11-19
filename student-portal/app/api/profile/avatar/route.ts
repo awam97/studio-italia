@@ -2,7 +2,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getUserAvatar, updateUserAvatar } from "../../../../lib/local-repository";
+import { canViewUserAvatar, getUserAvatar, updateUserAvatar } from "../../../../lib/local-repository";
 import { getAuthenticatedSession, requireSession } from "../../../../lib/session";
 import { isSameOrigin } from "../../../../lib/security";
 import { deleteStoredObject, isS3StorageConfigured, readStoredObject, uploadStoredObject } from "../../../../lib/storage";
@@ -12,6 +12,7 @@ export const runtime = "nodejs";
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxBytes = 2 * 1024 * 1024;
 const storageDirectory = path.resolve(process.cwd(), "storage", "avatars");
+const photoNotFound = () => NextResponse.json({ error: "Profile photo not found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
 
 function matchesFileSignature(type: string, bytes: Buffer) {
   if (type === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -30,18 +31,20 @@ function extensionFor(type: string) {
   return type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getAuthenticatedSession();
   if (!session) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  const avatar = await getUserAvatar(session.userId);
-  if (!avatar) return NextResponse.json({ error: "Profile photo not found" }, { status: 404 });
+  const ownerId = new URL(request.url).searchParams.get("userId") ?? session.userId;
+  if (!ownerId || ownerId.length > 120 || !await canViewUserAvatar(session.userId, session.role, ownerId)) return photoNotFound();
+  const avatar = await getUserAvatar(ownerId);
+  if (!avatar) return photoNotFound();
 
   const file = isS3StorageConfigured() ? await readStoredObject(avatar.storageKey) : await (async () => {
     const filePath = localPathFor(avatar.storageKey);
     if (!filePath) return null;
     try { return await readFile(/*turbopackIgnore: true*/ filePath); } catch { return null; }
   })();
-  if (!file) return NextResponse.json({ error: "Profile photo not found" }, { status: 404 });
+  if (!file) return photoNotFound();
   return new NextResponse(new Uint8Array(file), { headers: { "Content-Type": avatar.mimeType, "Content-Disposition": "inline", "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
 }
 

@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
+import UserAvatar from "./user-avatar";
 
-export default function MessageThread({ initialMessages, currentUserId, applicationId, placeholder = "Write a message to your advisor…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
+export type MessageParticipant = { id: string; name: string; hasPhoto: boolean };
+
+export default function MessageThread({ initialMessages, currentUserId, participants, applicationId, placeholder = "Write a message to your advisor…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; participants: MessageParticipant[]; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
   const { showToast } = useToast();
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");
@@ -33,5 +36,12 @@ export default function MessageThread({ initialMessages, currentUserId, applicat
     finally { setBusy(false); }
   }
 
-  return <div className="message-thread"><div className="message-history" aria-live="polite">{messages.length ? messages.map((message) => <article className={`message-bubble ${message.senderId === currentUserId ? "message-sent" : "message-received"}`} key={message.id}><div className="message-meta"><strong>{message.senderId === currentUserId ? "You" : message.senderName}</strong><small>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</small></div><p>{message.body}</p></article>) : <p className="empty-state">No messages yet. Start the conversation with your advisor.</p>}</div><form className="message-composer" onSubmit={send}><textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={2000} placeholder={placeholder} rows={3} disabled={busy} required /><div><small>{body.length}/2000</small><button className="primary-button" type="submit" disabled={busy || !body.trim()}>{busy ? "Sending…" : "Send message"}</button></div></form></div>;
+  return <div className="message-thread"><div className="message-history" aria-live="polite">{messages.length ? messages.map((message) => {
+    const ownMessage = message.senderId === currentUserId;
+    const sender = participants.find((person) => person.id === message.senderId) ?? { id: message.senderId, name: message.senderName, hasPhoto: false };
+    return <article className={`message-entry ${ownMessage ? "message-entry-own" : ""}`} key={message.id}>
+      <UserAvatar userId={sender.id} name={sender.name} hasPhoto={sender.hasPhoto} className="small-avatar message-entry-avatar" />
+      <div className={`message-bubble ${ownMessage ? "message-sent" : "message-received"}`}><div className="message-meta"><strong>{ownMessage ? "You" : message.senderName}</strong><small>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</small></div><p>{message.body}</p></div>
+    </article>;
+  }) : <p className="empty-state">No messages yet. Start the conversation with your advisor.</p>}</div><form className="message-composer" onSubmit={send}><textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={2000} placeholder={placeholder} rows={3} disabled={busy} required /><div><small>{body.length}/2000</small><button className="primary-button" type="submit" disabled={busy || !body.trim()}>{busy ? "Sending…" : "Send message"}</button></div></form></div>;
 }
