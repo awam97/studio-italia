@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { getStandardApplicationPhaseName, STANDARD_APPLICATION_PHASES, type ApplicationPhaseStatus } from "./application-phases";
 import { getPaymentMode } from "./payments";
+import { isValidStudyDetails, type StudyType } from "./study-catalog";
 
 export type LocalRole = "student" | "advisor_admin";
 
@@ -59,6 +60,8 @@ function mapLocalUser(user: LocalData["users"][number]): PortalUser {
 function mapAssignedStudent(user: LocalData["users"][number]) {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
+
+export type ApplicationStudyDetails = { country: string; university: string; applicationDate: string; studyType: StudyType };
 
 export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number };
 
@@ -283,6 +286,89 @@ export async function getAdvisorStudents(advisorId = "advisor-001") {
     applications: assignedApplications.filter((application) => application.studentId === student.id),
     documents: data.documents.filter((document) => assignedApplicationIds.has(document.applicationId) && assignedApplications.some((application) => application.id === document.applicationId && application.studentId === student.id)),
   }));
+}
+
+async function findAdvisorForNewApplication(studentId: string) {
+  if (process.env.NODE_ENV === "production") {
+    const previous = await prisma.application.findFirst({ where: { studentId, advisorId: { not: null } }, orderBy: { createdAt: "desc" }, select: { advisorId: true } });
+    if (previous?.advisorId) return previous.advisorId;
+    const advisor = await prisma.user.findFirst({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true } });
+    return advisor?.id ?? null;
+  }
+  const data = await readLocalData();
+  const previous = [...data.applications].reverse().find((application) => application.studentId === studentId && application.advisorId);
+  return previous?.advisorId ?? data.users.find((user) => user.role === "advisor_admin")?.id ?? null;
+}
+
+export async function createStudentApplication(studentId: string, title: string, details: ApplicationStudyDetails) {
+  if (!isValidStudyDetails(details)) return { error: "INVALID_DETAILS" as const };
+  const advisorId = await findAdvisorForNewApplication(studentId);
+  if (process.env.NODE_ENV === "production") {
+    const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true } });
+    if (!student || student.role !== "STUDENT") return { error: "STUDENT_NOT_FOUND" as const };
+    const application = await prisma.$transaction(async (tx) => {
+      const created = await tx.application.create({
+        data: {
+          studentId,
+          advisorId,
+          status: "DRAFT",
+          title,
+          destination: details.country,
+          country: details.country,
+          university: details.university,
+          applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`),
+          studyType: details.studyType,
+          phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ ...phase, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: 0 })) },
+        },
+        select: { id: true },
+      });
+      if (advisorId) await tx.notification.create({ data: { userId: advisorId, title: "New application", message: `${student.name} started ${title}. Set the first phase price to continue.` } });
+      await tx.auditLog.create({ data: { actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: created.id } });
+      return created;
+    });
+    return { application };
+  }
+
+  const data = await readLocalData();
+  const student = data.users.find((user) => user.id === studentId && user.role === "student");
+  if (!student) return { error: "STUDENT_NOT_FOUND" as const };
+  const applicationId = `application-${randomUUID()}`;
+  data.applications.push({ id: applicationId, studentId, advisorId: advisorId ?? "", status: "DRAFT", title, destination: details.country, country: details.country, university: details.university, applicationDate: details.applicationDate, studyType: details.studyType, progress: 0 });
+  STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: 0 }));
+  if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application", message: `${student.name} started ${title}. Set the first phase price to continue.`, read: false });
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { application: { id: applicationId } };
+}
+
+export async function updateStudentApplicationDetails(applicationId: string, studentId: string, details: ApplicationStudyDetails) {
+  if (!isValidStudyDetails(details)) return { error: "INVALID_DETAILS" as const };
+  if (process.env.NODE_ENV === "production") {
+    const existing = await prisma.application.findFirst({ where: { id: applicationId, studentId }, include: { student: { select: { name: true } } } });
+    if (!existing) return { error: "NOT_FOUND" as const };
+    if (existing.status === "COMPLETED") return { error: "LOCKED" as const };
+    const updated = await prisma.$transaction(async (tx) => {
+      const application = await tx.application.update({ where: { id: applicationId }, data: { destination: details.country, country: details.country, university: details.university, applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`), studyType: details.studyType } });
+      if (application.advisorId) await tx.notification.create({ data: { userId: application.advisorId, title: "Study destination updated", message: `${existing.student.name} updated the study destination for ${application.title}.` } });
+      await tx.auditLog.create({ data: { actorId: studentId, action: "APPLICATION_DETAILS_UPDATED", entity: "Application", entityId: application.id } });
+      return application;
+    });
+    return { application: { id: updated.id, country: updated.country ?? "", university: updated.university ?? "", applicationDate: formatDateOfBirth(updated.applicationDate) ?? "", studyType: updated.studyType ?? "" } };
+  }
+  const data = await readLocalData();
+  const application = data.applications.find((item) => item.id === applicationId && item.studentId === studentId);
+  if (!application) return { error: "NOT_FOUND" as const };
+  if (application.status === "COMPLETED") return { error: "LOCKED" as const };
+  const student = data.users.find((user) => user.id === studentId);
+  application.destination = details.country;
+  application.country = details.country;
+  application.university = details.university;
+  application.applicationDate = details.applicationDate;
+  application.studyType = details.studyType;
+  if (application.advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.advisorId, title: "Study destination updated", message: `${student?.name ?? "Your student"} updated the study destination for ${getApplicationTitle(application)}.`, read: false });
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_DETAILS_UPDATED", entity: "Application", entityId: application.id, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { application: { id: application.id, country: application.country, university: application.university, applicationDate: application.applicationDate, studyType: application.studyType } };
 }
 
 export async function getAdvisorWorkspace(advisorId = "advisor-001") {
