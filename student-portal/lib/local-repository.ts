@@ -108,7 +108,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
     const [users, pendingDocuments, upcomingAppointments, notifications, auditLogs] = await Promise.all([
       prisma.user.findMany({ where: { role: "STUDENT" }, include: { applications: { include: { documents: true, payments: true, phases: true } } } }),
       prisma.document.findMany({ where: { status: "PENDING_REVIEW" } }),
-      prisma.appointment.findMany({ where: { status: "BOOKED" }, orderBy: { startsAt: "asc" } }),
+      prisma.appointment.findMany({ where: { status: "BOOKED", startsAt: { gte: new Date() } }, orderBy: { startsAt: "asc" } }),
       prisma.notification.findMany({ where: { userId: advisorId }, orderBy: { createdAt: "desc" }, take: 5 }),
       prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     ]);
@@ -124,7 +124,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
   return {
     students,
     pendingDocuments: data.documents.filter((document) => document.status === "PENDING_REVIEW"),
-    upcomingAppointments: data.appointments.filter((appointment) => appointment.status === "BOOKED").sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    upcomingAppointments: data.appointments.filter((appointment) => appointment.status === "BOOKED" && new Date(appointment.startsAt).getTime() >= Date.now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     notifications: data.notifications.filter((notification) => notification.userId === "advisor-001").slice(-5).reverse(),
     auditLogs: data.auditLogs.slice(-8).reverse(),
   };

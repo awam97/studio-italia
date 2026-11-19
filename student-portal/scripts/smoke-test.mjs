@@ -92,6 +92,10 @@ for (const path of ["/advisor", "/advisor/students", "/advisor/documents", "/adv
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
+const advisorKanbanPage = await request("/advisor/students", { headers: { cookie: advisorCookie } });
+assert((await advisorKanbanPage.text()).includes("student-kanban-board"), "advisor student page is missing the Kanban board");
+const advisorCalendarPage = await request("/advisor/appointments", { headers: { cookie: advisorCookie } });
+assert((await advisorCalendarPage.text()).includes("advisor-calendar-grid"), "advisor appointments page is missing the calendar");
 const advisorStudents = await request("/api/advisor/students", { headers: { cookie: advisorCookie } });
 assert(advisorStudents.status === 200, "advisor students API failed");
 const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });

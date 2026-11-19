@@ -18,5 +18,7 @@ export default function AppointmentList({ initialAppointments }: { initialAppoin
   }
 
   if (!appointments.length) return <p className="empty-state">No appointments booked yet.</p>;
-  return <div className="booked-appointments">{appointments.map((appointment) => <div className="booked-appointment" key={appointment.id}><div><strong>{new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "short" }).format(new Date(appointment.startsAt))}</strong><small>{new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(appointment.startsAt))} – {new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(appointment.endsAt))} · Europe/Rome</small></div><button className="text-action danger" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}{message ? <small className="appointment-feedback">{message}</small> : null}</div>;
+  const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "long", day: "2-digit", month: "short" });
+  const romeTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
+  return <div className="booked-appointments">{appointments.map((appointment) => <div className="booked-appointment" key={appointment.id}><div><strong>{romeDateFormatter.format(new Date(appointment.startsAt))}</strong><small>{romeTimeFormatter.format(new Date(appointment.startsAt))} – {romeTimeFormatter.format(new Date(appointment.endsAt))} · Europe/Rome</small></div><button className="text-action danger" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}{message ? <small className="appointment-feedback">{message}</small> : null}</div>;
 }
