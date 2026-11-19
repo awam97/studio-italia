@@ -1,15 +1,15 @@
 import PortalLayout from "../components/portal-layout";
 import EmptyStateCard from "../components/empty-state-card";
 import EditableApplicationDetails from "./applications/editable-application-details";
-import { getStudentAppointments, getStudentOverview } from "../../lib/local-repository";
+import { getLocalUser, getStudentAppointments, getStudentOverview } from "../../lib/local-repository";
 import { requireSession } from "../../lib/session";
 
 export default async function StudentPage({ searchParams }: { searchParams: Promise<{ applicationId?: string | string[] }> }) {
   const session = await requireSession("student");
   const params = await searchParams;
   const applicationId = typeof params.applicationId === "string" ? params.applicationId : undefined;
-  const [overview, appointments] = await Promise.all([getStudentOverview(session.userId, applicationId), getStudentAppointments(session.userId, applicationId)]);
-  const name = overview?.student?.name ?? "Student";
+  const [overview, appointments, profile] = await Promise.all([getStudentOverview(session.userId, applicationId), getStudentAppointments(session.userId, applicationId), getLocalUser(session.userId)]);
+  const name = overview?.student?.name ?? profile?.name ?? "Student";
   const firstName = name.split(" ")[0];
   const todayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(new Date()).toUpperCase();
   const hasApplication = Boolean(overview?.application);

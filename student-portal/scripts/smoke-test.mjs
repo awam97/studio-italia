@@ -226,6 +226,14 @@ const invalidAdvisorAccount = await request("/api/advisor/student-accounts", { m
 assert(invalidAdvisorAccount.status === 400, "advisor created an account with an invalid email");
 const duplicateAdvisorAccount = await request("/api/advisor/student-accounts", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "Smoke Test", email: studentCredentials.email }) });
 assert(duplicateAdvisorAccount.status === 409, "advisor created a duplicate student account");
+const createdAccount = await request("/api/advisor/student-accounts", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "Giulia Smoketest", email: `smoke-${Date.now()}@example.com` }) });
+assert(createdAccount.status === 201, "advisor could not create a student account");
+const createdAccountBody = await createdAccount.json();
+const createdStudentCookie = await login(createdAccountBody.student.email, createdAccountBody.temporaryPassword);
+for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments"]) {
+  const html = await (await request(path, { headers: { cookie: createdStudentCookie } })).text();
+  assert(html.includes("Giulia Smoketest"), `${path} does not show the name the advisor entered for a student without an application`);
+}
 const studentRequestsDocument = await request("/api/advisor/documents", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ applicationId: studentApplication.id, name: "Passport" }) });
 assert(studentRequestsDocument.status === 307 || studentRequestsDocument.status === 401, "student reached the advisor document request API");
 const invalidDocumentRequest = await request("/api/advisor/documents", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ applicationId: studentApplication.id, name: "" }) });
