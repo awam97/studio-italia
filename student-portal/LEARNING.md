@@ -44,6 +44,10 @@ This project is intentionally structured as a learning path. The approved LTR wi
 15. Follow application details from `app/components/study-details-fields.tsx` through `app/student/applications/editable-application-details.tsx` to `PATCH /api/student/applications/[applicationId]` and `updateStudentApplicationDetails`. The country catalog filters the searchable university list, `parseStudyDetails` in `lib/study-catalog.ts` validates the date, university, and study type again on the server, and completed applications can no longer be changed.
 16. Study `app/advisor/messages/messages-workspace.tsx` to see how a conversation list selects one active chat while keeping the role-scoped `MessageThread` reusable.
 17. Study `app/components/portal-sidebar.tsx` to see how the student's application switcher stays under the logo and preserves the current section while changing applications.
+18. Follow student self-registration from `app/register/register-form.tsx` to `app/api/auth/register` and `createStudentAccount`. The route validates the name, email, and a 12-character minimum password, shares the login rate limiter, rejects duplicate emails, and signs the new student in.
+19. Follow advisor-created accounts from `app/advisor/students/create-student-account.tsx` to `app/api/advisor/student-accounts`. The server generates a temporary password that is shown to the advisor once, and stores the advisor on the student's `assignedAdvisorId` so the student's first application is assigned to them.
+20. Study `requestStudentDocument` and `fulfilRequestedDocument` in `lib/local-repository.ts`: an advisor request creates a `REQUIRED` document, and the student's upload form can attach a file to that request, which moves it to `PENDING_REVIEW`.
+21. Study `deriveApplicationStatus`: after every payment or phase change the application status follows its phases (`DRAFT` until a phase is completed, `IN_PROGRESS` after that, `COMPLETED` when all four are complete). A phase priced at €0 cannot be paid; the advisor sets a price or moves the student forward.
 
 ## Development loop
 

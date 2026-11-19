@@ -24,6 +24,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const paymentMode = getPaymentMode();
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";
   const localPaymentMode = paymentsEnabled && paymentMode === "local-test";
+  const awaitingPrice = Boolean(currentPhase && !existingPayment && currentPhase.priceCents <= 0);
   const sortedPayments = payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
@@ -34,10 +35,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <h1>{currentPhase ? "Activate your next phase" : "Payment history"}</h1>
           <p>{currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p>
         </div>
-        <span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span>
+        <span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : awaitingPrice ? "Waiting for advisor" : currentPhase ? "Payment required" : "Up to date"}</span>
       </div>
 
-      {currentPhase ? (
+      {currentPhase && awaitingPrice ? <EmptyStateCard eyebrow={`PHASE ${currentPhase.order}`} title={`${currentPhase.name} has no price yet`} description="Your advisor sets the price for each phase. You will be notified when this phase is ready to pay, or your advisor will move you forward directly." actionHref={`/student/messages?applicationId=${encodeURIComponent(currentPhase.applicationId)}`} actionLabel="Message advisor" /> : currentPhase ? (
         <div className="payment-layout">
           <article className="portal-card phase-details">
             <span className="phase-eyebrow">PHASE {currentPhase.order}</span>
