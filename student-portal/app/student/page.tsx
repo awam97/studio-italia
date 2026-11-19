@@ -1,5 +1,6 @@
 import PortalLayout from "../components/portal-layout";
 import EmptyStateCard from "../components/empty-state-card";
+import ApplicationDetailsCard from "../components/application-details-card";
 import { getStudentAppointments, getStudentOverview } from "../../lib/local-repository";
 import { requireSession } from "../../lib/session";
 
@@ -38,6 +39,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
           <div className="progress-track"><i style={{ width: `${progress}%` }} /></div>
           <div className="journey-steps">{phases.map((phase) => <div className={phase.status === "COMPLETED" ? "done" : phase.status === "CURRENT" ? "current" : ""} key={phase.id}><b>{phase.name}</b><small>{phase.status === "COMPLETED" ? "Complete" : phase.status === "CURRENT" ? "In progress" : "Upcoming"}</small></div>)}</div>
         </article>
+        <ApplicationDetailsCard application={overview?.application ?? {}} />
         <div className="portal-info-grid">
           <article className="portal-card next-action-card"><h2>Next action</h2><div className="next-action"><span>{actionNeeded ? "Action required" : "You're up to date"}</span><h3>{actionNeeded ? "Review your document checklist" : "No document action needed"}</h3><p>{actionNeeded ? "Open your documents to upload or correct the files requested by your advisor." : "Your advisor will notify you when a new document is needed."}</p><a className="primary-button" href={appHref("/student/documents")}>Open documents <span>→</span></a></div></article>
           <article className="portal-card"><div className="card-heading"><h2>Recent documents</h2><a href={appHref("/student/documents")}>See all</a></div>{documents.length ? documents.slice(0, 3).map((document) => <DocumentRow key={document.id} name={document.name} status={document.status === "REQUIRED" || document.status === "REJECTED" ? "Action needed" : document.status === "PENDING_REVIEW" ? "In review" : "Approved"} attention={document.status === "REQUIRED" || document.status === "REJECTED"} />) : <p className="empty-state">No documents yet.</p>}</article>

@@ -12,6 +12,13 @@ enum Role {
   ADVISOR_ADMIN
 }
 
+enum StudyType {
+  COURSE
+  BACHELOR
+  MASTER
+  PHD
+}
+
 enum ApplicationStatus {
   DRAFT
   IN_PROGRESS
@@ -78,6 +85,10 @@ model Application {
   status      ApplicationStatus @default(DRAFT)
   title       String            @default("Italy study application")
   destination String            @default("Italy")
+  country     String?
+  university  String?
+  applicationDate DateTime?     @db.Date
+  studyType   StudyType?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   student     User              @relation("StudentApplications", fields: [studentId], references: [id])
@@ -104,6 +115,7 @@ model ApplicationPhase {
   payments      Payment[]
 
   @@unique([applicationId, order])
+  @@index([applicationId, status])
 }
 
 model Document {

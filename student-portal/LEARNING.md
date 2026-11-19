@@ -40,9 +40,10 @@ This project is intentionally structured as a learning path. The approved LTR wi
 11. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
 12. Follow a received message from `sendApplicationMessage` to its linked notification, the sidebar unread badge, and the read-state synchronization when the message or notification is opened.
 13. Follow a profile update from `app/profile/profile-details-form.tsx` to `app/api/profile`, the repository adapter, the PostgreSQL migration, and the audit log. Password changes always verify the current password and never return password hashes.
-14. Study `app/advisor/phases/page.tsx` and `app/advisor/phases/phase-editor.tsx` to see how advisors manage phase names, prices, and statuses from a dedicated view. Paid or processing phases cannot have their price changed.
-15. Study `app/advisor/messages/messages-workspace.tsx` to see how a conversation list selects one active chat while keeping the role-scoped `MessageThread` reusable.
-16. Study `app/components/portal-sidebar.tsx` to see how the student's application switcher stays under the logo and preserves the current section while changing applications.
+14. Study `lib/application-phases.ts`, `app/advisor/phases/page.tsx`, and `app/advisor/phases/phase-editor.tsx` to see how every application receives the same four standard phases. Advisors can change an application phase price or status, but cannot rename or reorder the standard phases; the repository and partial unique database index enforce at most one current phase per application. Paid or processing phases cannot have their price changed.
+15. Follow application details from `app/components/study-details-fields.tsx` to `app/api/advisor/students` and `app/api/advisor/applications/[applicationId]`. The country catalog filters the searchable university list, while date and study type are validated again on the server.
+16. Study `app/advisor/messages/messages-workspace.tsx` to see how a conversation list selects one active chat while keeping the role-scoped `MessageThread` reusable.
+17. Study `app/components/portal-sidebar.tsx` to see how the student's application switcher stays under the logo and preserves the current section while changing applications.
 
 ## Development loop
 

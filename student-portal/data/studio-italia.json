@@ -21,6 +21,10 @@
       "studentId": "student-001",
       "advisorId": "advisor-001",
       "status": "IN_PROGRESS",
+      "country": "Italy",
+      "university": "University of Bologna",
+      "applicationDate": "2026-11-17",
+      "studyType": "MASTER",
       "destination": "Italy",
       "progress": 47
     }

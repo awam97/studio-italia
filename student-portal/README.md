@@ -51,9 +51,9 @@ For launch provisioning, create real accounts with `npm run provision:user`. Set
 
 After backing up the test database and verifying the real accounts, remove the demo dataset with `npm run purge:demo` only when both `PURGE_DEMO_DATA=true` and `PURGE_DEMO_CONFIRM=STUDIO_ITALIA_PURGE` are set. This command is intentionally destructive and must never be used against real student data.
 
-The schema supports the two roles and the full student journey: applications, phases, documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes).
+The schema supports the two roles and the full student journey: applications with country, searchable university selection, application date, and study type; standard phases with per-application prices and statuses; documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes). A partial unique index prevents more than one current phase per application.
 
-After a student account is provisioned, an Advisor / Consultant — Admin can open Students, choose any student account, name the application, set the first phase price, and create another Italy application directly from the portal. A student can have multiple independent applications with separate phases, documents, appointments, messages, and payments. The setup creates four ordered phases, activates the first phase, notifies the student, and records an audit event.
+After a student account is provisioned, an Advisor / Consultant — Admin can open Students, choose any student account, name the application, enter its academic details, set the first phase price, and create another Italy application directly from the portal. A student can have multiple independent applications with separate phase statuses, documents, appointments, messages, and payments. The setup creates the same four ordered standard phases for every application, activates the first phase, notifies the student, and records an audit event.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
