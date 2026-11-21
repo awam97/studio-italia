@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
 import UserAvatar from "./user-avatar";
+import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
 
 export type MessageParticipant = { id: string; name: string; hasPhoto: boolean };
 
@@ -37,6 +38,27 @@ export default function MessageThread({ initialMessages, currentUserId, particip
     }
     const interval = window.setInterval(refreshMessages, 2000);
     return () => { active = false; window.clearInterval(interval); };
+  }, [applicationId, showToast]);
+
+  useEffect(() => {
+    if (!applicationId) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const channel = supabase.channel(`application-messages-${applicationId}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "Message", filter: `applicationId=eq.${applicationId}` }, (payload) => {
+      const row = payload.new as { id?: string };
+      if (!row.id) return;
+      void fetch(`/api/messages?applicationId=${encodeURIComponent(applicationId)}`, { cache: "no-store" }).then((response) => response.ok ? response.json() as Promise<{ messages?: PortalMessage[]; conversations?: Array<{ applicationId: string; messages: PortalMessage[] }> }> : null).then((data) => {
+        if (!data) return;
+        const incoming = data.messages ?? data.conversations?.find((conversation) => conversation.applicationId === applicationId)?.messages ?? [];
+        setMessages((current) => {
+          const known = new Set(current.map((message) => message.id));
+          const additions = incoming.filter((message) => !known.has(message.id));
+          if (additions.length) showToast("New message received.");
+          return additions.length ? [...current, ...additions].sort((left, right) => left.createdAt.localeCompare(right.createdAt)) : current;
+        });
+      }).catch(() => undefined);
+    }).subscribe();
+    return () => { void supabase.removeChannel(channel); };
   }, [applicationId, showToast]);
 
   useEffect(() => {
