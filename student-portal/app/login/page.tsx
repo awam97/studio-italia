@@ -4,7 +4,9 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <span className="eyebrow">Studio Italia · Phase 2</span>
+        <div className="auth-brand"><img src="/Studio-in-Italia-White.png" alt="Studio Italia" /></div>
+        <div className="auth-content">
+        <span className="eyebrow">Student portal</span>
         <h1>Welcome back</h1>
         <p>Sign in to continue your application journey.</p>
         <LoginForm />
@@ -14,6 +16,7 @@ export default function LoginPage() {
           <span>Student: student@studio-italia.local / student123</span>
           <span>Advisor: advisor@studio-italia.local / advisor123</span>
         </div> : null}
+        </div>
       </section>
     </main>
   );
