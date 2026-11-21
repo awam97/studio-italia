@@ -1,7 +1,7 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
 import { getNextAvailableDate } from "../../../lib/appointments";
-import { getAdvisorBookedAppointments, getStudentAppointments, getStudentOverview } from "../../../lib/local-repository";
+import { getAdvisorBookedAppointments, getLocalUser, getStudentAppointments, getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 import AppointmentList from "./appointment-list";
 import AppointmentPicker from "./appointment-picker";
@@ -10,8 +10,8 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const session = await requireSession("student");
   const params = await searchParams;
   const applicationId = typeof params.applicationId === "string" ? params.applicationId : undefined;
-  const [appointments, overview] = await Promise.all([getStudentAppointments(session.userId, applicationId), getStudentOverview(session.userId, applicationId)]);
-  const name = overview?.student?.name ?? "Student";
+  const [appointments, overview, profile] = await Promise.all([getStudentAppointments(session.userId, applicationId), getStudentOverview(session.userId, applicationId), getLocalUser(session.userId)]);
+  const name = overview?.student?.name ?? profile?.name ?? "Student";
   const bookedAdvisorAppointments = overview?.advisor ? await getAdvisorBookedAppointments(overview.advisor.id) : [];
   const studentBookedAppointments = await getStudentAppointments(session.userId);
   const blockedAppointments = [...bookedAdvisorAppointments, ...studentBookedAppointments];
