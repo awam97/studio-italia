@@ -115,10 +115,15 @@ p { color: var(--muted); line-height: 1.7; }
 .booked-appointment strong { font-size: 13px; }
 .booked-appointment small { color: #778078; font-size: 11px; margin-top: 4px; }
 .advisor-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-.advisor-stat { padding: 22px; }
-.advisor-stat small { display: block; color: #778078; font-size: 10px; letter-spacing: .12em; font-weight: 700; }
-.advisor-stat strong { display: block; color: #1c332c; font-size: 34px; line-height: 1; margin: 12px 0 8px; }
-.advisor-stat span, .muted-label { color: #778078; font-size: 12px; }
+.advisor-stat,.admin-stat-card { min-height: 132px; overflow: hidden; padding: 20px 22px; position: relative; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.advisor-stat::before,.admin-stat-card::before { background: var(--orange); content: ""; height: 4px; left: 0; position: absolute; right: 0; top: 0; }
+.advisor-stat:hover,.admin-stat-card:hover { border-color: #f0c6a5; box-shadow: 0 20px 40px rgba(31,57,82,.09); transform: translateY(-2px); }
+.advisor-stat small,.admin-stat-card>span { color: #778078; display: block; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.advisor-stat strong,.admin-stat-card strong { color: var(--ink); display: block; font-size: 34px; letter-spacing: -.04em; line-height: 1; margin: 17px 0 8px; }
+.advisor-stat span,.admin-stat-card>small,.muted-label { color: #778078; font-size: 12px; }
+.admin-stat-card { color: var(--ink); display: block; text-decoration: none; }
+.admin-stat-card>small { color: var(--orange); display: block; font-weight: 700; margin-top: 13px; }
+.progress-summary strong { color: var(--ink); font-size: 29px; letter-spacing: -.04em; }
 .advisor-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
 .advisor-grid > .portal-card { padding: 24px; }
 .card-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
@@ -195,6 +200,7 @@ p { color: var(--muted); line-height: 1.7; }
 @media(max-width:900px){.messages-workspace{grid-template-columns:1fr}.messages-inbox-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.messages-inbox-list{grid-template-columns:1fr}.messages-chat-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media (max-width: 950px) { .advisor-stat-grid { grid-template-columns: repeat(2, 1fr); } .advisor-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .advisor-stat-grid { grid-template-columns: 1fr; } .advisor-stat,.admin-stat-card { min-height: 118px; } }
 .payment-history-card { margin-top: 22px; }
 .payment-history-card .card-heading { margin-bottom: 8px; }
 .payment-history-list { display: grid; }
