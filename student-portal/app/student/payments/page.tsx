@@ -21,6 +21,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const existingPayment = currentPhase ? payments.find((payment) => payment.phaseId === currentPhase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED") : undefined;
   const amount = existingPayment?.amountCents ?? currentPhase?.priceCents ?? 0;
   const formattedAmount = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(amount / 100);
+  const awaitingPrice = Boolean(currentPhase && amount <= 0);
+  const amountLabel = awaitingPrice ? "To be confirmed" : formattedAmount;
   const paymentMode = getPaymentMode();
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";
   const localPaymentMode = paymentsEnabled && paymentMode === "local-test";
@@ -31,10 +33,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       <div className="portal-heading">
         <div>
           <span className="portal-date">NEXT APPLICATION PHASE</span>
-          <h1>{currentPhase ? "Activate your next phase" : "Payment history"}</h1>
-          <p>{currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p>
+          <h1>{awaitingPrice ? "Awaiting phase pricing" : currentPhase ? "Activate your next phase" : "Payment history"}</h1>
+          <p>{awaitingPrice ? "Your advisor will confirm the phase price before checkout is available." : currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p>
         </div>
-        <span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span>
+        <span className="status-pill attention">{awaitingPrice ? "Advisor review" : existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span>
       </div>
 
       {currentPhase ? (
@@ -43,17 +45,17 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <span className="phase-eyebrow">PHASE {currentPhase.order}</span>
             <h2>{currentPhase.name}</h2>
             <p>Personalized support from document check to appointment readiness.</p>
-            <strong className="payment-amount">{formattedAmount}</strong>
+            <strong className="payment-amount">{amountLabel}</strong>
             {benefits.map(([title, description]) => <div className="benefit-row" key={title}><span>✓</span><div><strong>{title}</strong><small>{description}</small></div></div>)}
           </article>
           <section>
             <article className="portal-card order-summary">
               <h2>Order summary</h2>
-              <div className="summary-line"><span>{currentPhase.name}</span><strong>{formattedAmount}</strong></div>
+              <div className="summary-line"><span>{currentPhase.name}</span><strong>{amountLabel}</strong></div>
               <div className="summary-line"><span>VAT</span><span>Included</span></div>
-              <div className="summary-total"><span>Total due today</span><strong>{formattedAmount}</strong></div>
-              {existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction applicationId={currentPhase?.applicationId} mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}
-              <small className="secure-note">{paymentMode === "stripe" ? "Secure checkout · Stripe" : localPaymentMode ? "Local test payment" : "Online checkout pending setup"}</small>
+              <div className="summary-total"><span>Total due today</span><strong>{amountLabel}</strong></div>
+              {awaitingPrice ? <p className="payment-feedback">Checkout will appear after your advisor confirms this phase price.</p> : existingPayment?.status === "PROCESSING" ? paymentMode === "stripe" ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="stripe" /> : localPaymentMode ? <PaymentAction existingPaymentId={existingPayment.id} applicationId={currentPhase?.applicationId} mode="local-test" /> : <p className="payment-feedback">Online payments are temporarily unavailable. Please contact your advisor.</p> : paymentsEnabled ? <PaymentAction applicationId={currentPhase?.applicationId} mode={paymentMode === "stripe" ? "stripe" : "local-test"} /> : <p className="payment-feedback">Online payments will be enabled when the payment provider is connected. Your advisor can continue preparing this phase meanwhile.</p>}
+              {!awaitingPrice ? <small className="secure-note">{paymentMode === "stripe" ? "Secure checkout · Stripe" : localPaymentMode ? "Local test payment" : "Online checkout pending setup"}</small> : null}
             </article>
             <div className="activation-note"><strong>Activation rule</strong><p>When payment is confirmed, {currentPhase.name} will unlock automatically and your advisor will be notified.</p></div>
           </section>

@@ -10,6 +10,7 @@ type LayoutApplication = { id: string; title: string; status: string; progress: 
 
 const studentNavigation = [
   ["Overview", "/student", "⌂"],
+  ["Applications", "/student/applications", "▤"],
   ["My journey", "/student/journey", "◌"],
   ["Documents", "/student/documents", "▣"],
   ["Appointments", "/student/appointments", "◷"],

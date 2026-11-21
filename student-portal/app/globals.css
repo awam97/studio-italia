@@ -177,19 +177,7 @@ p { color: var(--muted); line-height: 1.7; }
 .payment-history-row strong, .payment-history-row small { display: block; }
 .payment-history-row strong { font-size: 12px; }
 .payment-history-row small { color: #9aa6b3; font-size: 10px; margin-top: 3px; }
-.phase-management-layout { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(240px, .55fr) minmax(0, 1.45fr); }
-.phase-application-card { min-width: 0; }
-.phase-application-list { display: grid; gap: 6px; margin-top: 18px; }
-.phase-application-link { align-items: flex-start; border: 1px solid transparent; border-radius: 9px; color: var(--ink); display: flex; gap: 10px; padding: 10px; text-decoration: none; }
-.phase-application-link:hover, .phase-application-link.active { background: #fff9f3; border-color: #f7ddc9; }
-.phase-application-link > span:last-child { display: grid; gap: 3px; min-width: 0; }
-.phase-application-link strong, .phase-application-link small, .phase-application-link em { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.phase-application-link strong { font-size: 11px; }
-.phase-application-link small { color: #8b98a5; font-size: 10px; }
-.phase-application-link em { color: #4e9879; font-size: 9px; font-style: normal; font-weight: 700; }
 .phase-editor-card { min-width: 0; }
-.phase-editor-subtitle { font-size: 11px; margin: 6px 0 0; }
-.phase-editor-note { background: #fff9f3; border-left: 3px solid var(--orange); color: #728196; font-size: 11px; line-height: 1.5; margin: 19px 0 14px; padding: 11px 13px; }
 .phase-editor-list { display: grid; }
 .phase-editor-row { align-items: end; border-top: 1px solid var(--line); display: grid; gap: 11px; grid-template-columns: 30px minmax(160px, 1fr) minmax(120px, .55fr) minmax(120px, .55fr) auto; padding: 14px 0; }
 .phase-editor-order { align-items: center; background: #eef2f5; border-radius: 50%; color: #637c90; display: grid; font-size: 11px; height: 28px; justify-items: center; width: 28px; }
@@ -203,8 +191,9 @@ p { color: var(--muted); line-height: 1.7; }
 .phase-editor-price { align-items: center; display: flex; gap: 6px; }
 .phase-editor-price small { color: #8b98a5; font-size: 10px; font-weight: 700; }
 .phase-editor-row .secondary-button { white-space: nowrap; }
-@media(max-width:1000px){.phase-management-layout{grid-template-columns:1fr}.phase-application-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.phase-application-list{grid-template-columns:1fr}.phase-editor-row{grid-template-columns:30px 1fr}.phase-editor-row label:nth-of-type(1), .phase-editor-row label:nth-of-type(2), .phase-editor-row label:nth-of-type(3), .phase-editor-row .secondary-button{grid-column:2}.phase-editor-row .secondary-button{width:100%}}
+.standard-phase-card { max-width: 1000px; }
+.standard-phase-row { grid-template-columns: 30px minmax(180px, 1fr) minmax(140px, .45fr) auto; }
+@media(max-width:700px){.standard-phase-row{grid-template-columns:30px 1fr}.standard-phase-row label,.standard-phase-row .secondary-button{grid-column:2}.standard-phase-row .secondary-button{width:100%}}
 
 button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-button, .selected-label, .logout-button { text-decoration: none; }
 
@@ -386,7 +375,29 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .portal-nav { min-height: 0; overflow-y: auto; }
 .portal-sidebar-application-menu { margin: 0 12px; }
 .portal-sidebar-application-panel { bottom: calc(100% + 7px); max-height: min(300px, 45dvh); overflow-y: auto; top: auto; }
+.portal-sidebar-application-create { border-top: 1px solid rgba(255,255,255,.14); color: #f5b48e; display: block; font-size: 11px; font-weight: 700; margin-top: 7px; padding: 12px 10px; text-decoration: none; }
+.portal-sidebar-application-create:hover { color: #fff; }
+.portal-sidebar-application-start { margin: 0 12px 12px; }
 @media(max-width:700px){.portal-sidebar-mobile{position:fixed;overflow:hidden}}
+
+.student-application-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.student-application-card { min-width: 0; }
+.student-application-card h2 { font-size: 17px; line-height: 1.35; margin: 18px 0 4px; overflow-wrap: anywhere; }
+.student-application-card > p { font-size: 11px; margin: 0; }
+.student-application-card dl { border-top: 1px solid var(--line); display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 19px 0; padding-top: 15px; }
+.student-application-card dt { color: #9aa6b3; font-size: 9px; text-transform: uppercase; }
+.student-application-card dd { color: var(--ink); font-size: 11px; margin: 5px 0 0; overflow-wrap: anywhere; }
+.student-application-card .secondary-button { display: inline-block; }
+.student-application-form-card { max-width: 920px; }
+.application-form-intro { font-size: 11px; margin: 10px 0 22px; }
+.student-application-form .study-details-fields { display: grid; gap: 17px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.student-application-form label { display: grid; gap: 7px; min-width: 0; }
+.student-application-form label > span { color: var(--ink); font-size: 11px; font-weight: 700; }
+.student-application-form input,.student-application-form select { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; min-width: 0; padding: 11px 12px; width: 100%; }
+.student-application-form input:focus,.student-application-form select:focus { border-color: var(--orange); outline: 2px solid rgba(237,139,69,.18); }
+.student-application-form label small { color: #8b98a5; font-size: 10px; line-height: 1.4; }
+.application-form-actions { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; }
+@media(max-width:700px){.student-application-grid,.student-application-form .study-details-fields{grid-template-columns:1fr}.student-application-card dl{grid-template-columns:1fr 1fr}.application-form-actions{align-items:stretch;flex-direction:column-reverse}.application-form-actions .primary-button,.application-form-actions .secondary-button{text-align:center}}
 
 .advisor-payment-card{min-width:0}
 .advisor-payment-card .phase-editor-note{margin-bottom:18px}

@@ -39,42 +39,6 @@ function hashPassword(value) {
   return `${salt}:${scryptSync(value, salt, 64).toString("hex")}`;
 }
 
-function parsePriceCents() {
-  const value = Number(process.env.PROVISION_CURRENT_PHASE_PRICE_CENTS ?? 0);
-  if (!Number.isInteger(value) || value < 0 || value > 10_000_000) throw new Error("PROVISION_CURRENT_PHASE_PRICE_CENTS must be an integer between 0 and 10000000");
-  return value;
-}
-
-async function createStudentApplication(studentId) {
-  if (process.env.PROVISION_CREATE_APPLICATION !== "true") return null;
-  const advisorEmail = process.env.PROVISION_ADVISOR_EMAIL?.trim().toLowerCase();
-  if (!advisorEmail) throw new Error("Set PROVISION_ADVISOR_EMAIL when PROVISION_CREATE_APPLICATION=true");
-  const advisor = await prisma.user.findUnique({ where: { email: advisorEmail }, select: { id: true, role: true } });
-  if (!advisor || advisor.role !== "ADVISOR_ADMIN") throw new Error("PROVISION_ADVISOR_EMAIL must belong to an existing Advisor / Consultant — Admin");
-  const existing = await prisma.application.findFirst({ where: { studentId }, select: { id: true } });
-  if (existing) return existing.id;
-
-  const currentPrice = parsePriceCents();
-  const application = await prisma.application.create({
-    data: {
-      studentId,
-      advisorId: advisor.id,
-      status: "DRAFT",
-      destination: "Italy",
-      phases: {
-        create: [
-          { order: 1, name: "Profile and eligibility", status: "CURRENT", priceCents: currentPrice },
-          { order: 2, name: "University selection", status: "LOCKED", priceCents: 0 },
-          { order: 3, name: "Document preparation", status: "LOCKED", priceCents: 0 },
-          { order: 4, name: "Visa application", status: "LOCKED", priceCents: 0 },
-        ],
-      },
-    },
-    select: { id: true },
-  });
-  return application.id;
-}
-
 async function main() {
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, name: true, role: true } });
   let user;
@@ -90,11 +54,7 @@ async function main() {
     console.log(`Created ${user.role} account ${user.email}.`);
   }
 
-  if (role === "STUDENT") {
-    const applicationId = await createStudentApplication(user.id);
-    if (applicationId) console.log(`Application ${applicationId} is ready for the student.`);
-    else console.log("No application created. Set PROVISION_CREATE_APPLICATION=true with an existing PROVISION_ADVISOR_EMAIL to create one safely.");
-  }
+  if (role === "STUDENT") console.log("The student can submit a study application from the portal.");
 }
 
 try {

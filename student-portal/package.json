@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "check:env": "node scripts/check-env.mjs",
     "test:smoke": "node scripts/smoke-test.mjs",
+    "test:application-flow": "node scripts/test-application-flow.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",

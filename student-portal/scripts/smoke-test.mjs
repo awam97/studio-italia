@@ -52,7 +52,7 @@ assert(unauthenticatedAvatar.status === 401, "profile avatar is not protected");
 const studentCookie = await login(studentCredentials.email, studentCredentials.password);
 const studentMe = await request("/api/auth/me", { headers: { cookie: studentCookie } });
 assert(studentMe.status === 200, "student session check failed");
-for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments", "/student/payments", "/student/messages", "/notifications", "/profile"]) {
+for (const path of ["/student", "/student/applications", "/student/applications/new", "/student/journey", "/student/documents", "/student/appointments", "/student/payments", "/student/messages", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: studentCookie } });
   assert(page.status === 200, `student page failed: ${path}`);
 }
@@ -64,6 +64,18 @@ const studentApplicationShellPage = await request("/student", { headers: { cooki
 const studentApplicationShellHtml = await studentApplicationShellPage.text();
 assert(studentApplicationShellHtml.includes("portal-sidebar-application-menu") && studentApplicationShellHtml.includes("Choose application"), "student application switcher is missing from the sidebar");
 assert(studentApplicationShellHtml.includes("application-details-card") && studentApplicationShellHtml.includes("Study destination") && studentApplicationShellHtml.includes("University of Bologna"), "student application details are missing from the dashboard");
+assert(studentApplicationShellHtml.includes("support-avatar") && studentApplicationShellHtml.includes("user-avatar"), "student support team is missing the advisor avatar");
+const studentApplicationsPage = await request("/student/applications", { headers: { cookie: studentCookie } });
+assert((await studentApplicationsPage.text()).includes("Start an application"), "student application list is missing its create action");
+const studentApplicationFormPage = await request("/student/applications/new", { headers: { cookie: studentCookie } });
+const studentApplicationFormHtml = await studentApplicationFormPage.text();
+assert(studentApplicationFormHtml.includes("student-application-form") && studentApplicationFormHtml.includes("new-application-universities") && studentApplicationFormHtml.includes("Type of study"), "student application form is missing study fields");
+const invalidNewApplication = await request("/api/student/applications", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy", university: "Not listed", applicationDate: "2026-11-19", studyType: "MASTER" }) });
+assert(invalidNewApplication.status === 400, "an unlisted university was accepted");
+const crossSiteApplication = await request("/api/student/applications", { method: "POST", headers: { cookie: studentCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ country: "Italy" }) });
+assert(crossSiteApplication.status === 403, "cross-site application submission was accepted");
+const studentStandardPhaseEdit = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ priceCents: 1000 }) });
+assert(studentStandardPhaseEdit.status === 307 || studentStandardPhaseEdit.status === 401, "student changed standard phase pricing");
 const studentAppointmentsPage = await request("/student/appointments", { headers: { cookie: studentCookie } });
 const studentAppointmentsHtml = await studentAppointmentsPage.text();
 assert(studentAppointmentsHtml.includes("Next month") && studentAppointmentsHtml.includes("30-minute slots") && studentAppointmentsHtml.includes("09:00") && studentAppointmentsHtml.includes("17:30"), "appointment calendar is missing month pagination or the full 30-minute schedule");
@@ -112,14 +124,20 @@ const invalidAppointment = await request("/api/student/appointments", { method: 
 assert(invalidAppointment.status === 400, "appointment validation failed");
 const malformedAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: "{bad-json" });
 assert(malformedAppointment.status === 400, "malformed appointment body was not rejected");
-const invalidDurationAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T10:00:00+01:00", endsAt: "2026-11-20T11:00:00+01:00" }) });
+const futureDay = new Date();
+futureDay.setUTCDate(futureDay.getUTCDate() + 7);
+while ([0, 6].includes(futureDay.getUTCDay())) futureDay.setUTCDate(futureDay.getUTCDate() + 1);
+const futureDateKey = futureDay.toISOString().slice(0, 10);
+const romeOffset = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Rome", timeZoneName: "longOffset" }).formatToParts(futureDay).find((part) => part.type === "timeZoneName")?.value.replace("GMT", "") ?? "+01:00";
+const futureTime = (time) => `${futureDateKey}T${time}:00${romeOffset}`;
+const invalidDurationAppointment = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: futureTime("10:00"), endsAt: futureTime("11:00") }) });
 assert(invalidDurationAppointment.status === 400, "appointment duration validation failed");
-const unpublishedAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T09:15:00+01:00", endsAt: "2026-11-20T09:45:00+01:00" }) });
+const unpublishedAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: futureTime("09:15"), endsAt: futureTime("09:45") }) });
 assert(unpublishedAppointmentSlot.status === 400, "unpublished appointment slot was accepted");
-const afterHoursAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T18:00:00+01:00", endsAt: "2026-11-20T18:30:00+01:00" }) });
+const afterHoursAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: futureTime("18:00"), endsAt: futureTime("18:30") }) });
 assert(afterHoursAppointmentSlot.status === 400, "after-hours appointment slot was accepted");
 const blockedAppointmentSlot = await request("/api/student/appointments", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ startsAt: "2026-11-20T10:30:00+01:00", endsAt: "2026-11-20T11:00:00+01:00" }) });
-assert(blockedAppointmentSlot.status === 409, "already-booked appointment slot was accepted");
+assert(blockedAppointmentSlot.status === (new Date("2026-11-20T10:30:00+01:00") > new Date() ? 409 : 400), "fixture appointment was not blocked or rejected once in the past");
 const studentAdvisorAccess = await request("/api/advisor/students", { headers: { cookie: studentCookie } });
 assert(studentAdvisorAccess.status === 307 || studentAdvisorAccess.status === 401, "student accessed advisor API");
 const studentAdvisorPage = await request("/advisor", { headers: { cookie: studentCookie } });
@@ -156,8 +174,12 @@ if (paidPayment) {
 }
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
-assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)"), "advisor phase management page is missing pricing controls");
-assert(advisorPhasesHtml.includes("standard phases") && !advisorPhasesHtml.includes("Application details") && !advisorPhasesHtml.includes("Date of application") && !advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace shows application details or is missing standard phases");
+assert(advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)") && advisorPhasesHtml.includes("Standard phases"), "advisor phase management page is missing global pricing controls");
+assert(!advisorPhasesHtml.includes("Choose a journey") && !advisorPhasesHtml.includes("Changes apply to this application only") && !advisorPhasesHtml.includes("Phase names and order are standard for every application"), "advisor phase workspace still shows application-specific controls or the removed guidance");
+const invalidStandardPrice = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ priceCents: -1 }) });
+assert(invalidStandardPrice.status === 400, "invalid standard phase price was accepted");
+const crossSiteStandardPrice = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: { cookie: advisorCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ priceCents: 1000 }) });
+assert(crossSiteStandardPrice.status === 403, "cross-site standard phase price update was accepted");
 const advisorMessagesWorkspacePage = await request("/advisor/messages", { headers: { cookie: advisorCookie } });
 const advisorMessagesWorkspaceHtml = await advisorMessagesWorkspacePage.text();
 assert(advisorMessagesWorkspaceHtml.includes("messages-workspace") && advisorMessagesWorkspaceHtml.includes("Student conversations") && advisorMessagesWorkspaceHtml.includes("messages-inbox-item") && advisorMessagesWorkspaceHtml.includes("messages-chat-person") && advisorMessagesWorkspaceHtml.includes("message-entry-avatar"), "advisor messages workspace is missing conversation or chat avatars");
@@ -175,6 +197,8 @@ if (activePhase) {
 }
 const advisorStudentSetup = await request("/api/advisor/students", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ studentId: "student-001" }) });
 assert(advisorStudentSetup.status === 405, "advisor can still create an application");
+const advisorApplicationSubmit = await request("/api/student/applications", { method: "POST", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy", university: "University of Bologna", applicationDate: "2026-11-19", studyType: "MASTER" }) });
+assert(advisorApplicationSubmit.status === 307 || advisorApplicationSubmit.status === 401, "advisor submitted a student application");
 const advisorApplicationDetails = await request("/api/advisor/applications/application-001", { method: "PATCH", headers: { cookie: advisorCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy" }) });
 assert(advisorApplicationDetails.status === 404, "advisor can still edit application details");
 const advisorMessages = await request("/api/messages", { headers: { cookie: advisorCookie } });

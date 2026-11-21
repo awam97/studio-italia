@@ -47,13 +47,14 @@ For an existing production database, use `npm run db:deploy` to apply committed 
 
 For a temporary cloud test environment only, seed the two demo accounts with `SEED_DEMO_DATA=true npm run db:seed`. Never run this against the launch database; replace these accounts with real users before production release.
 
-For launch provisioning, create real accounts with `npm run provision:user`. Set `PROVISION_USER_ROLE`, `PROVISION_USER_NAME`, `PROVISION_USER_EMAIL`, `PROVISION_USER_PASSWORD`, and the matching `PROVISION_USER_CONFIRM=STUDIO_ITALIA:<ROLE>` environment variable. For a student application, also set `PROVISION_CREATE_APPLICATION=true` and `PROVISION_ADVISOR_EMAIL` for an existing advisor. The script never overwrites an existing account unless `PROVISION_ALLOW_UPDATE=true` is explicitly set.
+For launch provisioning, create real accounts with `npm run provision:user`. Set `PROVISION_USER_ROLE`, `PROVISION_USER_NAME`, `PROVISION_USER_EMAIL`, `PROVISION_USER_PASSWORD`, and the matching `PROVISION_USER_CONFIRM=STUDIO_ITALIA:<ROLE>` environment variable. Students submit their own applications from the portal after signing in. The script never overwrites an existing account unless `PROVISION_ALLOW_UPDATE=true` is explicitly set.
 
 After backing up the test database and verifying the real accounts, remove the demo dataset with `npm run purge:demo` only when both `PURGE_DEMO_DATA=true` and `PURGE_DEMO_CONFIRM=STUDIO_ITALIA_PURGE` are set. This command is intentionally destructive and must never be used against real student data.
 
-The schema supports the two roles and the full student journey: applications with country, searchable university selection, application date, and study type; standard phases with per-application prices and statuses; documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes). A partial unique index prevents more than one current phase per application.
+The schema supports the two roles and the full student journey: student-submitted applications with country, searchable university selection, application date, and study type; one shared catalog of standard phases and prices; per-application progress; documents, appointments, payments, messages, notifications, audit logs, and editable account details (name, date of birth, city, phone, and password changes). A partial unique index prevents more than one current phase per application.
 
-After a student account is provisioned and assigned an application, an Advisor / Consultant — Admin can open Students to manage the assigned pipeline, then use Phases to update that application's academic details, prices, and statuses. A student can have multiple independent applications with separate phase statuses, documents, appointments, messages, and payments. Every provisioned application receives the same four ordered standard phases, activates the first phase, notifies the student, and records an audit event.
+Students can start another application from the Applications view, complete the study details, and submit it to their advisor. The system reuses their existing advisor or assigns the least-loaded advisor for a first application. Each submission creates four ordered phase progress records, activates the first phase, and notifies both people. Advisors manage the shared phase prices in Phases and move individual applications in the Students Kanban. An unpaid phase follows shared pricing; a payment already in progress or confirmed keeps its recorded amount. A zero price means checkout is pending advisor pricing.
+The shared-pricing migration initializes catalog prices at €0 and resets unfinished phases without an active payment to €0. Set the four catalog prices in the advisor view before accepting new paid applications.
 
 The JSON repository is intentionally a development fallback; Prisma remains the production persistence model.
 
@@ -64,6 +65,7 @@ npm run typecheck
 npm run build
 npm run check:env
 npm run test:smoke
+npm run test:application-flow
 ```
 
 ## Launch checklist

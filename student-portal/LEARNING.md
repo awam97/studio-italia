@@ -35,13 +35,13 @@ This project is intentionally structured as a learning path. The approved LTR wi
 6. Trace a message from `app/student/messages` to `app/api/messages`, the recipient notification, and the advisor conversation view.
 7. Trace phase activation in `app/student/payments` and `completePhasePayment`; Stripe Checkout is used when both server secrets are configured, while local test completion remains available only in development.
 8. Study the advisor Kanban in `app/advisor/student-kanban.tsx` and `app/api/advisor/phases/[phaseId]/move`; a drag or keyboard selection calls an authorized server transition that completes earlier phases, activates the target, locks later phases, and records a notification and audit event.
-9. Follow application provisioning from `app/advisor/students/student-setup.tsx` to `app/api/advisor/students`, `createStudentApplication`, the four default phases, the student notification, and the audit log. The current Students page intentionally focuses on the assigned pipeline; the protected provisioning adapter remains separate from that workspace. Multiple applications for the same student keep each journey's data separate through the application selector.
+9. Follow a student submission from `app/student/applications/new/application-form.tsx` through `app/api/student/applications` and `submitStudentApplication`. The server validates the university against the selected country, assigns an advisor, creates four phase progress records, and writes notifications and an audit event in one transaction. Each application remains separate in the sidebar switcher.
 10. Study the advisor calendar in `app/advisor/appointments/advisor-calendar.tsx`; the server page supplies assigned appointments, while the client component handles month navigation, Rome-time display, selected-day details, and cancellation actions.
 11. Study `app/components/empty-state-card.tsx` and the mobile sidebar to see how the interface stays useful when a collection has no records and how the same shell adapts to small screens.
 12. Follow a received message from `sendApplicationMessage` to its linked notification, the sidebar unread badge, and the read-state synchronization when the message or notification is opened.
 13. Follow a profile update from `app/profile/profile-details-form.tsx` to `app/api/profile`, the repository adapter, the PostgreSQL migration, and the audit log. Password changes always verify the current password and never return password hashes.
-14. Study `lib/application-phases.ts`, `app/advisor/phases/page.tsx`, and `app/advisor/phases/phase-editor.tsx` to see how every application receives the same four standard phases. Advisors can change an application phase price or status, but cannot rename or reorder the standard phases; the repository and partial unique database index enforce at most one current phase per application. Paid or processing phases cannot have their price changed.
-15. Follow application details from `app/components/study-details-fields.tsx` to `app/api/advisor/students` and `app/api/advisor/applications/[applicationId]`. The country catalog filters the searchable university list, while date and study type are validated again on the server.
+14. Study `lib/application-phases.ts`, `app/advisor/phases/page.tsx`, and `app/advisor/phases/phase-editor.tsx` to see the shared catalog of four standard phases and prices. Each application's progress still has its own current phase; the partial unique database index enforces at most one current phase per application. Shared price updates reach unpaid phases, while processing and paid amounts stay fixed.
+15. Follow application details from `app/components/study-details-fields.tsx` to `app/api/student/applications`. The country catalog filters the searchable university list, while date and study type are validated again on the server.
 16. Study `app/advisor/messages/messages-workspace.tsx` to see how a conversation list selects one active chat while keeping the role-scoped `MessageThread` reusable.
 17. Study `app/components/portal-sidebar.tsx` to see how the student's application switcher stays under the logo and preserves the current section while changing applications.
 
@@ -55,11 +55,13 @@ npm run dev
 npm run typecheck
 npm run build
 npm run test:smoke
+npm run test:application-flow
 npm run verify:release
 npm audit --omit=dev --audit-level=high
 ```
 
 `npm run test:smoke` expects the local server to be running at `http://localhost:3000`. It checks authentication, role boundaries, protected documents, malformed requests, notifications, and payment ownership.
+`npm run test:application-flow` also requires the local development server. It submits a student application, checks advisor assignment and shared prices, and restores the local JSON fixture afterward. It refuses non-local URLs or a production server.
 `npm run verify:release` is a production-only fail-closed gate. Set `BASE_URL` to the deployed URL; it must report a live Stripe key, no demo accounts, complete migrations, and `launch: ready`.
 `npm run build` generates Prisma Client before TypeScript runs; after a fresh `npm ci`, run `npm run db:generate` first when typechecking directly. The CI workflow performs this in the correct order and audits production dependencies.
 

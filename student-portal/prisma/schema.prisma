@@ -118,6 +118,13 @@ model ApplicationPhase {
   @@index([applicationId, status])
 }
 
+model StandardPhase {
+  order      Int      @id
+  name       String
+  priceCents Int      @default(0)
+  updatedAt  DateTime @default(now()) @updatedAt
+}
+
 model Document {
   id            String         @id @default(cuid())
   applicationId String
