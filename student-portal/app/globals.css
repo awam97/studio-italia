@@ -462,6 +462,15 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .application-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media(max-width:700px){.application-details-form .study-details-fields{grid-template-columns:1fr}.application-details-actions > *{width:100%}}
 .auth-switch { color: var(--muted); font-size: 12px; margin: 18px 0 0; text-align: center; }
+.student-view-layout { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(0, 7fr) minmax(250px, 3fr); }
+.student-view-main { min-width: 0; }
+.student-guide { min-width: 0; position: sticky; top: 22px; }
+.student-guide h2 { margin: 8px 0; }
+.student-guide > p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+.student-guide ol { color: var(--ink); display: grid; gap: 12px; margin: 18px 0 20px; padding-left: 20px; }
+.student-guide li { font-size: 12px; line-height: 1.45; padding-left: 3px; }
+.student-guide .secondary-button { display: inline-block; }
+@media(max-width:950px){.student-view-layout{grid-template-columns:1fr}.student-guide{position:static}}
 .auth-switch a { color: var(--orange); font-weight: 700; }
 .upload-request-select { display: grid; gap: 6px; margin-bottom: 12px; }
 .upload-request-select span, .advisor-form label > span { color: var(--ink); font-size: 11px; font-weight: 700; }

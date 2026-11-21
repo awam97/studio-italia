@@ -4,6 +4,7 @@ import PortalSidebar from "./portal-sidebar";
 import ChevronDownIcon from "./chevron-down-icon";
 import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";
+import StudentGuide from "./student-guide";
 
 type PortalRole = "student" | "advisor";
 type LayoutApplication = { id: string; title: string; status: string; progress: number };
@@ -79,8 +80,21 @@ export default async function PortalLayout({ role, name, initials, active, child
             </details>
           </div>
         </header>
-        {children}
+        {role === "student" ? <div className="student-view-layout"><div className="student-view-main">{children}</div><StudentGuide {...getStudentGuide(active)} /></div> : children}
       </section>
     </main>
   );
+}
+
+function getStudentGuide(active: string) {
+  const guides: Record<string, { title: string; description: string; steps: string[]; actionHref?: string; actionLabel?: string }> = {
+    Overview: { title: "Your overview", description: "Use this dashboard to see what needs your attention today.", steps: ["Check your current phase and progress.", "Upload requested documents as soon as they are ready.", "Review messages and appointments from your advisor."], actionHref: "/student/journey", actionLabel: "View my journey" },
+    Applications: { title: "Managing applications", description: "Each application is an independent study plan.", steps: ["Complete the destination and study details.", "Use the sidebar switcher to move between applications.", "Open an application to follow its journey, documents, calls, and payments."], actionHref: "/student/applications/new", actionLabel: "Start another application" },
+    "My journey": { title: "How your journey works", description: "Your advisor moves you through standard phases in order.", steps: ["The highlighted phase is your current next step.", "Complete its documents or payment when requested.", "Contact your advisor if anything is unclear."], actionHref: "/student/messages", actionLabel: "Message advisor" },
+    Documents: { title: "Your document checklist", description: "Keep your requested documents clear, current, and easy to review.", steps: ["Click the upload area to choose a PDF, JPG, or PNG.", "Your advisor reviews every submission.", "Approved documents are kept in your record and cannot be deleted."], actionHref: "/student/messages", actionLabel: "Ask your advisor" },
+    Appointments: { title: "Booking a call", description: "Choose an available 30-minute slot in your advisor's calendar.", steps: ["Move through the calendar to find a suitable date.", "Blocked or already booked slots cannot be selected.", "Your confirmed call appears in your schedule."], actionHref: "/student/messages", actionLabel: "Message advisor" },
+    Payments: { title: "Payments and activation", description: "A phase becomes active after its payment is confirmed.", steps: ["Your advisor configures the phase price.", "Review the phase scope before checkout.", "Confirmed payments stay in your transaction history."], actionHref: "/student/journey", actionLabel: "View my journey" },
+    Messages: { title: "Messaging your advisor", description: "Keep questions and updates in one secure conversation.", steps: ["Send a message whenever you need clarification.", "Unread messages appear with a badge in the sidebar.", "Your advisor's latest reply is also shown in notifications."], actionHref: "/student/appointments", actionLabel: "Book a call" },
+  };
+  return guides[active] ?? guides.Overview;
 }
