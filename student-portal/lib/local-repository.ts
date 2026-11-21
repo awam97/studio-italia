@@ -320,6 +320,10 @@ export async function getUserAvatar(userId: string) {
 
 export async function canViewUserAvatar(viewerId: string, viewerRole: LocalRole, ownerId: string) {
   if (viewerId === ownerId) return true;
+  if (viewerRole === "it_admin") {
+    if (process.env.NODE_ENV === "production") return Boolean(await prisma.user.findUnique({ where: { id: ownerId }, select: { id: true } }));
+    const data = await readLocalData(); return data.users.some((user) => user.id === ownerId);
+  }
   if (process.env.NODE_ENV === "production") {
     const application = await prisma.application.findFirst({
       where: viewerRole === "student" ? { studentId: viewerId, advisorId: ownerId } : { advisorId: viewerId, studentId: ownerId },
