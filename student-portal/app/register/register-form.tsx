@@ -1,0 +1,40 @@
+"use client";
+
+import { useState } from "react";
+import { useToast } from "../components/toast-provider";
+
+export default function RegisterForm() {
+  const { showToast } = useToast();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (password.length < 12) { showToast("Use a password with at least 12 characters.", "error"); return; }
+    if (password !== confirmPassword) { showToast("The passwords do not match.", "error"); return; }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password, confirmPassword }) });
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) { showToast(body.error ?? "Could not create your account.", "error"); return; }
+      window.location.href = "/student";
+    } catch {
+      showToast("Unable to create your account right now. Check your connection and try again.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="auth-form" onSubmit={handleSubmit}>
+      <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={120} required /></label>
+      <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>
+      <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={12} placeholder="At least 12 characters" required /></label>
+      <label>Confirm password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={12} required /></label>
+      <button className="primary-button" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
+    </form>
+  );
+}

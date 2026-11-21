@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import EmptyStateCard from "../../components/empty-state-card";
 import { useToast } from "../../components/toast-provider";
 
-type DocumentItem = { id: string; name: string; status: string; canDelete: boolean };
+type DocumentItem = { id: string; name: string; status: string; advisorNote?: string; canDelete: boolean };
 type Filter = "ALL" | "ACTION" | "APPROVED";
 
 export default function DocumentList({ documents }: { documents: DocumentItem[] }) {
@@ -48,7 +48,7 @@ export default function DocumentList({ documents }: { documents: DocumentItem[] 
       <h2>Review status</h2>
       {filtered.map((document) => {
         const action = document.status === "REQUIRED" || document.status === "REJECTED";
-        const label = document.status === "REQUIRED" ? "Not uploaded yet" : document.status === "PENDING_REVIEW" ? "Awaiting advisor review" : document.status === "REJECTED" ? "Needs changes" : "Approved by advisor";
+        const label = document.status === "REQUIRED" ? `Requested by your advisor${document.advisorNote ? ` · ${document.advisorNote}` : ""}` : document.status === "PENDING_REVIEW" ? "Awaiting advisor review" : document.status === "REJECTED" ? "Needs changes" : "Approved by advisor";
         return <div className="review-row" key={document.id}>
           <div className="review-row-copy"><strong>{document.name}</strong><small>{label}</small></div>
           <div className="review-row-actions"><span className={`status-pill ${action ? "attention" : ""}`}>{document.status.replace("_", " ")}</span>{document.canDelete ? <button className="document-delete-button" type="button" disabled={deletingId !== null} onClick={() => removeDocument(document)} aria-label={`Delete ${document.name}`}>{deletingId === document.id ? "Deleting…" : "Delete"}</button> : null}</div>

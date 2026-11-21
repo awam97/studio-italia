@@ -1,14 +1,14 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
-import { getStudentOverview } from "../../../lib/local-repository";
+import { getLocalUser, getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 
 export default async function JourneyPage({ searchParams }: { searchParams: Promise<{ applicationId?: string | string[] }> }) {
   const session = await requireSession("student");
   const params = await searchParams;
   const applicationId = typeof params.applicationId === "string" ? params.applicationId : undefined;
-  const overview = await getStudentOverview(session.userId, applicationId);
-  const name = overview?.student?.name ?? "Student";
+  const [overview, profile] = await Promise.all([getStudentOverview(session.userId, applicationId), getLocalUser(session.userId)]);
+  const name = overview?.student?.name ?? profile?.name ?? "Student";
   const phases = overview?.phases ?? [];
   const progress = overview?.application.progress ?? 0;
   const appHref = (path: string) => overview?.application ? `${path}?applicationId=${encodeURIComponent(overview.application.id)}` : path;

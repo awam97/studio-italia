@@ -21,11 +21,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const existingPayment = currentPhase ? payments.find((payment) => payment.phaseId === currentPhase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED") : undefined;
   const amount = existingPayment?.amountCents ?? currentPhase?.priceCents ?? 0;
   const formattedAmount = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(amount / 100);
-  const awaitingPrice = Boolean(currentPhase && amount <= 0);
-  const amountLabel = awaitingPrice ? "To be confirmed" : formattedAmount;
   const paymentMode = getPaymentMode();
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";
   const localPaymentMode = paymentsEnabled && paymentMode === "local-test";
+  const awaitingPrice = Boolean(currentPhase && !existingPayment && currentPhase.priceCents <= 0);
+  const amountLabel = awaitingPrice ? "To be confirmed" : formattedAmount;
   const sortedPayments = payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
@@ -36,10 +36,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <h1>{awaitingPrice ? "Awaiting phase pricing" : currentPhase ? "Activate your next phase" : "Payment history"}</h1>
           <p>{awaitingPrice ? "Your advisor will confirm the phase price before checkout is available." : currentPhase ? "Review the scope and complete payment to begin the next phase." : "Your application has no payment currently required."}</p>
         </div>
-        <span className="status-pill attention">{awaitingPrice ? "Advisor review" : existingPayment?.status === "PROCESSING" ? "Payment processing" : currentPhase ? "Payment required" : "Up to date"}</span>
+        <span className="status-pill attention">{existingPayment?.status === "PROCESSING" ? "Payment processing" : awaitingPrice ? "Waiting for advisor" : currentPhase ? "Payment required" : "Up to date"}</span>
       </div>
 
-      {currentPhase ? (
+      {currentPhase && awaitingPrice ? <EmptyStateCard eyebrow={`PHASE ${currentPhase.order}`} title={`${currentPhase.name} has no price yet`} description="Your advisor sets the price for each phase. You will be notified when this phase is ready to pay, or your advisor will move you forward directly." actionHref={`/student/messages?applicationId=${encodeURIComponent(currentPhase.applicationId)}`} actionLabel="Message advisor" /> : currentPhase ? (
         <div className="payment-layout">
           <article className="portal-card phase-details">
             <span className="phase-eyebrow">PHASE {currentPhase.order}</span>
