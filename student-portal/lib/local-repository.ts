@@ -447,6 +447,12 @@ export async function getAdvisorStudentsWithoutApplication(advisorId: string) {
   return data.users.filter((user) => user.role === "student" && user.assignedAdvisorId === advisorId && !data.applications.some((application) => application.studentId === user.id)).reverse().map((user) => ({ id: user.id, name: user.name, email: user.email, avatarStorageKey: user.avatarStorageKey }));
 }
 
+export async function getItAdminAdvisors() {
+  if (process.env.NODE_ENV === "production") return prisma.user.findMany({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, createdAt: true } });
+  const data = await readLocalData();
+  return data.users.filter((user) => user.role === "advisor_admin").map((user) => ({ id: user.id, name: user.name, email: user.email, createdAt: new Date().toISOString() }));
+}
+
 type PhaseState = { order: number; status: string };
 
 export function deriveApplicationStatus(currentStatus: string, phases: PhaseState[]) {
