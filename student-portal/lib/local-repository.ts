@@ -453,6 +453,11 @@ export async function getItAdminAdvisors() {
   return data.users.filter((user) => user.role === "advisor_admin").map((user) => ({ id: user.id, name: user.name, email: user.email, createdAt: new Date().toISOString() }));
 }
 
+export async function getItAdminStats() {
+  if (process.env.NODE_ENV === "production") { const [students, advisors, activeApplications, pendingDocuments] = await Promise.all([prisma.user.count({ where: { role: "STUDENT" } }), prisma.user.count({ where: { role: "ADVISOR_ADMIN" } }), prisma.application.count({ where: { status: "IN_PROGRESS" } }), prisma.document.count({ where: { status: { in: ["PENDING_REVIEW", "REQUIRED"] } } })]); return { students, advisors, activeApplications, pendingDocuments }; }
+  const data = await readLocalData(); return { students: data.users.filter((user) => user.role === "student").length, advisors: data.users.filter((user) => user.role === "advisor_admin").length, activeApplications: data.applications.filter((item) => item.status === "IN_PROGRESS").length, pendingDocuments: data.documents.filter((item) => item.status === "PENDING_REVIEW" || item.status === "REQUIRED").length };
+}
+
 type PhaseState = { order: number; status: string };
 
 export function deriveApplicationStatus(currentStatus: string, phases: PhaseState[]) {
