@@ -4,7 +4,7 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand"><img src="/Studio-in-Italia-White.png" alt="Studio Italia" /></div>
+        <div className="auth-brand" aria-hidden="true" />
         <div className="auth-content">
         <span className="eyebrow">Student portal</span>
         <h1>Welcome back</h1>

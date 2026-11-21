@@ -7,7 +7,7 @@ export async function authenticate(email: string, password: string): Promise<Use
   if (process.env.NODE_ENV === "production") {
     const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
     if (!user || !verifyPassword(password, user.passwordHash)) return null;
-    return { id: user.id, name: user.name, email: user.email, passwordHash: user.passwordHash, role: user.role === "STUDENT" ? "student" : "advisor_admin" };
+    return { id: user.id, name: user.name, email: user.email, passwordHash: user.passwordHash, role: user.role === "STUDENT" ? "student" : user.role === "IT_ADMIN" ? "it_admin" : "advisor_admin" };
   }
   const normalizedEmail = email.trim().toLowerCase();
   const data = await readLocalData();

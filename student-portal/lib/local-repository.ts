@@ -8,7 +8,7 @@ import { getStandardApplicationPhaseName, STANDARD_APPLICATION_PHASES, type Appl
 import { getPaymentMode } from "./payments";
 import { isValidStudyDetails, STUDY_TYPES, type StudyType } from "./study-catalog";
 
-export type LocalRole = "student" | "advisor_admin";
+export type LocalRole = "student" | "advisor_admin" | "it_admin";
 
 export type PortalUser = {
   id: string;

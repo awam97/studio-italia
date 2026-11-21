@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   STUDENT
   ADVISOR_ADMIN
+  IT_ADMIN
 }
 
 enum StudyType {

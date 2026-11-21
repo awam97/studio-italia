@@ -36,7 +36,7 @@ function decode(token: string): SessionPayload | null {
   if (!valid) return null;
   try {
     const payload = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as SessionPayload;
-    if (!payload || typeof payload.userId !== "string" || !["student", "advisor_admin"].includes(payload.role) || !Number.isFinite(payload.expiresAt)) return null;
+    if (!payload || typeof payload.userId !== "string" || !["student", "advisor_admin", "it_admin"].includes(payload.role) || !Number.isFinite(payload.expiresAt)) return null;
     return payload.expiresAt > Date.now() ? payload : null;
   } catch {
     return null;
@@ -56,7 +56,7 @@ export async function getAuthenticatedSession(): Promise<SessionPayload | null> 
   const session = await getSession();
   if (!session || process.env.NODE_ENV !== "production") return session;
   const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true } });
-  const currentRole = user?.role === "STUDENT" ? "student" : user?.role === "ADVISOR_ADMIN" ? "advisor_admin" : null;
+  const currentRole = user?.role === "STUDENT" ? "student" : user?.role === "ADVISOR_ADMIN" ? "advisor_admin" : user?.role === "IT_ADMIN" ? "it_admin" : null;
   return currentRole === session.role ? session : null;
 }
 

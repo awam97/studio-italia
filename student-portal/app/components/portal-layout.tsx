@@ -6,7 +6,7 @@ import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../..
 import { getAuthenticatedSession } from "../../lib/session";
 import StudentGuide from "./student-guide";
 
-type PortalRole = "student" | "advisor";
+type PortalRole = "student" | "advisor" | "it_admin";
 type LayoutApplication = { id: string; title: string; status: string; progress: number };
 
 const studentNavigation = [
@@ -30,6 +30,12 @@ const advisorNavigation = [
   ["Activity", "/advisor/activity", "◌"],
 ] as const;
 
+const adminNavigation = [
+  ["Overview", "/it-admin", "⌂"],
+  ["Settings", "/it-admin/settings", "⚙"],
+  ["Support requests", "/it-admin/support", "✉"],
+] as const;
+
 async function getNotificationMenuData() {
   try {
     const session = await getAuthenticatedSession();
@@ -42,10 +48,10 @@ async function getNotificationMenuData() {
 }
 
 export default async function PortalLayout({ role, name, initials, active, children, counts = {}, notificationCount, applications = [], applicationId }: { role: PortalRole; name: string; initials: string; active: string; children: ReactNode; counts?: Record<string, number>; notificationCount?: number; applications?: LayoutApplication[]; applicationId?: string }) {
-  const navigation = role === "student" && applicationId ? studentNavigation.map(([label, href, icon]) => [label, `${href}?applicationId=${encodeURIComponent(applicationId)}`, icon] as const) : role === "student" ? studentNavigation : advisorNavigation;
-  const title = role === "student" ? "student portal" : "advisor workspace";
-  const home = role === "student" ? "/student" : "/advisor";
-  const accountRole = role === "student" ? "Student" : "Advisor / Consultant — Admin";
+  const navigation = role === "student" && applicationId ? studentNavigation.map(([label, href, icon]) => [label, `${href}?applicationId=${encodeURIComponent(applicationId)}`, icon] as const) : role === "student" ? studentNavigation : role === "it_admin" ? adminNavigation : advisorNavigation;
+  const title = role === "student" ? "student portal" : role === "it_admin" ? "IT administration" : "advisor workspace";
+  const home = role === "student" ? "/student" : role === "it_admin" ? "/it-admin" : "/advisor";
+  const accountRole = role === "student" ? "Student" : role === "it_admin" ? "IT Administrator" : "Advisor / Consultant — Admin";
   const notificationData = await getNotificationMenuData();
   const unreadCount = notificationCount ?? notificationData.unreadCount;
   const sidebarCounts = { ...counts, Messages: notificationData.unreadMessageCount };

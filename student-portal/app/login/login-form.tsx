@@ -20,7 +20,7 @@ export default function LoginForm() {
         return;
       }
       const { user } = (await response.json()) as { user: { role: string } };
-      window.location.href = user.role === "student" ? "/student" : "/advisor";
+      window.location.href = user.role === "student" ? "/student" : user.role === "it_admin" ? "/it-admin" : "/advisor";
     } catch {
       const message = "Unable to sign in right now. Check your connection and try again.";
       showToast(message, "error");
