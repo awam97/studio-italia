@@ -8,7 +8,7 @@ import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
 
 export type MessageParticipant = { id: string; name: string; hasPhoto: boolean };
 
-export default function MessageThread({ initialMessages, currentUserId, participants, applicationId, placeholder = "Write a message to your advisor…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; participants: MessageParticipant[]; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
+export default function MessageThread({ initialMessages, currentUserId, participants, applicationId, placeholder = "Write a message…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; participants: MessageParticipant[]; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
   const { showToast } = useToast();
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");

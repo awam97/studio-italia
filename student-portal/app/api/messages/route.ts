@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdvisorConversations, getStudentMessages, sendApplicationMessage } from "../../../lib/local-repository";
+import { getAdvisorConversations, getAdminConversations, getStudentMessages, sendApplicationMessage } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 import { isSameOrigin } from "../../../lib/security";
 
@@ -7,6 +7,7 @@ export async function GET(request: Request) {
   const session = await requireSession();
   const applicationId = new URL(request.url).searchParams.get("applicationId") ?? undefined;
   if (session.role === "student") return NextResponse.json({ messages: await getStudentMessages(session.userId, applicationId) });
+  if (session.role === "it_admin") return NextResponse.json({ conversations: await getAdminConversations() });
   return NextResponse.json({ conversations: await getAdvisorConversations(session.userId) });
 }
 

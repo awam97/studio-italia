@@ -35,6 +35,7 @@ const advisorNavigation = [
 const adminNavigation = [
   ["Overview", "/it-admin", "⌂"],
   ["Advisors", "/it-admin/advisors", "♙"],
+  ["Messages", "/it-admin/messages", "✉"],
   ["Settings", "/it-admin/settings", "⚙"],
   ["Support requests", "/it-admin/support", "✉"],
 ] as const;
