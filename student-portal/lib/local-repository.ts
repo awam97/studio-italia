@@ -437,10 +437,10 @@ export async function createStudentAccount(input: NewStudentAccount) {
 
 export async function getAdvisorStudentsWithoutApplication(advisorId: string) {
   if (process.env.NODE_ENV === "production") {
-    return prisma.user.findMany({ where: { role: "STUDENT", assignedAdvisorId: advisorId, applications: { none: {} } }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true } });
+    return prisma.user.findMany({ where: { role: "STUDENT", assignedAdvisorId: advisorId, applications: { none: {} } }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, avatarStorageKey: true } });
   }
   const data = await readLocalData();
-  return data.users.filter((user) => user.role === "student" && user.assignedAdvisorId === advisorId && !data.applications.some((application) => application.studentId === user.id)).reverse().map((user) => ({ id: user.id, name: user.name, email: user.email }));
+  return data.users.filter((user) => user.role === "student" && user.assignedAdvisorId === advisorId && !data.applications.some((application) => application.studentId === user.id)).reverse().map((user) => ({ id: user.id, name: user.name, email: user.email, avatarStorageKey: user.avatarStorageKey }));
 }
 
 type PhaseState = { order: number; status: string };

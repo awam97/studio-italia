@@ -491,6 +491,9 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .advisor-form select:focus, .advisor-form input:focus { border-color: var(--orange); outline: 2px solid rgba(237,139,69,.18); }
 .advisor-pending-list { display: grid; gap: 8px; margin-top: 16px; }
 .advisor-pending-list h3 { font-size: 12px; margin: 0; }
+.review-person { align-items: center; display: flex; gap: 10px; min-width: 0; }
+.review-person > div { display: grid; gap: 3px; min-width: 0; }
+.review-person .user-avatar { height: 34px; width: 34px; }
 @media(max-width:1000px){.advisor-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.advisor-form{grid-template-columns:1fr}.advisor-form .primary-button{width:100%}}
 .phase-management-layout.single { grid-template-columns: minmax(0, 760px); }
