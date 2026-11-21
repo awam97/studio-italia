@@ -1174,6 +1174,18 @@ export async function getStudentMessages(studentId: string, applicationId?: stri
 
 export type AdvisorConversation = { studentId: string; applicationId: string; applicationCount: number; student: { id: string; name: string; email: string; hasPhoto: boolean }; messages: PortalMessage[] };
 
+function mergeAdminConversations(items: AdvisorConversation[]): AdvisorConversation[] {
+  const grouped = new Map<string, AdvisorConversation>();
+  for (const item of items) {
+    const existing = grouped.get(item.studentId);
+    if (!existing) { grouped.set(item.studentId, { ...item, messages: [...item.messages] }); continue; }
+    existing.applicationCount += item.applicationCount;
+    existing.messages = [...existing.messages, ...item.messages].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    if (item.messages[item.messages.length - 1]?.createdAt > (existing.messages[existing.messages.length - 1]?.createdAt ?? "")) existing.applicationId = item.applicationId;
+  }
+  return [...grouped.values()].sort((a, b) => (b.messages[b.messages.length - 1]?.createdAt ?? "").localeCompare(a.messages[a.messages.length - 1]?.createdAt ?? ""));
+}
+
 export async function getAdvisorConversations(advisorId: string): Promise<AdvisorConversation[]> {
   if (process.env.NODE_ENV === "production") {
     const applications = await prisma.application.findMany({ where: { advisorId }, include: { student: true }, orderBy: { updatedAt: "desc" } });
@@ -1201,13 +1213,13 @@ export async function getAdminConversations(): Promise<AdvisorConversation[]> {
     const applications = await prisma.application.findMany({ where: { advisorId: { not: null } }, include: { student: true }, orderBy: { updatedAt: "desc" } });
     const applicationIds = applications.map((application) => application.id);
     const messages = applicationIds.length ? await prisma.message.findMany({ where: { applicationId: { in: applicationIds } }, include: { sender: true }, orderBy: { createdAt: "asc" } }) : [];
-    return sortConversationsByActivity(applications.map((application) => ({ studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: application.updatedAt.toISOString(), student: { id: application.student.id, name: application.student.name, email: application.student.email, hasPhoto: Boolean(application.student.avatarStorageKey) }, messages: messages.filter((message) => message.applicationId === application.id).map(mapPrismaMessage) }))).map(({ updatedAt: _updatedAt, ...conversation }) => conversation);
+    return mergeAdminConversations(sortConversationsByActivity(applications.map((application) => ({ studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: application.updatedAt.toISOString(), student: { id: application.student.id, name: application.student.name, email: application.student.email, hasPhoto: Boolean(application.student.avatarStorageKey) }, messages: messages.filter((message) => message.applicationId === application.id).map(mapPrismaMessage) }))).map(({ updatedAt: _updatedAt, ...conversation }) => conversation));
   }
   const data = await readLocalData();
-  return sortConversationsByActivity(data.applications.filter((application) => application.advisorId).map((application) => {
+  return mergeAdminConversations(sortConversationsByActivity(data.applications.filter((application) => application.advisorId).map((application) => {
     const student = data.users.find((user) => user.id === application.studentId);
     return { studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: "", student: { id: application.studentId, name: student?.name ?? "Student", email: student?.email ?? "", hasPhoto: Boolean(student?.avatarStorageKey) }, messages: data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
-  })).map(({ updatedAt: _updatedAt, ...conversation }) => conversation);
+  })).map(({ updatedAt: _updatedAt, ...conversation }) => conversation));
 }
 
 export async function sendApplicationMessage(input: { senderId: string; role: LocalRole; applicationId?: string; body: string }): Promise<PortalMessage | null> {
