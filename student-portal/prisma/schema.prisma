@@ -72,6 +72,7 @@ model User {
   updatedAt      DateTime       @updatedAt
   applications   Application[]  @relation("StudentApplications")
   advisedApps    Application[]  @relation("AdvisorApplications")
+  phaseTemplates AdvisorPhase[]
   uploadedDocs   Document[]     @relation("UploadedDocuments")
   reviewedDocs   Document[]     @relation("ReviewedDocuments")
   studentAppointments Appointment[] @relation("StudentAppointments")
@@ -135,6 +136,21 @@ model StandardPhase {
   name       String
   priceCents Int      @default(0)
   updatedAt  DateTime @default(now()) @updatedAt
+}
+
+model AdvisorPhase {
+  id         String   @id @default(cuid())
+  advisorId  String
+  order      Int
+  name       String
+  priceCents Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  advisor    User     @relation(fields: [advisorId], references: [id], onDelete: Cascade)
+
+  @@unique([advisorId, order])
+  @@index([advisorId, isActive])
 }
 
 model Document {

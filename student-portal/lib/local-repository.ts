@@ -9,6 +9,7 @@ import { getPaymentMode } from "./payments";
 import { isValidStudyDetails, STUDY_TYPES, type StudyType } from "./study-catalog";
 
 export type LocalRole = "student" | "advisor_admin" | "it_admin";
+export type AdvisorPhaseTemplate = { id: string; advisorId: string; order: number; name: string; priceCents: number; isActive: boolean };
 
 export type PortalUser = {
   id: string;
@@ -229,12 +230,13 @@ export async function submitStudentApplication(studentId: string, details: Stude
       const advisors = assigned ? [] : await tx.user.findMany({ where: { role: "ADVISOR_ADMIN" }, select: { id: true, _count: { select: { advisedApps: true } } }, orderBy: { createdAt: "asc" } });
       const advisorId = assigned?.id ?? advisors.sort((left, right) => left._count.advisedApps - right._count.advisedApps)[0]?.id;
       if (!advisorId) return { error: "ADVISOR_UNAVAILABLE" as const };
-      const prices = new Map((await tx.standardPhase.findMany({ select: { order: true, priceCents: true } })).map((phase) => [phase.order, phase.priceCents]));
+      const template = await tx.advisorPhase.findMany({ where: { advisorId, isActive: true }, orderBy: { order: "asc" } });
+      const phases = template.length ? template : (await tx.standardPhase.findMany({ orderBy: { order: "asc" } })).map((phase) => ({ order: phase.order, name: phase.name, priceCents: phase.priceCents }));
       const application = await tx.application.create({
         data: {
           studentId, advisorId, title, status: "IN_PROGRESS", destination: details.country, country: details.country, university: details.university,
           applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`), studyType: details.studyType,
-          phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: prices.get(phase.order) ?? 0 })) },
+          phases: { create: phases.map((phase) => ({ order: phase.order, name: phase.name, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: phase.priceCents })) },
         }, select: { id: true, title: true },
       });
       await tx.notification.createMany({ data: [
@@ -254,7 +256,9 @@ export async function submitStudentApplication(studentId: string, details: Stude
   if (!advisorId) return { error: "ADVISOR_UNAVAILABLE" as const };
   const applicationId = `application-${randomUUID()}`;
   data.applications.push({ id: applicationId, studentId, advisorId, title, status: "IN_PROGRESS", destination: details.country, country: details.country, university: details.university, applicationDate: details.applicationDate, studyType: details.studyType, progress: 0 });
-  STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, order: phase.order, name: phase.name, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: data.standardPhases?.find((item) => item.order === phase.order)?.priceCents ?? 0 }));
+  const template = (data as LocalData & { advisorPhases?: AdvisorPhaseTemplate[] }).advisorPhases?.filter((phase) => phase.advisorId === advisorId && phase.isActive).sort((a, b) => a.order - b.order);
+  const phases = template?.length ? template : STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, priceCents: data.standardPhases?.find((item) => item.order === phase.order)?.priceCents ?? 0 }));
+  phases.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, order: phase.order, name: phase.name, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: phase.priceCents }));
   data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application submitted", message: `${title} is ready for your review.`, read: false, relatedType: "Application", relatedId: applicationId });
   data.notifications.push({ id: `notification-${randomUUID()}`, userId: studentId, title: "Application submitted", message: "Your study application has been submitted to your advisor.", read: false, relatedType: "Application", relatedId: applicationId });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_SUBMITTED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
@@ -475,6 +479,28 @@ export type StandardPhasePrice = { order: number; name: string; priceCents: numb
 export async function getStandardPhasePrices(): Promise<StandardPhasePrice[]> {
   const stored = process.env.NODE_ENV === "production" ? await prisma.standardPhasePrice.findMany() : (await readLocalData()).phasePrices ?? [];
   return STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, priceCents: stored.find((item) => item.order === phase.order)?.priceCents ?? 0 }));
+}
+
+export async function getAdvisorPhaseTemplates(advisorId: string): Promise<AdvisorPhaseTemplate[]> {
+  if (process.env.NODE_ENV === "production") return prisma.advisorPhase.findMany({ where: { advisorId }, orderBy: { order: "asc" } });
+  const data = await readLocalData();
+  const existing = (data as LocalData & { advisorPhases?: AdvisorPhaseTemplate[] }).advisorPhases?.filter((phase) => phase.advisorId === advisorId) ?? [];
+  return existing.length ? existing.sort((a, b) => a.order - b.order) : STANDARD_APPLICATION_PHASES.map((phase) => ({ id: `template-${advisorId}-${phase.order}`, advisorId, order: phase.order, name: phase.name, priceCents: data.standardPhases?.find((item) => item.order === phase.order)?.priceCents ?? 0, isActive: true }));
+}
+
+export async function updateAdvisorPhaseTemplates(advisorId: string, phases: Array<{ id?: string; order: number; name: string; priceCents: number; isActive: boolean }>) {
+  const clean = phases.filter((phase) => phase.name.trim()).sort((a, b) => a.order - b.order).map((phase, index) => ({ ...phase, order: index + 1, name: phase.name.trim(), priceCents: Math.max(0, Math.round(phase.priceCents)), isActive: phase.isActive }));
+  if (!clean.length || clean.length > 20) return { error: "INVALID_PHASES" as const };
+  if (process.env.NODE_ENV === "production") {
+    const advisor = await prisma.user.findFirst({ where: { id: advisorId, role: "ADVISOR_ADMIN" }, select: { id: true } });
+    if (!advisor) return { error: "NOT_FOUND" as const };
+    await prisma.$transaction(async (tx) => { await tx.advisorPhase.deleteMany({ where: { advisorId } }); await tx.advisorPhase.createMany({ data: clean.map((phase) => ({ advisorId, order: phase.order, name: phase.name, priceCents: phase.priceCents, isActive: phase.isActive })) }); });
+    return { phases: await getAdvisorPhaseTemplates(advisorId) };
+  }
+  const data = await readLocalData() as LocalData & { advisorPhases?: AdvisorPhaseTemplate[] };
+  data.advisorPhases = [...(data.advisorPhases ?? []).filter((phase) => phase.advisorId !== advisorId), ...clean.map((phase, index) => ({ id: phase.id ?? `template-${randomUUID()}`, advisorId, order: index + 1, name: phase.name, priceCents: phase.priceCents, isActive: phase.isActive }))];
+  await saveLocalData(data);
+  return { phases: await getAdvisorPhaseTemplates(advisorId) };
 }
 
 export async function updateStandardPhasePrices(advisorId: string, prices: Array<{ order: number; priceCents: number }>) {

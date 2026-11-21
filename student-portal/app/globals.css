@@ -509,7 +509,8 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .phase-management-layout.single { grid-template-columns: minmax(0, 760px); }
 .phase-price-row { grid-template-columns: 30px minmax(160px, 1fr) minmax(140px, .6fr); }
 .phase-price-form > .primary-button { margin-top: 14px; }
-@media(max-width:700px){.phase-price-row{grid-template-columns:30px 1fr}.phase-price-form > .primary-button{width:100%}}
+.phase-template-row{align-items:end;grid-template-columns:30px minmax(180px,1fr) minmax(120px,.6fr) minmax(110px,.5fr) auto}.phase-template-row label{display:grid;gap:6px}.phase-template-row label>span{color:var(--ink);font-size:10px;font-weight:700}.phase-template-row input,.phase-template-row select{background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:12px;padding:9px;width:100%}.phase-template-actions{display:flex;gap:10px;margin-top:14px}.text-button{background:none;border:0;color:var(--orange);cursor:pointer;font:inherit;font-size:11px;font-weight:700;padding:9px}.text-button:disabled{cursor:not-allowed;opacity:.5}
+@media(max-width:700px){.phase-price-row{grid-template-columns:30px 1fr}.phase-template-row{grid-template-columns:30px 1fr}.phase-template-row .text-button{justify-self:start}.phase-template-actions{flex-direction:column}.phase-template-actions>*{width:100%}.phase-price-form > .primary-button{width:100%}}
 .portal-modal { background: transparent; border: 0; max-width: calc(100vw - 32px); padding: 0; width: 460px; }
 .portal-modal::backdrop { background: rgba(18, 38, 58, .45); }
 .portal-modal-body { background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgba(18, 38, 58, .25); display: grid; gap: 14px; padding: 24px; }
