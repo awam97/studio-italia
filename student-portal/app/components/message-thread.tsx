@@ -14,6 +14,32 @@ export default function MessageThread({ initialMessages, currentUserId, particip
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    let firstPoll = true;
+    async function refreshMessages() {
+      try {
+        const response = await fetch(`/api/messages${applicationId ? `?applicationId=${encodeURIComponent(applicationId)}` : ""}`, { cache: "no-store" });
+        if (!response.ok || !active) return;
+        const payload = await response.json() as { messages?: PortalMessage[]; conversations?: Array<{ applicationId: string; messages: PortalMessage[] }> };
+        const incoming = payload.messages ?? payload.conversations?.find((conversation) => conversation.applicationId === applicationId)?.messages ?? [];
+        if (!incoming.length) return;
+        setMessages((current) => {
+          const known = new Set(current.map((message) => message.id));
+          const newMessages = incoming.filter((message) => !known.has(message.id));
+          if (!newMessages.length) return current;
+          if (!firstPoll) showToast("New message received.");
+          return [...current, ...newMessages].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+        });
+        firstPoll = false;
+      } catch {
+        // The existing conversation remains usable while a refresh is unavailable.
+      }
+    }
+    const interval = window.setInterval(refreshMessages, 2000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [applicationId, showToast]);
+
+  useEffect(() => {
     const unread = initialMessages.filter((message) => message.recipientId === currentUserId && !message.read);
     if (!unread.length) return;
     void Promise.all(unread.map((message) => fetch(`/api/messages/${message.id}`, { method: "PATCH" })));
