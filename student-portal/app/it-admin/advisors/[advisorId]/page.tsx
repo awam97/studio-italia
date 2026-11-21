@@ -1,0 +1,5 @@
+import PortalLayout from "../../../components/portal-layout";
+import { getLocalUser } from "../../../../lib/local-repository";
+import { requireSession } from "../../../../lib/session";
+import AdvisorProfileForm from "./advisor-profile-form";
+export default async function AdvisorProfilePage({ params }: { params: Promise<{ advisorId: string }> }) { const session = await requireSession("it_admin"); const { advisorId } = await params; const [admin, advisor] = await Promise.all([getLocalUser(session.userId), getLocalUser(advisorId)]); return <PortalLayout role="it_admin" name={admin?.name ?? "IT Administrator"} initials="IT" active="Advisors"><div className="portal-heading"><div><span className="portal-date">ADVISOR ACCOUNT</span><h1>{advisor?.name ?? "Advisor"}</h1><p>Update advisor profile information.</p></div></div>{advisor ? <AdvisorProfileForm advisorId={advisorId} initial={{ name: advisor.name, email: advisor.email, city: advisor.city ?? "", phone: advisor.phone ?? "" }} /> : <p className="empty-state">Advisor not found.</p>}</PortalLayout>; }
