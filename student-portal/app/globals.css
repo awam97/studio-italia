@@ -56,9 +56,8 @@ p { color: var(--muted); line-height: 1.7; }
 .admin-advisor-card>strong,.admin-advisor-card>small{grid-column:2;margin-left:0;min-width:0}
 .admin-advisor-card>strong{grid-row:1;margin-top:0}
 .admin-advisor-card>small{grid-row:2;margin-top:0}
-.admin-advisor-card>.secondary-button,.admin-advisor-card>.text-button{align-self:center;display:inline-block;float:none;margin-top:8px;min-width:0;white-space:nowrap;width:auto}
-.admin-advisor-card>.secondary-button{grid-column:1;grid-row:3;justify-self:start;margin-right:0}
-.admin-advisor-card>.text-button{grid-column:2;grid-row:3;justify-self:start}
+.admin-advisor-actions{display:grid;grid-column:1 / -1;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;width:100%}
+.admin-advisor-actions>.secondary-button,.admin-advisor-actions>.text-button{display:block;min-width:0;text-align:center;white-space:nowrap;width:100%}
 @media(max-width:700px){.portal-heading-actions{align-items:flex-start;flex-wrap:wrap}.admin-advisor-card{grid-template-columns:48px minmax(0,1fr)}}
 @media(max-width:900px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-advisor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.admin-card-grid,.admin-form-grid,.admin-advisor-grid{grid-template-columns:1fr}.admin-stat-grid{grid-template-columns:1fr}}
 @media (max-width: 580px) { .phase-card { padding: 28px; } .role-grid { grid-template-columns: 1fr; } }
