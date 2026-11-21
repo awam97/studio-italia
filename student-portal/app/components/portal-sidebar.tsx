@@ -26,7 +26,7 @@ function SidebarContent({ home, title, active, navigation, counts, applications 
       {navigation.map(([label, href, icon]) => <a className={`portal-nav-link ${active === label ? "active" : ""}`} href={href} key={label} onClick={onNavigate}>{icon} <span>{label}</span>{counts[label] ? <em>{counts[label]}</em> : null}</a>)}
     </nav>
     <div className="portal-sidebar-footer">
-    {applications.length ? <details className="portal-sidebar-application-menu">
+    {applications.length ? <details className="portal-sidebar-application-menu" data-dismiss-outside>
       <summary className="portal-sidebar-application-summary" aria-label="Choose application">
         <span className="portal-sidebar-application-icon" aria-hidden="true">◌</span>
         <span className="portal-sidebar-application-current"><small>Applications</small><strong>{selectedApplication?.title ?? "Choose application"}</strong></span>
