@@ -33,6 +33,7 @@ const advisorNavigation = [
 
 const adminNavigation = [
   ["Overview", "/it-admin", "⌂"],
+  ["Advisors", "/it-admin/advisors", "♙"],
   ["Settings", "/it-admin/settings", "⚙"],
   ["Support requests", "/it-admin/support", "✉"],
 ] as const;
@@ -87,7 +88,7 @@ export default async function PortalLayout({ role, name, initials, active, child
             </details>
           </div>
         </header>
-        {role === "student" ? <div className="student-view-layout"><div className="student-view-main">{children}</div><StudentGuide {...getStudentGuide(active)} /></div> : role === "advisor" ? <div className="advisor-view-layout"><div className="advisor-view-main">{children}</div><AdvisorGuide {...getAdvisorGuide(active)} /></div> : children}
+        {role === "student" && active !== "Overview" ? <div className="student-view-layout"><div className="student-view-main">{children}</div><StudentGuide {...getStudentGuide(active)} /></div> : role === "advisor" && active !== "Overview" ? <div className="advisor-view-layout"><div className="advisor-view-main">{children}</div><AdvisorGuide {...getAdvisorGuide(active)} /></div> : children}
       </section>
     </main>
   );
