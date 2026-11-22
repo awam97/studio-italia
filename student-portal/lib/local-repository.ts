@@ -1135,7 +1135,10 @@ export async function getUserNotifications(userId: string) {
 }
 
 export async function getUnreadMessageCount(userId: string) {
-  if (process.env.NODE_ENV === "production") return prisma.messageRead.count({ where: { userId, readAt: null } });
+  if (process.env.NODE_ENV === "production") {
+    try { return await prisma.messageRead.count({ where: { userId, readAt: null } }); }
+    catch { return prisma.message.count({ where: { recipientId: userId, readAt: null } }); }
+  }
   const data = await readLocalData();
   return data.messages.filter((message) => message.recipientId === userId && !message.read).length;
 }
@@ -1233,7 +1236,7 @@ export async function sendApplicationMessage(input: { senderId: string; role: Lo
     const recipientId = input.role === "student" ? application.advisorId : application.studentId;
     const message = await prisma.message.create({ data: { applicationId: application.id, senderId: input.senderId, recipientId, body: input.body }, include: { sender: true } });
     const participants = await prisma.user.findMany({ where: { OR: [{ id: application.studentId }, { id: application.advisorId }, { role: "IT_ADMIN" }] }, select: { id: true } });
-    await prisma.messageRead.createMany({ data: participants.map((participant) => ({ messageId: message.id, userId: participant.id, readAt: participant.id === input.senderId ? new Date() : null })) });
+    try { await prisma.messageRead.createMany({ data: participants.map((participant) => ({ messageId: message.id, userId: participant.id, readAt: participant.id === input.senderId ? new Date() : null })) }); } catch { /* Keep message delivery working while an older database finishes migrating. */ }
     await prisma.notification.create({ data: { userId: recipientId, title: "New portal message", message: input.role === "student" ? "A student sent you a new message." : "Your advisor sent you a new message.", relatedType: "Message", relatedId: message.id } });
     await prisma.auditLog.create({ data: { actorId: input.senderId, action: "MESSAGE_SENT", entity: "Message", entityId: message.id } });
     return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: false, createdAt: message.createdAt.toISOString() };
@@ -1260,7 +1263,7 @@ export async function markMessageRead(messageId: string, userId: string) {
     const message = await prisma.message.findFirst({ where: { id: messageId }, include: { sender: true } });
     if (!message) return null;
     const updated = await prisma.$transaction(async (tx) => {
-      await tx.messageRead.upsert({ where: { messageId_userId: { messageId: message.id, userId } }, create: { messageId: message.id, userId, readAt: new Date() }, update: { readAt: new Date() } });
+      try { await tx.messageRead.upsert({ where: { messageId_userId: { messageId: message.id, userId } }, create: { messageId: message.id, userId, readAt: new Date() }, update: { readAt: new Date() } }); } catch { /* Fall back to the legacy message read state. */ }
       await tx.notification.updateMany({ where: { userId, relatedType: "Message", relatedId: message.id, readAt: null }, data: { readAt: new Date() } });
       return tx.message.update({ where: { id: message.id }, data: { readAt: new Date() } });
     });
