@@ -18,11 +18,6 @@ export async function POST(request: Request) {
   try { body = (await request.json()) as { body?: string; applicationId?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
   if (typeof body.body !== "string" || body.body.trim().length < 1 || body.body.trim().length > 2000) return NextResponse.json({ error: "Message must contain between 1 and 2000 characters" }, { status: 400 });
   if (body.applicationId !== undefined && (typeof body.applicationId !== "string" || body.applicationId.length > 100)) return NextResponse.json({ error: "Invalid application" }, { status: 400 });
-  try {
-    const message = await sendApplicationMessage({ senderId: session.userId, role: session.role, applicationId: body.applicationId, body: body.body.trim() });
-    return message ? NextResponse.json({ message }, { status: 201 }) : NextResponse.json({ error: "Conversation not found" }, { status: 404 });
-  } catch (error) {
-    console.error("Message send failed", error);
-    return NextResponse.json({ error: "Message service is temporarily unavailable. Please try again." }, { status: 503 });
-  }
+  const message = await sendApplicationMessage({ senderId: session.userId, role: session.role, applicationId: body.applicationId, body: body.body.trim() });
+  return message ? NextResponse.json({ message }, { status: 201 }) : NextResponse.json({ error: "Conversation not found" }, { status: 404 });
 }
