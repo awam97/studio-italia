@@ -1,0 +1,1 @@
+export const DOCUMENT_TYPES = ["Passport copy", "Diploma or degree certificate", "Transcript of records", "Language certificate", "Proof of funds", "Visa document", "Accommodation document"] as const;
