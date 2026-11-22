@@ -81,6 +81,7 @@ model User {
   auditLogs      AuditLog[]
   sentMessages   Message[]      @relation("SentMessages")
   receivedMessages Message[]    @relation("ReceivedMessages")
+  messageReads     MessageRead[]
 
   @@index([assignedAdvisorId])
 }
@@ -234,9 +235,21 @@ model Message {
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   sender        User        @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   recipient     User        @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  reads         MessageRead[]
 
   @@index([applicationId, createdAt])
   @@index([recipientId, readAt])
+}
+
+model MessageRead {
+  messageId String
+  userId    String
+  readAt    DateTime?
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId, readAt])
 }
 
 model AuditLog {
