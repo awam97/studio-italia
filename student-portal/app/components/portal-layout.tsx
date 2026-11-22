@@ -14,6 +14,7 @@ type LayoutApplication = { id: string; title: string; status: string; progress: 
 const studentNavigation = [
   ["Overview", "/student", "⌂"],
   ["Applications", "/student/applications", "▤"],
+  ["Study destinations", "/student/destinations", "⌖"],
   ["My journey", "/student/journey", "◌"],
   ["Documents", "/student/documents", "▣"],
   ["Appointments", "/student/appointments", "◷"],
@@ -24,6 +25,7 @@ const studentNavigation = [
 const advisorNavigation = [
   ["Overview", "/advisor", "⌂"],
   ["Students", "/advisor/students", "♙"],
+  ["Study destinations", "/advisor/destinations", "⌖"],
   ["Phases", "/advisor/phases", "◒"],
   ["Payments", "/advisor/payments", "€"],
   ["Documents", "/advisor/documents", "▣"],
