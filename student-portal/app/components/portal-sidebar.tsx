@@ -59,6 +59,7 @@ export default function PortalSidebar({ home, title, active, navigation, counts,
         if (typeof result.count === "number") setUnreadMessages(result.count);
       } catch { /* Keep the server-rendered count when polling is unavailable. */ }
     };
+    void refreshUnreadMessages();
     const interval = window.setInterval(refreshUnreadMessages, 3000);
     return () => { activeRequest = false; window.clearInterval(interval); };
   }, []);
