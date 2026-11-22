@@ -1,4 +1,5 @@
 import LoginForm from "./login-form";
+import GoogleAuthButton from "../components/google-auth-button";
 
 export default function LoginPage() {
   return (
@@ -10,6 +11,8 @@ export default function LoginPage() {
         <h1>Welcome back</h1>
         <p>Sign in to continue your application journey.</p>
         <LoginForm />
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleAuthButton mode="login" />
         <p className="auth-switch">New student? <a href="/register">Create an account</a></p>
         {process.env.NODE_ENV !== "production" ? <div className="demo-help">
           <strong>Development demo accounts</strong>
