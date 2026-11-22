@@ -62,7 +62,7 @@ export default function MessageThread({ initialMessages, currentUserId, particip
   }, [applicationId, showToast]);
 
   useEffect(() => {
-    const unread = initialMessages.filter((message) => message.recipientId === currentUserId && !message.read);
+    const unread = initialMessages.filter((message) => message.senderId !== currentUserId);
     if (!unread.length) return;
     void Promise.all(unread.map((message) => fetch(`/api/messages/${message.id}`, { method: "PATCH" })));
     setMessages((current) => current.map((message) => unread.some((item) => item.id === message.id) ? { ...message, read: true } : message));
