@@ -27,7 +27,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:path*\\.(png|jpg|jpeg|webp|svg|ico)",
+        source: "/Studio-in-Italia-White.png",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/historical-university-courtyard.png",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
