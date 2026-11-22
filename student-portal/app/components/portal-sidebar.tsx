@@ -47,6 +47,23 @@ function SidebarContent({ home, title, active, navigation, counts, applications 
 
 export default function PortalSidebar({ home, title, active, navigation, counts, applications, applicationId }: PortalSidebarProps) {
   const [open, setOpen] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(counts.Messages ?? 0);
+
+  useEffect(() => {
+    let activeRequest = true;
+    const refreshUnreadMessages = async () => {
+      try {
+        const response = await fetch("/api/messages/unread-count", { cache: "no-store" });
+        if (!response.ok || !activeRequest) return;
+        const result = await response.json() as { count?: number };
+        if (typeof result.count === "number") setUnreadMessages(result.count);
+      } catch { /* Keep the server-rendered count when polling is unavailable. */ }
+    };
+    const interval = window.setInterval(refreshUnreadMessages, 3000);
+    return () => { activeRequest = false; window.clearInterval(interval); };
+  }, []);
+
+  const liveCounts = { ...counts, Messages: unreadMessages };
 
   useEffect(() => {
     if (!open) return;
@@ -64,12 +81,12 @@ export default function PortalSidebar({ home, title, active, navigation, counts,
 
   return <>
     <aside className="portal-sidebar portal-sidebar-desktop">
-      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} applications={applications} applicationId={applicationId} />
+      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={liveCounts} applications={applications} applicationId={applicationId} />
     </aside>
     <button className="mobile-menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-portal-navigation" onClick={() => setOpen((current) => !current)}><span aria-hidden="true">{open ? "×" : "☰"}</span></button>
     <button className={`mobile-sidebar-backdrop ${open ? "is-visible" : ""}`} type="button" aria-label="Close navigation" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} />
     <aside id="mobile-portal-navigation" className={`portal-sidebar portal-sidebar-mobile ${open ? "is-open" : ""}`} aria-label={`${title} mobile navigation`} aria-hidden={!open}>
-      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={counts} applications={applications} applicationId={applicationId} onNavigate={() => setOpen(false)} />
+      <SidebarContent home={home} title={title} active={active} navigation={navigation} counts={liveCounts} applications={applications} applicationId={applicationId} onNavigate={() => setOpen(false)} />
     </aside>
   </>;
 }
