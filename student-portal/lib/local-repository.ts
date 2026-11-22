@@ -1237,8 +1237,8 @@ export async function sendApplicationMessage(input: { senderId: string; role: Lo
     const message = await prisma.message.create({ data: { applicationId: application.id, senderId: input.senderId, recipientId, body: input.body }, include: { sender: true } });
     const participants = await prisma.user.findMany({ where: { OR: [{ id: application.studentId }, { id: application.advisorId }, { role: "IT_ADMIN" }] }, select: { id: true } });
     try { await prisma.messageRead.createMany({ data: participants.map((participant) => ({ messageId: message.id, userId: participant.id, readAt: participant.id === input.senderId ? new Date() : null })) }); } catch { /* Keep message delivery working while an older database finishes migrating. */ }
-    await prisma.notification.create({ data: { userId: recipientId, title: "New portal message", message: input.role === "student" ? "A student sent you a new message." : "Your advisor sent you a new message.", relatedType: "Message", relatedId: message.id } });
-    await prisma.auditLog.create({ data: { actorId: input.senderId, action: "MESSAGE_SENT", entity: "Message", entityId: message.id } });
+    try { await prisma.notification.create({ data: { userId: recipientId, title: "New portal message", message: input.role === "student" ? "A student sent you a new message." : "Your advisor sent you a new message.", relatedType: "Message", relatedId: message.id } }); } catch { /* Message delivery must not fail because notification storage is unavailable. */ }
+    try { await prisma.auditLog.create({ data: { actorId: input.senderId, action: "MESSAGE_SENT", entity: "Message", entityId: message.id } }); } catch { /* Audit logging is best effort after delivery. */ }
     return { id: message.id, applicationId: message.applicationId, senderId: message.senderId, senderName: message.sender.name, senderRole: message.sender.role === "STUDENT" ? "student" : "advisor_admin", recipientId: message.recipientId, body: message.body, read: false, createdAt: message.createdAt.toISOString() };
   }
   const data = await readLocalData();
