@@ -1172,7 +1172,7 @@ export async function getStudentMessages(studentId: string, applicationId?: stri
   return data.messages.filter((message) => (message.senderId === studentId && message.recipientId === advisorId) || (message.senderId === advisorId && message.recipientId === studentId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data));
 }
 
-export type AdvisorConversation = { studentId: string; applicationId: string; applicationCount: number; student: { id: string; name: string; email: string; hasPhoto: boolean }; messages: PortalMessage[] };
+export type AdvisorConversation = { studentId: string; applicationId: string; applicationCount: number; student: { id: string; name: string; email: string; hasPhoto: boolean }; advisor?: { id: string; name: string; email: string; hasPhoto: boolean }; messages: PortalMessage[] };
 
 function mergeAdminConversations(items: AdvisorConversation[]): AdvisorConversation[] {
   const grouped = new Map<string, AdvisorConversation>();
@@ -1210,15 +1210,16 @@ export async function getAdvisorConversations(advisorId: string): Promise<Adviso
 
 export async function getAdminConversations(): Promise<AdvisorConversation[]> {
   if (process.env.NODE_ENV === "production") {
-    const applications = await prisma.application.findMany({ where: { advisorId: { not: null } }, include: { student: true }, orderBy: { updatedAt: "desc" } });
+    const applications = await prisma.application.findMany({ where: { advisorId: { not: null } }, include: { student: true, advisor: true }, orderBy: { updatedAt: "desc" } });
     const applicationIds = applications.map((application) => application.id);
     const messages = applicationIds.length ? await prisma.message.findMany({ where: { applicationId: { in: applicationIds } }, include: { sender: true }, orderBy: { createdAt: "asc" } }) : [];
-    return mergeAdminConversations(sortConversationsByActivity(applications.map((application) => ({ studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: application.updatedAt.toISOString(), student: { id: application.student.id, name: application.student.name, email: application.student.email, hasPhoto: Boolean(application.student.avatarStorageKey) }, messages: messages.filter((message) => message.applicationId === application.id).map(mapPrismaMessage) }))).map(({ updatedAt: _updatedAt, ...conversation }) => conversation));
+    return mergeAdminConversations(sortConversationsByActivity(applications.map((application) => ({ studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: application.updatedAt.toISOString(), student: { id: application.student.id, name: application.student.name, email: application.student.email, hasPhoto: Boolean(application.student.avatarStorageKey) }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email, hasPhoto: Boolean(application.advisor.avatarStorageKey) } : undefined, messages: messages.filter((message) => message.applicationId === application.id).map(mapPrismaMessage) }))).map(({ updatedAt: _updatedAt, ...conversation }) => conversation));
   }
   const data = await readLocalData();
   return mergeAdminConversations(sortConversationsByActivity(data.applications.filter((application) => application.advisorId).map((application) => {
     const student = data.users.find((user) => user.id === application.studentId);
-    return { studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: "", student: { id: application.studentId, name: student?.name ?? "Student", email: student?.email ?? "", hasPhoto: Boolean(student?.avatarStorageKey) }, messages: data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
+    const advisor = data.users.find((user) => user.id === application.advisorId);
+    return { studentId: application.studentId, applicationId: application.id, applicationCount: 1, updatedAt: "", student: { id: application.studentId, name: student?.name ?? "Student", email: student?.email ?? "", hasPhoto: Boolean(student?.avatarStorageKey) }, advisor: advisor ? { id: advisor.id, name: advisor.name, email: advisor.email, hasPhoto: Boolean(advisor.avatarStorageKey) } : undefined, messages: data.messages.filter((message) => message.applicationId === application.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((message) => mapLocalMessage(message, data)) };
   })).map(({ updatedAt: _updatedAt, ...conversation }) => conversation));
 }
 
