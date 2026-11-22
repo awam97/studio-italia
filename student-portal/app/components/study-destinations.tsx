@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 
-const regions = [
+type StudyRegion = { id: string; name: string; city: string; universities: readonly string[]; scholarship: string; note: string };
+
+const regions: readonly StudyRegion[] = [
   { id: "lombardy", name: "Lombardy", city: "Milan", universities: ["Politecnico di Milano", "University of Milan"], scholarship: "DSU Lombardia", note: "Support may include tuition relief, meals, and accommodation." },
   { id: "lazio", name: "Lazio", city: "Rome", universities: ["Sapienza University of Rome", "University of Rome Tor Vergata"], scholarship: "DiSCo Lazio", note: "Regional right-to-study calls cover eligible universities in Lazio." },
   { id: "emilia", name: "Emilia-Romagna", city: "Bologna", universities: ["University of Bologna", "University of Modena and Reggio Emilia"], scholarship: "ER.GO", note: "ER.GO supports students across Emilia-Romagna universities." },
