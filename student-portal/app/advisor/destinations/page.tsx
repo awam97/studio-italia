@@ -1,5 +1,5 @@
 import PortalLayout from "../../components/portal-layout";
-import StudyDestinations from "../../components/study-destinations";
+import StudyDestinations from "../../components/interactive-study-destinations";
 import { getLocalUser } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 
