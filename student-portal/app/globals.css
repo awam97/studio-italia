@@ -599,3 +599,26 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 .smtp-test { align-items: end; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 18px; }
 .smtp-test label { color: var(--ink); display: grid; flex: 1; font-size: 11px; font-weight: 700; gap: 6px; min-width: 220px; }
 .smtp-test input { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; padding: 10px 11px; }
+
+/* Study destinations: every MUR university */
+.destinations-map-note { color: var(--muted); font-size: 10px; line-height: 1.5; margin: 6px 0 0; text-align: center; }
+.italy-city-pin { cursor: default; fill: var(--orange); fill-opacity: .55; stroke: #fff; stroke-width: 1; }
+.university-search { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+.university-search label { display: grid; gap: 6px; }
+.university-search label span { color: var(--orange); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.university-search input { border: 1px solid var(--line); border-radius: 7px; font: inherit; font-size: 12px; padding: 9px 10px; width: 100%; }
+.university-search-results { border: 1px solid var(--line); border-radius: 7px; display: grid; margin-top: 6px; max-height: 240px; overflow-y: auto; }
+.university-search-results button { background: #fff; border: 0; border-bottom: 1px solid #eef2f4; cursor: pointer; display: grid; font: inherit; gap: 2px; padding: 8px 10px; text-align: left; }
+.university-search-results button:hover { background: #fff5ed; }
+.university-search-results strong { color: var(--ink); font-size: 11px; }
+.university-search-results small { color: var(--muted); font-size: 10px; }
+.university-search-results p { color: var(--muted); font-size: 11px; margin: 0; padding: 10px; }
+.destination-city { margin-top: 14px; }
+.destination-city h3 { align-items: center; display: flex; font-size: 13px; gap: 8px; margin: 0 0 2px; }
+.destination-city h3 span { background: #f1f5f7; border-radius: 999px; color: #55758b; font-size: 10px; padding: 2px 8px; }
+.destination-university div { display: grid; gap: 3px; }
+.destination-block .university-type { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0; }
+.destination-block .university-type-private { color: #4d7caf; }
+.destination-block .university-type-online { color: #8a63b8; }
+.destinations-source { border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.5; margin: 22px 0 0; padding-top: 12px; }
+.destinations-source a { color: #4d7caf; }

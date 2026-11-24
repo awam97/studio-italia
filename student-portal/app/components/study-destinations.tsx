@@ -1,33 +1,46 @@
-"use client";
+import { ITALIAN_UNIVERSITIES, ITALIAN_UNIVERSITY_CITIES, type ItalianUniversity } from "../../lib/italian-universities";
 
-import { useState } from "react";
-
-type StudyRegion = { id: string; name: string; city: string; lat: number; lng: number; universities: readonly string[]; scholarship: string; note: string };
-
-export const regions: readonly StudyRegion[] = [
-  { id: "lombardy", name: "Lombardy", city: "Milan", lat: 45.4642, lng: 9.19, universities: ["Politecnico di Milano", "University of Milan"], scholarship: "DSU Lombardia", note: "Support may include tuition relief, meals, and accommodation." },
-  { id: "lazio", name: "Lazio", city: "Rome", lat: 41.9028, lng: 12.4964, universities: ["Sapienza University of Rome", "University of Rome Tor Vergata"], scholarship: "DiSCo Lazio", note: "Regional right-to-study calls cover eligible universities in Lazio." },
-  { id: "emilia", name: "Emilia-Romagna", city: "Bologna", lat: 44.4949, lng: 11.3426, universities: ["University of Bologna", "University of Modena and Reggio Emilia"], scholarship: "ER.GO", note: "ER.GO supports students across Emilia-Romagna universities." },
-  { id: "tuscany", name: "Tuscany", city: "Pisa", lat: 43.7228, lng: 10.4017, universities: ["University of Pisa", "University of Florence"], scholarship: "DSU Toscana", note: "Check the annual DSU Toscana call for income and merit requirements." },
-  { id: "veneto", name: "Veneto", city: "Padua", lat: 45.4064, lng: 11.8768, universities: ["University of Padua", "Ca' Foscari University of Venice"], scholarship: "ESU Veneto", note: "ESU services include regional scholarship and student support options." },
-  { id: "abruzzo", name: "Abruzzo", city: "L'Aquila", lat: 42.3498, lng: 13.3995, universities: ["University of L'Aquila", "University of Teramo"], scholarship: "Regional DSU Abruzzo", note: "Check the regional call for the universities and benefits covered." },
-  { id: "basilicata", name: "Basilicata", city: "Potenza", lat: 40.6404, lng: 15.8056, universities: ["University of Basilicata"], scholarship: "ARDSU Basilicata", note: "Regional right-to-study benefits depend on the annual call." },
-  { id: "calabria", name: "Calabria", city: "Cosenza", lat: 39.2983, lng: 16.2536, universities: ["University of Calabria", "Mediterranea University of Reggio Calabria"], scholarship: "Regional DSU Calabria", note: "Review the regional call and university-specific procedures." },
-  { id: "campania", name: "Campania", city: "Naples", lat: 40.8518, lng: 14.2681, universities: ["University of Naples Federico II", "University of Salerno"], scholarship: "ADISURC", note: "ADISURC publishes benefits and deadlines for Campania students." },
-  { id: "friuli", name: "Friuli-Venezia Giulia", city: "Trieste", lat: 45.6495, lng: 13.7768, universities: ["University of Trieste", "University of Udine"], scholarship: "ARDiS FVG", note: "ARDiS manages regional right-to-study services." },
-  { id: "liguria", name: "Liguria", city: "Genoa", lat: 44.4056, lng: 8.9463, universities: ["University of Genoa"], scholarship: "ALiSEO", note: "ALiSEO provides regional scholarships, housing, and meals." },
-  { id: "marche", name: "Marche", city: "Ancona", lat: 43.6158, lng: 13.5189, universities: ["Marche Polytechnic University", "University of Urbino Carlo Bo"], scholarship: "ERDIS Marche", note: "ERDIS supports eligible students enrolled in Marche institutions." },
-  { id: "molise", name: "Molise", city: "Campobasso", lat: 41.5603, lng: 14.6627, universities: ["University of Molise"], scholarship: "Regional DSU Molise", note: "Check the current regional announcement for eligible benefits." },
-  { id: "piedmont", name: "Piedmont", city: "Turin", lat: 45.0703, lng: 7.6869, universities: ["Politecnico di Torino", "University of Turin"], scholarship: "EDISU Piemonte", note: "EDISU Piemonte manages scholarships and student services." },
-  { id: "puglia", name: "Apulia", city: "Bari", lat: 41.1171, lng: 16.8719, universities: ["University of Bari Aldo Moro", "Politecnico di Bari"], scholarship: "ADISU Puglia", note: "ADISU Puglia publishes the regional scholarship call." },
-  { id: "sardinia", name: "Sardinia", city: "Cagliari", lat: 39.2238, lng: 9.1217, universities: ["University of Cagliari", "University of Sassari"], scholarship: "ERSU Sardegna", note: "ERSU Sardegna supports eligible students across the island." },
-  { id: "sicily", name: "Sicily", city: "Palermo", lat: 38.1157, lng: 13.3615, universities: ["University of Palermo", "University of Catania"], scholarship: "ERSU Sicilia", note: "Sicily has regional ERSU offices serving different university areas." },
-  { id: "trentino", name: "Trentino-Alto Adige", city: "Trento", lat: 46.0748, lng: 11.1217, universities: ["University of Trento", "Free University of Bozen-Bolzano"], scholarship: "Opera Universitaria / regional offices", note: "Autonomous provinces manage their own right-to-study services." },
-  { id: "umbria", name: "Umbria", city: "Perugia", lat: 43.1107, lng: 12.3908, universities: ["University of Perugia"], scholarship: "ADiSU Umbria", note: "ADiSU Umbria publishes scholarship and accommodation calls." },
-  { id: "aosta", name: "Aosta Valley", city: "Aosta", lat: 45.7372, lng: 7.3201, universities: ["University of Aosta Valley"], scholarship: "Aosta Valley regional office", note: "Verify the current regional support announcement." },
+// The 20 Italian regions with their regional right-to-study (DSU) authority. `murName` is the region name MUR uses,
+// which links each region to its universities in lib/italian-universities.ts. `city`/`lat`/`lng` place the region pin.
+const REGION_INFO = [
+  { id: "lombardy", name: "Lombardy", murName: "Lombardia", city: "Milan", lat: 45.4642, lng: 9.19, scholarship: "DSU Lombardia", note: "Support may include tuition relief, meals, and accommodation." },
+  { id: "lazio", name: "Lazio", murName: "Lazio", city: "Rome", lat: 41.9028, lng: 12.4964, scholarship: "DiSCo Lazio", note: "Regional right-to-study calls cover eligible universities in Lazio." },
+  { id: "emilia", name: "Emilia-Romagna", murName: "Emilia-Romagna", city: "Bologna", lat: 44.4949, lng: 11.3426, scholarship: "ER.GO", note: "ER.GO supports students across Emilia-Romagna universities." },
+  { id: "tuscany", name: "Tuscany", murName: "Toscana", city: "Pisa", lat: 43.7228, lng: 10.4017, scholarship: "DSU Toscana", note: "Check the annual DSU Toscana call for income and merit requirements." },
+  { id: "veneto", name: "Veneto", murName: "Veneto", city: "Padua", lat: 45.4064, lng: 11.8768, scholarship: "ESU Veneto", note: "ESU services include regional scholarship and student support options." },
+  { id: "abruzzo", name: "Abruzzo", murName: "Abruzzo", city: "L'Aquila", lat: 42.3498, lng: 13.3995, scholarship: "Regional DSU Abruzzo", note: "Check the regional call for the universities and benefits covered." },
+  { id: "basilicata", name: "Basilicata", murName: "Basilicata", city: "Potenza", lat: 40.6404, lng: 15.8056, scholarship: "ARDSU Basilicata", note: "Regional right-to-study benefits depend on the annual call." },
+  { id: "calabria", name: "Calabria", murName: "Calabria", city: "Cosenza", lat: 39.2983, lng: 16.2536, scholarship: "Regional DSU Calabria", note: "Review the regional call and university-specific procedures." },
+  { id: "campania", name: "Campania", murName: "Campania", city: "Naples", lat: 40.8518, lng: 14.2681, scholarship: "ADISURC", note: "ADISURC publishes benefits and deadlines for Campania students." },
+  { id: "friuli", name: "Friuli-Venezia Giulia", murName: "Friuli-Venezia Giulia", city: "Trieste", lat: 45.6495, lng: 13.7768, scholarship: "ARDiS FVG", note: "ARDiS manages regional right-to-study services." },
+  { id: "liguria", name: "Liguria", murName: "Liguria", city: "Genoa", lat: 44.4056, lng: 8.9463, scholarship: "ALiSEO", note: "ALiSEO provides regional scholarships, housing, and meals." },
+  { id: "marche", name: "Marche", murName: "Marche", city: "Ancona", lat: 43.6158, lng: 13.5189, scholarship: "ERDIS Marche", note: "ERDIS supports eligible students enrolled in Marche institutions." },
+  { id: "molise", name: "Molise", murName: "Molise", city: "Campobasso", lat: 41.5603, lng: 14.6627, scholarship: "Regional DSU Molise", note: "Check the current regional announcement for eligible benefits." },
+  { id: "piedmont", name: "Piedmont", murName: "Piemonte", city: "Turin", lat: 45.0703, lng: 7.6869, scholarship: "EDISU Piemonte", note: "EDISU Piemonte manages scholarships and student services." },
+  { id: "puglia", name: "Apulia", murName: "Puglia", city: "Bari", lat: 41.1171, lng: 16.8719, scholarship: "ADISU Puglia", note: "ADISU Puglia publishes the regional scholarship call." },
+  { id: "sardinia", name: "Sardinia", murName: "Sardegna", city: "Cagliari", lat: 39.2238, lng: 9.1217, scholarship: "ERSU Sardegna", note: "ERSU Sardegna supports eligible students across the island." },
+  { id: "sicily", name: "Sicily", murName: "Sicilia", city: "Palermo", lat: 38.1157, lng: 13.3615, scholarship: "ERSU Sicilia", note: "Sicily has regional ERSU offices serving different university areas." },
+  { id: "trentino", name: "Trentino-Alto Adige", murName: "Trentino-Alto Adige", city: "Trento", lat: 46.0748, lng: 11.1217, scholarship: "Opera Universitaria / regional offices", note: "Autonomous provinces manage their own right-to-study services." },
+  { id: "umbria", name: "Umbria", murName: "Umbria", city: "Perugia", lat: 43.1107, lng: 12.3908, scholarship: "ADiSU Umbria", note: "ADiSU Umbria publishes scholarship and accommodation calls." },
+  { id: "aosta", name: "Aosta Valley", murName: "Valle d'Aosta", city: "Aosta", lat: 45.7372, lng: 7.3201, scholarship: "Aosta Valley regional office", note: "Verify the current regional support announcement." },
 ] as const;
 
-export default function StudyDestinations({ advisor = false }: { advisor?: boolean }) {
-  const [selected, setSelected] = useState(regions[0]);
-  return <div className="destinations-workspace"><section className="portal-card destinations-map-card"><div className="card-heading"><div><span className="phase-eyebrow">EXPLORE ITALY</span><h2>Choose a study region</h2></div><span className="status-pill">{regions.length} regions</span></div><div className="italy-map" aria-label="Map of Italy by region"><img src="/italy-regions.svg" alt="Map of Italy divided into regions" /></div><div className="region-selector" aria-label="Italian regions">{regions.map((region) => <button className={selected.id === region.id ? "active" : ""} type="button" key={region.id} onClick={() => setSelected(region)}><span>{region.name}</span><small>{region.city}</small></button>)}</div></section><section className="portal-card destination-detail"><span className="phase-eyebrow">{selected.city.toUpperCase()} · {selected.name.toUpperCase()}</span><h2>{selected.name}</h2><p className="destination-intro">{advisor ? "Use this regional view to guide your student toward a suitable university and scholarship path." : "Explore universities and regional support options for your study plan."}</p><div className="destination-block"><small>UNIVERSITIES</small>{selected.universities.map((university) => <div className="destination-university" key={university}><span>⌂</span><strong>{university}</strong></div>)}</div><div className="scholarship-block"><small>REGIONAL SCHOLARSHIP AUTHORITY</small><h3>{selected.scholarship}</h3><p>{selected.note}</p><a href="https://www.universitaly.it/it/borse-studio/enti-diritto-studio" target="_blank" rel="noreferrer">Check official scholarship information →</a></div></section></div>;
+export type StudyCity = { name: string; lat: number; lng: number; universities: readonly ItalianUniversity[] };
+export type StudyRegion = (typeof REGION_INFO)[number] & { universities: readonly ItalianUniversity[]; cities: readonly StudyCity[] };
+
+function citiesFor(universities: readonly ItalianUniversity[]): StudyCity[] {
+  const byCity = new Map<string, ItalianUniversity[]>();
+  for (const university of universities) byCity.set(university.city, [...(byCity.get(university.city) ?? []), university]);
+  return [...byCity.entries()]
+    .map(([name, list]) => ({ name, ...ITALIAN_UNIVERSITY_CITIES[name], universities: list }))
+    .sort((a, b) => b.universities.length - a.universities.length || a.name.localeCompare(b.name));
 }
+
+export const regions: readonly StudyRegion[] = REGION_INFO.map((region) => {
+  const universities = ITALIAN_UNIVERSITIES.filter((university) => university.region === region.murName);
+  return { ...region, universities, cities: citiesFor(universities) };
+});
+
+// Every MUR university must belong to one of the regions above, so none is left off the destinations map.
+const unmapped = ITALIAN_UNIVERSITIES.filter((university) => !REGION_INFO.some((region) => region.murName === university.region) || !ITALIAN_UNIVERSITY_CITIES[university.city]);
+if (unmapped.length) throw new Error(`Universities missing a destinations region or city: ${unmapped.map((university) => university.name).join(", ")}`);
