@@ -10,7 +10,7 @@ const localSessionSecret = "local-development-session-secret-change-before-launc
 
 type SessionPayload = { userId: string; role: Role; expiresAt: number };
 
-function getSessionSecret() {
+export function getSessionSecret() {
   const configuredSecret = process.env.SESSION_SECRET;
   if (process.env.NODE_ENV === "production") {
     if (!configuredSecret || configuredSecret.length < 32 || configuredSecret.includes("replace-with")) throw new Error("SESSION_SECRET is not configured for production");
@@ -52,18 +52,33 @@ export async function getSession(): Promise<SessionPayload | null> {
   return token ? decode(token) : null;
 }
 
-export async function getAuthenticatedSession(): Promise<SessionPayload | null> {
+export type AuthenticatedSession = SessionPayload & { mustChangePassword: boolean };
+
+export async function getAuthenticatedSession(): Promise<AuthenticatedSession | null> {
   const session = await getSession();
-  if (!session || process.env.NODE_ENV !== "production") return session;
-  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true } });
+  if (!session) return null;
+  if (process.env.NODE_ENV !== "production") {
+    const { readLocalData } = await import("./local-repository");
+    const user = (await readLocalData()).users.find((item) => item.id === session.userId);
+    return { ...session, mustChangePassword: Boolean(user?.mustChangePassword) };
+  }
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true, mustChangePassword: true } });
   const currentRole = user?.role === "STUDENT" ? "student" : user?.role === "ADVISOR_ADMIN" ? "advisor_admin" : user?.role === "IT_ADMIN" ? "it_admin" : null;
-  return currentRole === session.role ? session : null;
+  return user && currentRole === session.role ? { ...session, mustChangePassword: user.mustChangePassword } : null;
 }
 
-export async function requireSession(expectedRole?: Role): Promise<SessionPayload> {
+// Accounts created with a temporary password (by an advisor or IT admin) must
+// choose their own password before they can use the portal. Pass
+// allowPasswordChange only from the change-password page and its API.
+export async function requireSession(expectedRole?: Role, options: { allowPasswordChange?: boolean } = {}): Promise<AuthenticatedSession> {
   const session = await getAuthenticatedSession();
   if (!session || (expectedRole && session.role !== expectedRole)) redirect("/login");
+  if (session.mustChangePassword && !options.allowPasswordChange) redirect("/change-password");
   return session;
+}
+
+export function getHomePath(role: Role) {
+  return role === "student" ? "/student" : role === "it_admin" ? "/it-admin" : "/advisor";
 }
 
 export const sessionCookie = {

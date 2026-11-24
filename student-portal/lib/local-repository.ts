@@ -37,7 +37,7 @@ export type PortalMessage = {
 };
 
 export type LocalData = {
-  users: Array<PortalUser & { passwordHash?: string }>;
+  users: Array<PortalUser & { passwordHash?: string; mustChangePassword?: boolean }>;
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
@@ -48,6 +48,8 @@ export type LocalData = {
   payments: Array<{ id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: "REQUIRES_PAYMENT" | "PROCESSING" | "PAID" | "FAILED" | "REFUNDED"; providerRef?: string; advisorNote?: string; createdAt: string; paidAt?: string }>;
   messages: Array<{ id: string; applicationId: string; senderId: string; recipientId: string; body: string; read: boolean; createdAt: string }>;
   auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
+  settings?: Record<string, string>;
+  passwordResetTokens?: Array<{ id: string; userId: string; tokenHash: string; expiresAt: string; usedAt?: string; createdAt: string }>;
 };
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
@@ -118,15 +120,28 @@ function normalizeLocalPhaseState(data: LocalData) {
   }
 }
 
+// Remembers which notifications existed when a copy of the local data was read,
+// so saveLocalData can email only the notifications that copy added.
+const loadedNotificationIds = new WeakMap<LocalData, Set<string>>();
+
 export async function readLocalData(): Promise<LocalData> {
   const contents = await readFile(dataFile, "utf8");
   const data = JSON.parse(contents) as LocalData;
   normalizeLocalPhaseState(data);
+  loadedNotificationIds.set(data, new Set(data.notifications.map((notification) => notification.id)));
   return data;
 }
 
 export async function saveLocalData(data: LocalData): Promise<void> {
   await writeFile(dataFile, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  const known = loadedNotificationIds.get(data);
+  if (!known) return;
+  const added = data.notifications.filter((notification) => !known.has(notification.id));
+  added.forEach((notification) => known.add(notification.id));
+  if (added.length) {
+    const { scheduleNotificationEmails } = await import("./notification-email");
+    scheduleNotificationEmails(added.map(({ userId, title, message, relatedType }) => ({ userId, title, message, relatedType })));
+  }
 }
 
 export async function getStudentOverview(studentId: string, requestedApplicationId?: string) {
@@ -422,7 +437,7 @@ export async function createStudentAccount(input: NewStudentAccount) {
   if (process.env.NODE_ENV === "production") {
     try {
       const user = await prisma.$transaction(async (tx) => {
-        const created = await tx.user.create({ data: { name: input.name, email, passwordHash, role: "STUDENT", assignedAdvisorId: input.assignedAdvisorId ?? null }, select: { id: true, name: true, email: true } });
+        const created = await tx.user.create({ data: { name: input.name, email, passwordHash, role: "STUDENT", assignedAdvisorId: input.assignedAdvisorId ?? null, mustChangePassword: Boolean(input.assignedAdvisorId) }, select: { id: true, name: true, email: true } });
         await tx.notification.create({ data: { userId: created.id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard." } });
         await tx.auditLog.create({ data: { actorId: input.assignedAdvisorId ?? created.id, action: actorLabel, entity: "User", entityId: created.id } });
         return created;
@@ -436,7 +451,7 @@ export async function createStudentAccount(input: NewStudentAccount) {
   const data = await readLocalData();
   if (data.users.some((user) => user.email.toLowerCase() === email)) return { error: "EMAIL_TAKEN" as const };
   const id = `student-${randomUUID()}`;
-  data.users.push({ id, name: input.name, email, role: "student", passwordHash, ...(input.assignedAdvisorId ? { assignedAdvisorId: input.assignedAdvisorId } : {}) });
+  data.users.push({ id, name: input.name, email, role: "student", passwordHash, ...(input.assignedAdvisorId ? { assignedAdvisorId: input.assignedAdvisorId, mustChangePassword: true } : {}) });
   data.notifications.push({ id: `notification-${randomUUID()}`, userId: id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard.", read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: input.assignedAdvisorId ?? id, action: actorLabel, entity: "User", entityId: id, createdAt: new Date().toISOString() });
   await saveLocalData(data);

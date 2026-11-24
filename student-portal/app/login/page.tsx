@@ -11,6 +11,7 @@ export default function LoginPage() {
         <h1>Welcome back</h1>
         <p>Sign in to continue your application journey.</p>
         <LoginForm />
+        <p className="auth-forgot"><a href="/forgot-password">Forgot password?</a></p>
         <div className="auth-divider"><span>or</span></div>
         <GoogleAuthButton mode="login" />
         <p className="auth-switch">New student? <a href="/register">Create an account</a></p>
