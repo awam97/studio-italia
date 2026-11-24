@@ -2,29 +2,29 @@
 
 import { useState } from "react";
 
-type StudyRegion = { id: string; name: string; city: string; universities: readonly string[]; scholarship: string; note: string };
+type StudyRegion = { id: string; name: string; city: string; lat: number; lng: number; universities: readonly string[]; scholarship: string; note: string };
 
 export const regions: readonly StudyRegion[] = [
-  { id: "lombardy", name: "Lombardy", city: "Milan", universities: ["Politecnico di Milano", "University of Milan"], scholarship: "DSU Lombardia", note: "Support may include tuition relief, meals, and accommodation." },
-  { id: "lazio", name: "Lazio", city: "Rome", universities: ["Sapienza University of Rome", "University of Rome Tor Vergata"], scholarship: "DiSCo Lazio", note: "Regional right-to-study calls cover eligible universities in Lazio." },
-  { id: "emilia", name: "Emilia-Romagna", city: "Bologna", universities: ["University of Bologna", "University of Modena and Reggio Emilia"], scholarship: "ER.GO", note: "ER.GO supports students across Emilia-Romagna universities." },
-  { id: "tuscany", name: "Tuscany", city: "Pisa", universities: ["University of Pisa", "University of Florence"], scholarship: "DSU Toscana", note: "Check the annual DSU Toscana call for income and merit requirements." },
-  { id: "veneto", name: "Veneto", city: "Padua", universities: ["University of Padua", "Ca' Foscari University of Venice"], scholarship: "ESU Veneto", note: "ESU services include regional scholarship and student support options." },
-  { id: "abruzzo", name: "Abruzzo", city: "L'Aquila", universities: ["University of L'Aquila", "University of Teramo"], scholarship: "Regional DSU Abruzzo", note: "Check the regional call for the universities and benefits covered." },
-  { id: "basilicata", name: "Basilicata", city: "Potenza", universities: ["University of Basilicata"], scholarship: "ARDSU Basilicata", note: "Regional right-to-study benefits depend on the annual call." },
-  { id: "calabria", name: "Calabria", city: "Cosenza", universities: ["University of Calabria", "Mediterranea University of Reggio Calabria"], scholarship: "Regional DSU Calabria", note: "Review the regional call and university-specific procedures." },
-  { id: "campania", name: "Campania", city: "Naples", universities: ["University of Naples Federico II", "University of Salerno"], scholarship: "ADISURC", note: "ADISURC publishes benefits and deadlines for Campania students." },
-  { id: "friuli", name: "Friuli-Venezia Giulia", city: "Trieste", universities: ["University of Trieste", "University of Udine"], scholarship: "ARDiS FVG", note: "ARDiS manages regional right-to-study services." },
-  { id: "liguria", name: "Liguria", city: "Genoa", universities: ["University of Genoa"], scholarship: "ALiSEO", note: "ALiSEO provides regional scholarships, housing, and meals." },
-  { id: "marche", name: "Marche", city: "Ancona", universities: ["Marche Polytechnic University", "University of Urbino Carlo Bo"], scholarship: "ERDIS Marche", note: "ERDIS supports eligible students enrolled in Marche institutions." },
-  { id: "molise", name: "Molise", city: "Campobasso", universities: ["University of Molise"], scholarship: "Regional DSU Molise", note: "Check the current regional announcement for eligible benefits." },
-  { id: "piedmont", name: "Piedmont", city: "Turin", universities: ["Politecnico di Torino", "University of Turin"], scholarship: "EDISU Piemonte", note: "EDISU Piemonte manages scholarships and student services." },
-  { id: "puglia", name: "Apulia", city: "Bari", universities: ["University of Bari Aldo Moro", "Politecnico di Bari"], scholarship: "ADISU Puglia", note: "ADISU Puglia publishes the regional scholarship call." },
-  { id: "sardinia", name: "Sardinia", city: "Cagliari", universities: ["University of Cagliari", "University of Sassari"], scholarship: "ERSU Sardegna", note: "ERSU Sardegna supports eligible students across the island." },
-  { id: "sicily", name: "Sicily", city: "Palermo", universities: ["University of Palermo", "University of Catania"], scholarship: "ERSU Sicilia", note: "Sicily has regional ERSU offices serving different university areas." },
-  { id: "trentino", name: "Trentino-Alto Adige", city: "Trento", universities: ["University of Trento", "Free University of Bozen-Bolzano"], scholarship: "Opera Universitaria / regional offices", note: "Autonomous provinces manage their own right-to-study services." },
-  { id: "umbria", name: "Umbria", city: "Perugia", universities: ["University of Perugia"], scholarship: "ADiSU Umbria", note: "ADiSU Umbria publishes scholarship and accommodation calls." },
-  { id: "aosta", name: "Aosta Valley", city: "Aosta", universities: ["University of Aosta Valley"], scholarship: "Aosta Valley regional office", note: "Verify the current regional support announcement." },
+  { id: "lombardy", name: "Lombardy", city: "Milan", lat: 45.4642, lng: 9.19, universities: ["Politecnico di Milano", "University of Milan"], scholarship: "DSU Lombardia", note: "Support may include tuition relief, meals, and accommodation." },
+  { id: "lazio", name: "Lazio", city: "Rome", lat: 41.9028, lng: 12.4964, universities: ["Sapienza University of Rome", "University of Rome Tor Vergata"], scholarship: "DiSCo Lazio", note: "Regional right-to-study calls cover eligible universities in Lazio." },
+  { id: "emilia", name: "Emilia-Romagna", city: "Bologna", lat: 44.4949, lng: 11.3426, universities: ["University of Bologna", "University of Modena and Reggio Emilia"], scholarship: "ER.GO", note: "ER.GO supports students across Emilia-Romagna universities." },
+  { id: "tuscany", name: "Tuscany", city: "Pisa", lat: 43.7228, lng: 10.4017, universities: ["University of Pisa", "University of Florence"], scholarship: "DSU Toscana", note: "Check the annual DSU Toscana call for income and merit requirements." },
+  { id: "veneto", name: "Veneto", city: "Padua", lat: 45.4064, lng: 11.8768, universities: ["University of Padua", "Ca' Foscari University of Venice"], scholarship: "ESU Veneto", note: "ESU services include regional scholarship and student support options." },
+  { id: "abruzzo", name: "Abruzzo", city: "L'Aquila", lat: 42.3498, lng: 13.3995, universities: ["University of L'Aquila", "University of Teramo"], scholarship: "Regional DSU Abruzzo", note: "Check the regional call for the universities and benefits covered." },
+  { id: "basilicata", name: "Basilicata", city: "Potenza", lat: 40.6404, lng: 15.8056, universities: ["University of Basilicata"], scholarship: "ARDSU Basilicata", note: "Regional right-to-study benefits depend on the annual call." },
+  { id: "calabria", name: "Calabria", city: "Cosenza", lat: 39.2983, lng: 16.2536, universities: ["University of Calabria", "Mediterranea University of Reggio Calabria"], scholarship: "Regional DSU Calabria", note: "Review the regional call and university-specific procedures." },
+  { id: "campania", name: "Campania", city: "Naples", lat: 40.8518, lng: 14.2681, universities: ["University of Naples Federico II", "University of Salerno"], scholarship: "ADISURC", note: "ADISURC publishes benefits and deadlines for Campania students." },
+  { id: "friuli", name: "Friuli-Venezia Giulia", city: "Trieste", lat: 45.6495, lng: 13.7768, universities: ["University of Trieste", "University of Udine"], scholarship: "ARDiS FVG", note: "ARDiS manages regional right-to-study services." },
+  { id: "liguria", name: "Liguria", city: "Genoa", lat: 44.4056, lng: 8.9463, universities: ["University of Genoa"], scholarship: "ALiSEO", note: "ALiSEO provides regional scholarships, housing, and meals." },
+  { id: "marche", name: "Marche", city: "Ancona", lat: 43.6158, lng: 13.5189, universities: ["Marche Polytechnic University", "University of Urbino Carlo Bo"], scholarship: "ERDIS Marche", note: "ERDIS supports eligible students enrolled in Marche institutions." },
+  { id: "molise", name: "Molise", city: "Campobasso", lat: 41.5603, lng: 14.6627, universities: ["University of Molise"], scholarship: "Regional DSU Molise", note: "Check the current regional announcement for eligible benefits." },
+  { id: "piedmont", name: "Piedmont", city: "Turin", lat: 45.0703, lng: 7.6869, universities: ["Politecnico di Torino", "University of Turin"], scholarship: "EDISU Piemonte", note: "EDISU Piemonte manages scholarships and student services." },
+  { id: "puglia", name: "Apulia", city: "Bari", lat: 41.1171, lng: 16.8719, universities: ["University of Bari Aldo Moro", "Politecnico di Bari"], scholarship: "ADISU Puglia", note: "ADISU Puglia publishes the regional scholarship call." },
+  { id: "sardinia", name: "Sardinia", city: "Cagliari", lat: 39.2238, lng: 9.1217, universities: ["University of Cagliari", "University of Sassari"], scholarship: "ERSU Sardegna", note: "ERSU Sardegna supports eligible students across the island." },
+  { id: "sicily", name: "Sicily", city: "Palermo", lat: 38.1157, lng: 13.3615, universities: ["University of Palermo", "University of Catania"], scholarship: "ERSU Sicilia", note: "Sicily has regional ERSU offices serving different university areas." },
+  { id: "trentino", name: "Trentino-Alto Adige", city: "Trento", lat: 46.0748, lng: 11.1217, universities: ["University of Trento", "Free University of Bozen-Bolzano"], scholarship: "Opera Universitaria / regional offices", note: "Autonomous provinces manage their own right-to-study services." },
+  { id: "umbria", name: "Umbria", city: "Perugia", lat: 43.1107, lng: 12.3908, universities: ["University of Perugia"], scholarship: "ADiSU Umbria", note: "ADiSU Umbria publishes scholarship and accommodation calls." },
+  { id: "aosta", name: "Aosta Valley", city: "Aosta", lat: 45.7372, lng: 7.3201, universities: ["University of Aosta Valley"], scholarship: "Aosta Valley regional office", note: "Verify the current regional support announcement." },
 ] as const;
 
 export default function StudyDestinations({ advisor = false }: { advisor?: boolean }) {
