@@ -52,6 +52,17 @@ Without Stripe, the application can run as an onboarding pilot for documents, ap
 4. Keep `STRIPE_SECRET_KEY` as the server-side secret key (`sk_test_...` for testing or `sk_live_...` for live payments). If the Vercel-managed Stripe connection points to another sandbox, use the `STUDIO_ITALIA_STRIPE_*` overrides instead. Do not use a publishable key or `STRIPE_MCP_KEY` for the server secret.
 5. Redeploy the Production deployment and verify `/api/health` returns `status: "ok"`; do not test with a real payment until the webhook is receiving signed events.
 
+### Enable email (SMTP)
+
+1. Sign in as the IT admin and open **Settings → SMTP server**.
+2. Fill in the host, security (STARTTLS on 587 or SSL/TLS on 465), port, username, password and sender email, then save. The password is encrypted with a key derived from `SESSION_SECRET` and is never sent back to the browser; if `SESSION_SECRET` changes, enter the SMTP password again.
+3. Use **Send test email** to confirm delivery.
+4. Leave "Email students and advisors when they get a portal notification" on to email every portal notification to its recipient. Password reset links are sent whenever SMTP is configured. Accounts on the demo `.local` domain never receive email.
+
+Without SMTP, notifications stay in the portal only, and the forgot-password form cannot deliver links (in local development the link is printed in the server log instead).
+
+Accounts created by an advisor (students) or by the IT admin (advisors) get a temporary password and must choose their own on first sign-in.
+
 ## Rollback
 
 - Keep the previous container image available.

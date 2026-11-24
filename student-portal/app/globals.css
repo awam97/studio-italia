@@ -579,3 +579,23 @@ button, .primary-button, .secondary-button, .text-action, .filter-button, .slot-
 @media(max-width:520px){.landing-footer{padding-left:16px;padding-right:16px;width:100%}}
 /* Interactive regional map pins */
 .interactive-italy-map{height:auto;margin:8px auto 0;max-width:360px;overflow:visible;position:relative;width:100%}.interactive-italy-map svg{display:block;height:100%;left:auto;position:static;top:auto;width:100%}.interactive-italy-map .italy-region{cursor:pointer;fill:#eaf0f3;stroke:#fff;stroke-linejoin:round;stroke-width:1;transition:fill .15s}.interactive-italy-map .italy-region.hovered{fill:#dbe5eb}.interactive-italy-map .italy-region.active{fill:#fde3cf;stroke:#f2bd96}.italy-pin{cursor:pointer;outline:none}.italy-pin circle{fill:#fff;stroke:#7f97a7;stroke-width:1.2;transition:fill .15s,stroke .15s}.italy-pin text{fill:var(--ink);font-size:9px;font-weight:700;pointer-events:none;text-anchor:middle}.italy-pin:hover circle,.italy-pin:focus-visible circle{stroke:var(--orange);stroke-width:2}.italy-pin.active circle{fill:var(--orange);stroke:#fff;stroke-width:2}.italy-pin.active text{fill:#fff}.italy-map-tooltip{background:var(--ink);border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.18);color:#fff;display:flex;flex-direction:column;gap:2px;padding:7px 10px;pointer-events:none;position:absolute;transform:translate(-50%,calc(-100% - 16px));white-space:nowrap;z-index:3}.italy-map-tooltip strong{font-size:11px}.italy-map-tooltip span{color:rgba(255,255,255,.75);font-size:10px}@media(max-width:800px){.interactive-italy-map{max-width:320px}}
+/* Password reset and first sign-in */
+.auth-forgot { font-size: 12px; margin: 12px 0 0; text-align: right; }
+.auth-forgot a { color: var(--orange); font-weight: 700; text-decoration: none; }
+.auth-hint { color: var(--muted); font-size: 11px; margin-top: -8px; }
+.auth-confirmation { background: #f5faf7; border: 1px solid #d5eadf; border-radius: 10px; padding: 16px 18px; }
+.auth-confirmation strong { color: var(--ink); font-size: 14px; }
+.auth-confirmation p { font-size: 12px; line-height: 1.55; margin: 0; }
+.auth-link-button { display: inline-block; margin-top: 18px; text-align: center; text-decoration: none; }
+.auth-confirmation .auth-link-button { margin-top: 4px; }
+.auth-switch .logout-button { margin: 0 auto; }
+/* IT admin SMTP settings */
+.smtp-settings-card { margin-top: 22px; }
+.smtp-settings-card .card-heading p { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.smtp-checkbox { align-items: center; color: var(--ink); display: flex; font-size: 12px; gap: 9px; margin: 0 0 18px; }
+.smtp-checkbox input { accent-color: var(--orange); height: 16px; width: 16px; }
+.smtp-field-hint { color: var(--muted); font-size: 10px; font-weight: 400; }
+.smtp-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; }
+.smtp-test { align-items: end; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 18px; }
+.smtp-test label { color: var(--ink); display: grid; flex: 1; font-size: 11px; font-weight: 700; gap: 6px; min-width: 220px; }
+.smtp-test input { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; padding: 10px 11px; }

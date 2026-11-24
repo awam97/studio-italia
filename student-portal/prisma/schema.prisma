@@ -65,6 +65,7 @@ model User {
   phone          String?
   avatarStorageKey String?
   avatarMimeType   String?
+  mustChangePassword Boolean    @default(false)
   assignedAdvisorId String?
   assignedAdvisor  User?        @relation("AssignedStudents", fields: [assignedAdvisorId], references: [id], onDelete: SetNull)
   assignedStudents User[]       @relation("AssignedStudents")
@@ -81,6 +82,7 @@ model User {
   auditLogs      AuditLog[]
   sentMessages   Message[]      @relation("SentMessages")
   receivedMessages Message[]    @relation("ReceivedMessages")
+  passwordResetTokens PasswordResetToken[]
 
   @@index([assignedAdvisorId])
 }
@@ -251,4 +253,22 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([actorId, createdAt])
+}
+
+model PortalSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

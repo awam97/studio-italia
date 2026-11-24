@@ -69,7 +69,7 @@ const studentApplicationsPage = await request("/student/applications", { headers
 assert((await studentApplicationsPage.text()).includes("Start an application"), "student application list is missing its create action");
 const studentApplicationFormPage = await request("/student/applications/new", { headers: { cookie: studentCookie } });
 const studentApplicationFormHtml = await studentApplicationFormPage.text();
-assert(studentApplicationFormHtml.includes("student-application-form") && studentApplicationFormHtml.includes("new-application-universities") && studentApplicationFormHtml.includes("Type of study"), "student application form is missing study fields");
+assert(studentApplicationFormHtml.includes("application-details-form") && studentApplicationFormHtml.includes("new-application-universities") && studentApplicationFormHtml.includes("Type of study"), "student application form is missing study fields");
 const invalidNewApplication = await request("/api/student/applications", { method: "POST", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ country: "Italy", university: "Not listed", applicationDate: "2026-11-19", studyType: "MASTER" }) });
 assert(invalidNewApplication.status === 400, "an unlisted university was accepted");
 const crossSiteApplication = await request("/api/student/applications", { method: "POST", headers: { cookie: studentCookie, origin: "https://evil.example", "content-type": "application/json" }, body: JSON.stringify({ country: "Italy" }) });
@@ -250,6 +250,19 @@ const createdAccount = await request("/api/advisor/student-accounts", { method: 
 assert(createdAccount.status === 201, "advisor could not create a student account");
 const createdAccountBody = await createdAccount.json();
 const createdStudentCookie = await login(createdAccountBody.student.email, createdAccountBody.temporaryPassword);
+const forcedChange = await request("/student", { headers: { cookie: createdStudentCookie } });
+assert(forcedChange.status === 307 && forcedChange.headers.get("location")?.includes("/change-password"), "student with a temporary password was not sent to choose a new password");
+const sameTemporaryPassword = await request("/api/auth/change-password", { method: "POST", headers: { cookie: createdStudentCookie, "content-type": "application/json" }, body: JSON.stringify({ password: createdAccountBody.temporaryPassword }) });
+assert(sameTemporaryPassword.status === 400, "student kept the temporary password");
+const choseOwnPassword = await request("/api/auth/change-password", { method: "POST", headers: { cookie: createdStudentCookie, "content-type": "application/json" }, body: JSON.stringify({ password: "smoke-own-password-123" }) });
+assert(choseOwnPassword.status === 200, "student could not replace the temporary password");
+const forgotUnknown = await request("/api/auth/forgot-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: `nobody-${Date.now()}@example.com` }) });
+const forgotKnown = await request("/api/auth/forgot-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: createdAccountBody.student.email }) });
+assert(forgotUnknown.status === 200 && forgotKnown.status === 200 && JSON.stringify(await forgotUnknown.json()) === JSON.stringify(await forgotKnown.json()), "forgot password reveals which emails have an account");
+const badResetToken = await request("/api/auth/reset-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: "x".repeat(43), password: "another-password-123" }) });
+assert(badResetToken.status === 400, "reset password accepted an unknown token");
+const studentReadsSmtp = await request("/api/it-admin/settings/smtp", { headers: { cookie: studentCookie } });
+assert(studentReadsSmtp.status === 307 || studentReadsSmtp.status === 401, "student reached the SMTP settings API");
 for (const path of ["/student", "/student/journey", "/student/documents", "/student/appointments"]) {
   const html = await (await request(path, { headers: { cookie: createdStudentCookie } })).text();
   assert(html.includes("Giulia Smoketest"), `${path} does not show the name the advisor entered for a student without an application`);
