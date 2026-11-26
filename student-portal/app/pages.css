@@ -266,7 +266,7 @@
 .messages-workspace { display: grid; gap: 16px; grid-template-columns: 320px minmax(0, 1fr) 280px; height: calc(100dvh - 64px - 26px - 32px - 80px); min-height: 480px; }
 .messages-workspace.is-admin { grid-template-columns: 340px minmax(0, 1fr); }
 .messages-workspace.student-messages { grid-template-columns: minmax(0, 1fr) 280px; height: calc(100dvh - 64px - 26px - 32px); }
-.messages-inbox-panel, .messages-chat-panel, .messages-context { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.messages-inbox-panel, .messages-chat-panel, .messages-context { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0; }
 .messages-inbox-tools { border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; padding: 14px; }
 .messages-search { align-items: center; background: var(--background); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); display: flex; gap: 8px; padding: 0 10px; }
 .messages-search input[type="search"] { background: none; border: 0; flex: 1; font-size: 13px; min-height: 38px; min-width: 0; outline: none; padding: 0; }
@@ -315,7 +315,7 @@
 .messages-context-list b { color: var(--ink); }
 @media (max-width: 1240px) { .messages-workspace { grid-template-columns: 300px minmax(0, 1fr); } .messages-workspace.student-messages { grid-template-columns: 1fr; } .messages-context { display: none; } }
 @media (max-width: 860px) {
-  .messages-workspace, .messages-workspace.is-admin, .messages-workspace.student-messages { grid-template-columns: 1fr; height: calc(100dvh - 128px - env(safe-area-inset-bottom)); margin: -16px -16px -104px; min-height: 0; }
+  .messages-workspace, .messages-workspace.is-admin, .messages-workspace.student-messages { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 128px - env(safe-area-inset-bottom)); margin: -16px -16px -104px; min-height: 0; }
   .messages-inbox-panel, .messages-chat-panel { border: 0; border-radius: 0; }
   .messages-workspace:not(.student-messages) .messages-chat-panel { display: none; }
   .messages-workspace.is-chat-open .messages-inbox-panel { display: none; }
