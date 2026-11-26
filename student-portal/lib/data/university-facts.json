@@ -1,0 +1,2234 @@
+{
+ "Gran Sasso Science Institute - Scuola di dottorato internazionale dell'Aquila": {
+  "universityAid": {
+   "housingPlaces": 17
+  }
+ },
+ "Humanitas University": {
+  "dsu": {
+   "agency": "Ufficio per il DSU - Humanitas University di Rozzano (MI)",
+   "applications": 21,
+   "averageScholarship": 7120,
+   "awarded": 16,
+   "awardedNonEu": 1,
+   "eligible": 16,
+   "housingAssigned": 4
+  },
+  "enrolled": 2141,
+  "fees": {
+   "averageAllStudents": 13178,
+   "averagePaid": 13276,
+   "studentsByBand": {
+    "over10000": 1242,
+    "upTo1000": 7,
+    "upTo10000": 93,
+    "upTo2000": 99,
+    "upTo3000": 198,
+    "upTo5000": 486
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 240,
+   "scholarships": 90
+  }
+ },
+ "LUISS - Libera Università internazionale degli studi sociali Guido Carli di Roma": {
+  "enrolled": 11720,
+  "fees": {
+   "averageAllStudents": 10553,
+   "averagePaid": 11959,
+   "studentsByBand": {
+    "over10000": 9521,
+    "upTo1000": 4,
+    "upTo10000": 781,
+    "upTo3000": 4,
+    "upTo5000": 28
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 729,
+   "scholarships": 25
+  }
+ },
+ "Libera Università Maria SS.Assunta - (LUMSA) di Roma": {
+  "enrolled": 8848,
+  "fees": {
+   "averageAllStudents": 3961,
+   "averagePaid": 4564,
+   "studentsByBand": {
+    "upTo1000": 46,
+    "upTo10000": 3321,
+    "upTo2000": 445,
+    "upTo3000": 1964,
+    "upTo5000": 1888
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 279
+  }
+ },
+ "Libera Università Mediterranea LUM \"Giuseppe Degennaro\"": {
+  "dsu": {
+   "agency": "ADISU Puglia",
+   "applications": 243,
+   "averageScholarship": 5462,
+   "awarded": 184,
+   "eligible": 184
+  },
+  "enrolled": 2447,
+  "fees": {
+   "averageAllStudents": 7403,
+   "averagePaid": 7749,
+   "studentsByBand": {
+    "over10000": 653,
+    "upTo1000": 34,
+    "upTo10000": 1159,
+    "upTo2000": 55,
+    "upTo3000": 12,
+    "upTo5000": 423
+   }
+  }
+ },
+ "Libera Università della Sicilia Centrale \"KORE\" di Enna": {
+  "dsu": {
+   "agency": "ERSU di Enna",
+   "applications": 1650,
+   "averageScholarship": 3406,
+   "awarded": 1425,
+   "awardedNonEu": 2,
+   "eligible": 1425,
+   "housingAssigned": 70
+  },
+  "enrolled": 5654,
+  "fees": {
+   "averageAllStudents": 3678,
+   "averagePaid": 4689,
+   "studentsByBand": {
+    "over10000": 853,
+    "upTo1000": 157,
+    "upTo10000": 310,
+    "upTo2000": 167,
+    "upTo3000": 2908,
+    "upTo5000": 49
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 72
+  }
+ },
+ "Libera Università di Bolzano": {
+  "dsu": {
+   "agency": "Prov. aut. Bolzano, Rip. DSU, Uff. per il DSU, l'Università e la Ricerca Scientifica",
+   "applications": 817,
+   "averageScholarship": 2432,
+   "awarded": 795,
+   "awardedNonEu": 25,
+   "eligible": 795,
+   "housingAssigned": 644
+  },
+  "enrolled": 3363,
+  "fees": {
+   "averageAllStudents": 923,
+   "averagePaid": 1218,
+   "studentsByBand": {
+    "upTo1000": 22,
+    "upTo2000": 2512
+   }
+  }
+ },
+ "Libera Università di Lingue e Comunicazione (IULM)": {
+  "dsu": {
+   "agency": "Ufficio per il DSU - Libera Università di Lingue e Comunicazione (IULM)",
+   "applications": 1128,
+   "averageScholarship": 3545,
+   "awarded": 738,
+   "awardedNonEu": 126,
+   "eligible": 763,
+   "housingAssigned": 269
+  },
+  "enrolled": 7938,
+  "fees": {
+   "averageAllStudents": 6376,
+   "averagePaid": 7152,
+   "studentsByBand": {
+    "over10000": 2,
+    "upTo10000": 5372,
+    "upTo2000": 151,
+    "upTo3000": 64,
+    "upTo5000": 1484
+   }
+  },
+  "universityAid": {
+   "scholarships": 414
+  }
+ },
+ "Libera Università, Vita-Salute San Raffaele di Milano": {
+  "dsu": {
+   "agency": "Università ''Vita-Salute\" San Raffaele",
+   "applications": 264,
+   "averageScholarship": 4714,
+   "awarded": 166,
+   "awardedNonEu": 10,
+   "eligible": 174,
+   "housingAssigned": 34
+  },
+  "enrolled": 6079,
+  "fees": {
+   "averageAllStudents": 13235,
+   "averagePaid": 13923,
+   "studentsByBand": {
+    "over10000": 3987,
+    "upTo1000": 30,
+    "upTo10000": 950,
+    "upTo2000": 226,
+    "upTo3000": 349,
+    "upTo5000": 236
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 137,
+   "scholarships": 8
+  }
+ },
+ "Link Campus University di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 25,
+   "averageScholarship": 5085,
+   "awarded": 9,
+   "awardedNonEu": 2,
+   "eligible": 9
+  },
+  "enrolled": 1445,
+  "fees": {
+   "averageAllStudents": 8980,
+   "averagePaid": 9660,
+   "studentsByBand": {
+    "over10000": 396,
+    "upTo1000": 1,
+    "upTo10000": 771,
+    "upTo2000": 1,
+    "upTo3000": 23,
+    "upTo5000": 152
+   }
+  }
+ },
+ "Politecnico di Bari": {
+  "enrolled": 10410,
+  "fees": {
+   "averageAllStudents": 692,
+   "averagePaid": 1068,
+   "noTaxAreaStudents": 2809,
+   "studentsByBand": {
+    "upTo1000": 3542,
+    "upTo2000": 1635,
+    "upTo3000": 1464
+   }
+  },
+  "universityAid": {
+   "scholarships": 1074
+  }
+ },
+ "Politecnico di Milano": {
+  "dsu": {
+   "agency": "Politecnico di Milano - Servizio DSU e mobilità internazionale",
+   "applications": 10403,
+   "averageScholarship": 5619,
+   "awarded": 6409,
+   "awardedNonEu": 4109,
+   "eligible": 6409,
+   "housingAssigned": 985
+  },
+  "enrolled": 49223,
+  "fees": {
+   "averageAllStudents": 1946,
+   "averagePaid": 2510,
+   "noTaxAreaStudents": 4952,
+   "studentsByBand": {
+    "upTo1000": 6664,
+    "upTo10000": 50,
+    "upTo2000": 7411,
+    "upTo3000": 8509,
+    "upTo5000": 15444
+   }
+  },
+  "universityAid": {
+   "scholarships": 2239
+  }
+ },
+ "Politecnico di Torino": {
+  "dsu": {
+   "agency": "EDISU del Piemonte",
+   "applications": 9734,
+   "averageScholarship": 6299,
+   "awarded": 6997,
+   "awardedNonEu": 3546,
+   "eligible": 6997,
+   "housingAssigned": 940
+  },
+  "enrolled": 37350,
+  "fees": {
+   "averageAllStudents": 852,
+   "averagePaid": 1505,
+   "noTaxAreaStudents": 12553,
+   "studentsByBand": {
+    "upTo1000": 6932,
+    "upTo10000": 2,
+    "upTo2000": 5444,
+    "upTo3000": 8533,
+    "upTo5000": 166
+   }
+  },
+  "universityAid": {
+   "scholarships": 1095
+  }
+ },
+ "Saint Camillus International University of Health": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 442,
+   "averageScholarship": 5826,
+   "awarded": 222,
+   "awardedNonEu": 171,
+   "eligible": 222,
+   "housingAssigned": 55
+  },
+  "enrolled": 3438,
+  "fees": {
+   "averageAllStudents": 13955,
+   "averagePaid": 13955,
+   "studentsByBand": {
+    "over10000": 2450,
+    "upTo1000": 8,
+    "upTo10000": 256,
+    "upTo2000": 96,
+    "upTo3000": 473,
+    "upTo5000": 155
+   }
+  }
+ },
+ "Scuola IMT Alti Studi di Lucca": {
+  "universityAid": {
+   "housingPlaces": 195
+  }
+ },
+ "Scuola Normale Superiore di Pisa": {
+  "universityAid": {
+   "housingPlaces": 258
+  }
+ },
+ "Scuola Superiore Meridionale di Napoli": {
+  "universityAid": {
+   "housingPlaces": 167,
+   "scholarships": 153
+  }
+ },
+ "Scuola Superiore di Studi Universitari e Perfezionamento \"S. Anna\" di Pisa": {
+  "universityAid": {
+   "housingPlaces": 395
+  }
+ },
+ "Universitas telematica Mercatorum di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 1602,
+   "averageScholarship": 2266,
+   "awarded": 842,
+   "awardedNonEu": 9,
+   "eligible": 842
+  },
+  "enrolled": 51010,
+  "fees": {
+   "averageAllStudents": 1867,
+   "averagePaid": 1869,
+   "studentsByBand": {
+    "upTo1000": 869,
+    "upTo2000": 39919,
+    "upTo3000": 10089,
+    "upTo5000": 58
+   }
+  }
+ },
+ "Università \"Carlo Cattaneo\" (LIUC)": {
+  "dsu": {
+   "agency": "Università Carlo Cattaneo, Ufficio diritto allo studio",
+   "applications": 119,
+   "averageScholarship": 3709,
+   "awarded": 102,
+   "awardedNonEu": 5,
+   "eligible": 102,
+   "housingAssigned": 26
+  },
+  "enrolled": 2349,
+  "fees": {
+   "averageAllStudents": 6914,
+   "averagePaid": 7272,
+   "studentsByBand": {
+    "over10000": 1,
+    "upTo1000": 3,
+    "upTo10000": 2076,
+    "upTo2000": 1,
+    "upTo3000": 2,
+    "upTo5000": 147
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 333,
+   "scholarships": 99
+  }
+ },
+ "Università Campus Bio-medico di Roma": {
+  "enrolled": 3252,
+  "fees": {
+   "averageAllStudents": 9323,
+   "averagePaid": 10292,
+   "studentsByBand": {
+    "over10000": 1478,
+    "upTo10000": 965,
+    "upTo2000": 1,
+    "upTo3000": 179,
+    "upTo5000": 321
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 24,
+   "scholarships": 10
+  }
+ },
+ "Università Cattolica del \"Sacro Cuore\"": {
+  "enrolled": 42073,
+  "fees": {
+   "averageAllStudents": 6542,
+   "averagePaid": 7220,
+   "studentsByBand": {
+    "over10000": 4013,
+    "upTo1000": 3,
+    "upTo10000": 24804,
+    "upTo2000": 372,
+    "upTo3000": 1262,
+    "upTo5000": 7672
+   }
+  },
+  "universityAid": {
+   "scholarships": 511
+  }
+ },
+ "Università Commerciale Luigi Bocconi di Milano": {
+  "dsu": {
+   "agency": "ISU Bocconi - Centro per il DSU - Università commerciale L.Bocconi",
+   "applications": 1176,
+   "averageScholarship": 6413,
+   "awarded": 947,
+   "awardedNonEu": 408,
+   "eligible": 955,
+   "housingAssigned": 395
+  },
+  "enrolled": 13933,
+  "fees": {
+   "averageAllStudents": 12843,
+   "averagePaid": 14931,
+   "studentsByBand": {
+    "over10000": 10734,
+    "upTo1000": 1,
+    "upTo10000": 1140,
+    "upTo2000": 8,
+    "upTo3000": 16,
+    "upTo5000": 73
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 352,
+   "scholarships": 62
+  }
+ },
+ "Università Europea di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 318,
+   "averageScholarship": 4092,
+   "awarded": 212,
+   "awardedNonEu": 2,
+   "eligible": 212,
+   "housingAssigned": 2
+  },
+  "enrolled": 2400,
+  "fees": {
+   "averageAllStudents": 5256,
+   "averagePaid": 5301,
+   "studentsByBand": {
+    "over10000": 53,
+    "upTo1000": 133,
+    "upTo10000": 1199,
+    "upTo2000": 25,
+    "upTo3000": 92,
+    "upTo5000": 877
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 99
+  }
+ },
+ "Università Iuav di Venezia": {
+  "enrolled": 4715,
+  "fees": {
+   "averageAllStudents": 1624,
+   "averagePaid": 2297,
+   "noTaxAreaStudents": 1009,
+   "studentsByBand": {
+    "upTo1000": 210,
+    "upTo2000": 855,
+    "upTo3000": 2250
+   }
+  },
+  "universityAid": {
+   "scholarships": 350
+  }
+ },
+ "Università Politecnica delle Marche - Ancona": {
+  "dsu": {
+   "agency": "ERDIS Marche",
+   "applications": 5734,
+   "averageScholarship": 4964,
+   "awarded": 1871,
+   "awardedNonEu": 445,
+   "eligible": 1871,
+   "housingAssigned": 548
+  },
+  "enrolled": 15728,
+  "fees": {
+   "averageAllStudents": 860,
+   "averagePaid": 1352,
+   "noTaxAreaStudents": 3204,
+   "studentsByBand": {
+    "upTo1000": 3974,
+    "upTo2000": 3769,
+    "upTo3000": 2032,
+    "upTo5000": 40
+   }
+  },
+  "universityAid": {
+   "scholarships": 383
+  }
+ },
+ "Università degli Studi Internazionali di Roma – UNINT": {
+  "enrolled": 1201,
+  "fees": {
+   "averageAllStudents": 4974,
+   "averagePaid": 5899,
+   "studentsByBand": {
+    "upTo1000": 7,
+    "upTo10000": 795,
+    "upTo2000": 49,
+    "upTo3000": 16,
+    "upTo5000": 144
+   }
+  }
+ },
+ "Università degli Studi Roma Tre": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 6503,
+   "averageScholarship": 4434,
+   "awarded": 3543,
+   "awardedNonEu": 586,
+   "eligible": 3543,
+   "housingAssigned": 352
+  },
+  "enrolled": 35606,
+  "fees": {
+   "averageAllStudents": 732,
+   "averagePaid": 1149,
+   "noTaxAreaStudents": 9942,
+   "studentsByBand": {
+    "upTo1000": 10899,
+    "upTo2000": 11510,
+    "upTo3000": 39
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 27,
+   "scholarships": 524
+  }
+ },
+ "Università degli Studi del Molise": {
+  "dsu": {
+   "agency": "ESU del Molise",
+   "applications": 1179,
+   "averageScholarship": 4947,
+   "awarded": 1119,
+   "awardedNonEu": 20,
+   "eligible": 1179
+  },
+  "enrolled": 6695,
+  "fees": {
+   "averageAllStudents": 797,
+   "averagePaid": 1314,
+   "noTaxAreaStudents": 2284,
+   "studentsByBand": {
+    "upTo1000": 1006,
+    "upTo2000": 2653,
+    "upTo3000": 325
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 158,
+   "scholarships": 54
+  }
+ },
+ "Università degli Studi del Sannio": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 1087,
+   "averageScholarship": 3988,
+   "awarded": 763,
+   "awardedNonEu": 8,
+   "eligible": 763,
+   "housingAssigned": 3
+  },
+  "enrolled": 3734,
+  "fees": {
+   "averageAllStudents": 712,
+   "averagePaid": 1352,
+   "noTaxAreaStudents": 1408,
+   "studentsByBand": {
+    "none": 8,
+    "upTo1000": 451,
+    "upTo2000": 1475
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 30
+  }
+ },
+ "Università degli Studi dell' Insubria": {
+  "dsu": {
+   "agency": "Ufficio per il DSU - Università degli Studi dell'Insubria",
+   "applications": 895,
+   "averageScholarship": 3836,
+   "awarded": 516,
+   "awardedNonEu": 57,
+   "eligible": 516,
+   "housingAssigned": 56
+  },
+  "enrolled": 10859,
+  "fees": {
+   "averageAllStudents": 1731,
+   "averagePaid": 2378,
+   "noTaxAreaStudents": 2052,
+   "studentsByBand": {
+    "upTo1000": 1929,
+    "upTo10000": 312,
+    "upTo2000": 1202,
+    "upTo3000": 1142,
+    "upTo5000": 3240
+   }
+  },
+  "universityAid": {
+   "scholarships": 677
+  }
+ },
+ "Università degli Studi della Tuscia": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 1701,
+   "averageScholarship": 5057,
+   "awarded": 878,
+   "awardedNonEu": 331,
+   "eligible": 878,
+   "housingAssigned": 196
+  },
+  "enrolled": 7763,
+  "fees": {
+   "averageAllStudents": 634,
+   "averagePaid": 1019,
+   "noTaxAreaStudents": 1852,
+   "studentsByBand": {
+    "none": 24,
+    "upTo1000": 2343,
+    "upTo2000": 2436,
+    "upTo3000": 2
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 137,
+   "scholarships": 186
+  }
+ },
+ "Università degli Studi di Bari": {
+  "enrolled": 39396,
+  "fees": {
+   "averageAllStudents": 755,
+   "averagePaid": 1368,
+   "noTaxAreaStudents": 13335,
+   "studentsByBand": {
+    "upTo1000": 7391,
+    "upTo10000": 4,
+    "upTo2000": 9067,
+    "upTo3000": 4798,
+    "upTo5000": 3
+   }
+  },
+  "universityAid": {
+   "scholarships": 1244
+  }
+ },
+ "Università degli Studi di Bergamo": {
+  "dsu": {
+   "agency": "SIS - Università degli studi di Bergamo",
+   "applications": 2628,
+   "averageScholarship": 4975,
+   "awarded": 1677,
+   "awardedNonEu": 410,
+   "eligible": 1677,
+   "housingAssigned": 220
+  },
+  "enrolled": 19794,
+  "fees": {
+   "averageAllStudents": 774,
+   "averagePaid": 1211,
+   "noTaxAreaStudents": 3774,
+   "studentsByBand": {
+    "none": 342,
+    "upTo1000": 5512,
+    "upTo2000": 5766,
+    "upTo3000": 1228
+   }
+  },
+  "universityAid": {
+   "scholarships": 59
+  }
+ },
+ "Università degli Studi di Bologna": {
+  "dsu": {
+   "agency": "ER.GO - Emilia Romagna",
+   "applications": 18650,
+   "averageScholarship": 5169,
+   "awarded": 13696,
+   "awardedNonEu": 3025,
+   "eligible": 13696,
+   "housingAssigned": 2278
+  },
+  "enrolled": 83859,
+  "fees": {
+   "averageAllStudents": 1265,
+   "averagePaid": 1831,
+   "noTaxAreaStudents": 16602,
+   "studentsByBand": {
+    "upTo1000": 9114,
+    "upTo10000": 23,
+    "upTo2000": 11250,
+    "upTo3000": 34769,
+    "upTo5000": 2130
+   }
+  },
+  "universityAid": {
+   "scholarships": 1105
+  }
+ },
+ "Università degli Studi di Brescia": {
+  "dsu": {
+   "agency": "CEDISU - Università degli studi di Brescia",
+   "applications": 2495,
+   "averageScholarship": 3416,
+   "awarded": 1460,
+   "awardedNonEu": 205,
+   "eligible": 1460,
+   "housingAssigned": 438
+  },
+  "enrolled": 16872,
+  "fees": {
+   "averageAllStudents": 1204,
+   "averagePaid": 1642,
+   "noTaxAreaStudents": 3363,
+   "studentsByBand": {
+    "upTo1000": 3216,
+    "upTo2000": 3576,
+    "upTo3000": 5293,
+    "upTo5000": 242
+   }
+  },
+  "universityAid": {
+   "scholarships": 386
+  }
+ },
+ "Università degli Studi di Cagliari": {
+  "dsu": {
+   "agency": "ERSU di Cagliari",
+   "applications": 9275,
+   "averageScholarship": 5241,
+   "awarded": 7471,
+   "awardedNonEu": 101,
+   "eligible": 7471,
+   "housingAssigned": 235
+  },
+  "enrolled": 23696,
+  "fees": {
+   "averageAllStudents": 708,
+   "averagePaid": 1337,
+   "noTaxAreaStudents": 9053,
+   "studentsByBand": {
+    "none": 37,
+    "upTo1000": 6891,
+    "upTo10000": 1,
+    "upTo2000": 2876,
+    "upTo3000": 817,
+    "upTo5000": 1649
+   }
+  },
+  "universityAid": {
+   "scholarships": 349
+  }
+ },
+ "Università degli Studi di Camerino": {
+  "dsu": {
+   "agency": "ERDIS Marche",
+   "applications": 1228,
+   "averageScholarship": 6389,
+   "awarded": 768,
+   "awardedNonEu": 112,
+   "eligible": 768,
+   "housingAssigned": 1138
+  },
+  "enrolled": 6131,
+  "fees": {
+   "averageAllStudents": 810,
+   "averagePaid": 1396,
+   "noTaxAreaStudents": 1255,
+   "studentsByBand": {
+    "upTo1000": 987,
+    "upTo2000": 2204,
+    "upTo3000": 209,
+    "upTo5000": 73
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 128,
+   "scholarships": 1268
+  }
+ },
+ "Università degli Studi di Cassino e del Lazio Meridionale": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 5223,
+   "averageScholarship": 5397,
+   "awarded": 2387,
+   "awardedNonEu": 1231,
+   "eligible": 2387,
+   "housingAssigned": 349
+  },
+  "enrolled": 7249,
+  "fees": {
+   "averageAllStudents": 549,
+   "averagePaid": 1166,
+   "noTaxAreaStudents": 2332,
+   "studentsByBand": {
+    "upTo1000": 1656,
+    "upTo2000": 929,
+    "upTo3000": 702
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 31,
+   "scholarships": 153
+  }
+ },
+ "Università degli Studi di Catania": {
+  "dsu": {
+   "agency": "ERSU Catania",
+   "applications": 9955,
+   "averageScholarship": 3584,
+   "awarded": 8097,
+   "awardedNonEu": 153,
+   "eligible": 8103,
+   "housingAssigned": 553
+  },
+  "enrolled": 39999,
+  "fees": {
+   "averageAllStudents": 588,
+   "averagePaid": 995,
+   "noTaxAreaStudents": 14680,
+   "studentsByBand": {
+    "upTo1000": 14072,
+    "upTo2000": 3853,
+    "upTo3000": 5491,
+    "upTo5000": 9
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 99,
+   "scholarships": 956
+  }
+ },
+ "Università degli Studi di Ferrara": {
+  "dsu": {
+   "agency": "ER.GO - Emilia Romagna",
+   "applications": 4234,
+   "averageScholarship": 5446,
+   "awarded": 3237,
+   "awardedNonEu": 260,
+   "eligible": 3237,
+   "housingAssigned": 330
+  },
+  "enrolled": 27001,
+  "fees": {
+   "averageAllStudents": 935,
+   "averagePaid": 1424,
+   "noTaxAreaStudents": 6689,
+   "studentsByBand": {
+    "none": 1,
+    "upTo1000": 5610,
+    "upTo2000": 6906,
+    "upTo3000": 5016,
+    "upTo5000": 4
+   }
+  },
+  "universityAid": {
+   "scholarships": 197
+  }
+ },
+ "Università degli Studi di Firenze": {
+  "dsu": {
+   "agency": "ARDSU Toscana",
+   "applications": 9063,
+   "averageScholarship": 4431,
+   "awarded": 5574,
+   "awardedNonEu": 1341,
+   "eligible": 5574,
+   "housingAssigned": 1408
+  },
+  "enrolled": 54075,
+  "fees": {
+   "averageAllStudents": 984,
+   "averagePaid": 1380,
+   "noTaxAreaStudents": 9894,
+   "studentsByBand": {
+    "none": 2124,
+    "upTo1000": 18481,
+    "upTo2000": 7974,
+    "upTo3000": 10054,
+    "upTo5000": 1533
+   }
+  },
+  "universityAid": {
+   "scholarships": 1399
+  }
+ },
+ "Università degli Studi di Foggia": {
+  "dsu": {
+   "agency": "ADISU Puglia",
+   "applications": 5036,
+   "averageScholarship": 4400,
+   "awarded": 4006,
+   "awardedNonEu": 38,
+   "eligible": 4006,
+   "housingAssigned": 156
+  },
+  "enrolled": 13012,
+  "fees": {
+   "averageAllStudents": 521,
+   "averagePaid": 1018,
+   "noTaxAreaStudents": 6161,
+   "studentsByBand": {
+    "upTo1000": 2673,
+    "upTo2000": 3718,
+    "upTo3000": 22
+   }
+  },
+  "universityAid": {
+   "scholarships": 10
+  }
+ },
+ "Università degli Studi di Macerata": {
+  "dsu": {
+   "agency": "ERDIS Marche",
+   "applications": 1822,
+   "averageScholarship": 4770,
+   "awarded": 1290,
+   "awardedNonEu": 66,
+   "eligible": 1290,
+   "housingAssigned": 431
+  },
+  "enrolled": 9026,
+  "fees": {
+   "averageAllStudents": 662,
+   "averagePaid": 1037,
+   "noTaxAreaStudents": 2353,
+   "studentsByBand": {
+    "upTo1000": 2734,
+    "upTo2000": 2888,
+    "upTo3000": 3
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 207,
+   "scholarships": 93
+  }
+ },
+ "Università degli Studi di Messina": {
+  "dsu": {
+   "agency": "ERSU Messina",
+   "applications": 8610,
+   "averageScholarship": 3666,
+   "awarded": 5355,
+   "awardedNonEu": 1580,
+   "eligible": 5355,
+   "housingAssigned": 300
+  },
+  "enrolled": 25487,
+  "fees": {
+   "averageAllStudents": 508,
+   "averagePaid": 1042,
+   "noTaxAreaStudents": 9442,
+   "studentsByBand": {
+    "upTo1000": 7551,
+    "upTo2000": 1397,
+    "upTo3000": 3166,
+    "upTo5000": 1
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 280,
+   "scholarships": 389
+  }
+ },
+ "Università degli Studi di Milano": {
+  "dsu": {
+   "agency": "Ufficio per il DSU - Università degli studi di Milano",
+   "applications": 10381,
+   "averageScholarship": 4483,
+   "awarded": 5331,
+   "awardedNonEu": 1812,
+   "eligible": 5331,
+   "housingAssigned": 1115
+  },
+  "enrolled": 58804,
+  "fees": {
+   "averageAllStudents": 1276,
+   "averagePaid": 2058,
+   "noTaxAreaStudents": 10373,
+   "studentsByBand": {
+    "upTo1000": 14004,
+    "upTo10000": 786,
+    "upTo2000": 4808,
+    "upTo3000": 3773,
+    "upTo5000": 12641
+   }
+  },
+  "universityAid": {
+   "scholarships": 1058
+  }
+ },
+ "Università degli Studi di Modena e Reggio Emilia": {
+  "dsu": {
+   "agency": "ER.GO - Emilia Romagna",
+   "applications": 4350,
+   "averageScholarship": 4167,
+   "awarded": 3075,
+   "awardedNonEu": 279,
+   "eligible": 3075,
+   "housingAssigned": 684
+  },
+  "enrolled": 26082,
+  "fees": {
+   "averageAllStudents": 1132,
+   "averagePaid": 1601,
+   "noTaxAreaStudents": 4650,
+   "studentsByBand": {
+    "none": 639,
+    "upTo1000": 4635,
+    "upTo10000": 1,
+    "upTo2000": 8500,
+    "upTo3000": 4962,
+    "upTo5000": 204
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 12,
+   "scholarships": 268
+  }
+ },
+ "Università degli Studi di Napoli - Parthenope": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 7455,
+   "averageScholarship": 3339,
+   "awarded": 5364,
+   "awardedNonEu": 291,
+   "eligible": 5364,
+   "housingAssigned": 57
+  },
+  "enrolled": 14743,
+  "fees": {
+   "averageAllStudents": 610,
+   "averagePaid": 1491,
+   "noTaxAreaStudents": 7342,
+   "studentsByBand": {
+    "upTo1000": 1587,
+    "upTo2000": 1981,
+    "upTo3000": 2223
+   }
+  },
+  "universityAid": {
+   "scholarships": 87
+  }
+ },
+ "Università degli Studi di Padova": {
+  "enrolled": 72252,
+  "fees": {
+   "averageAllStudents": 1383,
+   "averagePaid": 2097,
+   "noTaxAreaStudents": 12869,
+   "studentsByBand": {
+    "none": 133,
+    "upTo1000": 9503,
+    "upTo10000": 234,
+    "upTo2000": 11425,
+    "upTo3000": 24647,
+    "upTo5000": 2189
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 192,
+   "scholarships": 1427
+  }
+ },
+ "Università degli Studi di Palermo": {
+  "dsu": {
+   "agency": "ERSU Palermo",
+   "applications": 14343,
+   "averageScholarship": 3590,
+   "awarded": 11441,
+   "awardedNonEu": 370,
+   "eligible": 11441,
+   "housingAssigned": 832
+  },
+  "enrolled": 45287,
+  "fees": {
+   "averageAllStudents": 679,
+   "averagePaid": 1385,
+   "noTaxAreaStudents": 20249,
+   "studentsByBand": {
+    "upTo1000": 8073,
+    "upTo10000": 4,
+    "upTo2000": 9041,
+    "upTo3000": 3864,
+    "upTo5000": 940
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 172,
+   "scholarships": 290
+  }
+ },
+ "Università degli Studi di Parma": {
+  "dsu": {
+   "agency": "ER.GO - Emilia Romagna",
+   "applications": 6750,
+   "averageScholarship": 4707,
+   "awarded": 4666,
+   "awardedNonEu": 544,
+   "eligible": 4666,
+   "housingAssigned": 647
+  },
+  "enrolled": 28892,
+  "fees": {
+   "averageAllStudents": 1065,
+   "averagePaid": 1501,
+   "noTaxAreaStudents": 5732,
+   "studentsByBand": {
+    "upTo1000": 5606,
+    "upTo2000": 8384,
+    "upTo3000": 6263,
+    "upTo5000": 1
+   }
+  },
+  "universityAid": {
+   "scholarships": 297
+  }
+ },
+ "Università degli Studi di Pavia": {
+  "dsu": {
+   "agency": "EDiSU di Pavia",
+   "applications": 4809,
+   "averageScholarship": 6013,
+   "awarded": 2553,
+   "awardedNonEu": 952,
+   "eligible": 2830,
+   "housingAssigned": 1405
+  },
+  "enrolled": 26599,
+  "fees": {
+   "averageAllStudents": 1285,
+   "averagePaid": 2045,
+   "noTaxAreaStudents": 7959,
+   "studentsByBand": {
+    "upTo1000": 6162,
+    "upTo2000": 2738,
+    "upTo3000": 1371,
+    "upTo5000": 6215
+   }
+  },
+  "universityAid": {
+   "scholarships": 308
+  }
+ },
+ "Università degli Studi di Perugia": {
+  "dsu": {
+   "agency": "Agenzia per il DSU dell'Umbria",
+   "applications": 8129,
+   "averageScholarship": 5105,
+   "awarded": 5880,
+   "awardedNonEu": 518,
+   "eligible": 5880,
+   "housingAssigned": 1068
+  },
+  "enrolled": 28962,
+  "fees": {
+   "averageAllStudents": 839,
+   "averagePaid": 1263,
+   "noTaxAreaStudents": 7359,
+   "studentsByBand": {
+    "upTo1000": 7186,
+    "upTo2000": 10853,
+    "upTo3000": 869
+   }
+  },
+  "universityAid": {
+   "scholarships": 1036
+  }
+ },
+ "Università degli Studi di Roma Tor Vergata": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 7863,
+   "averageScholarship": 4701,
+   "awarded": 4472,
+   "awardedNonEu": 1283,
+   "eligible": 4472,
+   "housingAssigned": 381
+  },
+  "enrolled": 31016,
+  "fees": {
+   "averageAllStudents": 906,
+   "averagePaid": 1685,
+   "noTaxAreaStudents": 10357,
+   "studentsByBand": {
+    "upTo1000": 4172,
+    "upTo10000": 337,
+    "upTo2000": 6388,
+    "upTo3000": 4492,
+    "upTo5000": 987
+   }
+  },
+  "universityAid": {
+   "scholarships": 280
+  }
+ },
+ "Università degli Studi di Salerno": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 13031,
+   "averageScholarship": 3160,
+   "awarded": 9563,
+   "awardedNonEu": 162,
+   "eligible": 9563,
+   "housingAssigned": 398
+  },
+  "enrolled": 32670,
+  "fees": {
+   "averageAllStudents": 605,
+   "averagePaid": 1180,
+   "noTaxAreaStudents": 12348,
+   "studentsByBand": {
+    "upTo1000": 5877,
+    "upTo2000": 10314,
+    "upTo3000": 296
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 94,
+   "scholarships": 66
+  }
+ },
+ "Università degli Studi di Sassari": {
+  "dsu": {
+   "agency": "ERSU di Sassari",
+   "applications": 3842,
+   "averageScholarship": 4592,
+   "awarded": 2919,
+   "awardedNonEu": 109,
+   "eligible": 2919,
+   "housingAssigned": 475
+  },
+  "enrolled": 11454,
+  "fees": {
+   "averageAllStudents": 494,
+   "averagePaid": 823,
+   "noTaxAreaStudents": 3762,
+   "studentsByBand": {
+    "upTo1000": 3749,
+    "upTo2000": 2773,
+    "upTo3000": 262
+   }
+  },
+  "universityAid": {
+   "scholarships": 35
+  }
+ },
+ "Università degli Studi di Siena": {
+  "dsu": {
+   "agency": "ARDSU Toscana",
+   "applications": 3848,
+   "averageScholarship": 4682,
+   "awarded": 2524,
+   "awardedNonEu": 725,
+   "eligible": 2524,
+   "housingAssigned": 883
+  },
+  "enrolled": 14930,
+  "fees": {
+   "averageAllStudents": 1130,
+   "averagePaid": 1599,
+   "noTaxAreaStudents": 3307,
+   "studentsByBand": {
+    "upTo1000": 3045,
+    "upTo2000": 3295,
+    "upTo3000": 4068,
+    "upTo5000": 65
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 122,
+   "scholarships": 418
+  }
+ },
+ "Università degli Studi di Teramo": {
+  "dsu": {
+   "agency": "ADSU di Teramo",
+   "applications": 950,
+   "averageScholarship": 4079,
+   "awarded": 605,
+   "awardedNonEu": 37,
+   "eligible": 605
+  },
+  "enrolled": 4660,
+  "fees": {
+   "averageAllStudents": 827,
+   "averagePaid": 1316,
+   "noTaxAreaStudents": 1233,
+   "studentsByBand": {
+    "upTo1000": 1256,
+    "upTo2000": 722,
+    "upTo3000": 918
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 133,
+   "scholarships": 30
+  }
+ },
+ "Università degli Studi di Trento": {
+  "dsu": {
+   "agency": "Opera Universitaria di Trento",
+   "applications": 3060,
+   "averageScholarship": 5279,
+   "awarded": 2228,
+   "awardedNonEu": 76,
+   "eligible": 2228,
+   "housingAssigned": 1205
+  },
+  "enrolled": 16959,
+  "fees": {
+   "averageAllStudents": 1210,
+   "averagePaid": 1572,
+   "noTaxAreaStudents": 2715,
+   "studentsByBand": {
+    "none": 33,
+    "upTo1000": 4508,
+    "upTo10000": 3,
+    "upTo2000": 2470,
+    "upTo3000": 4747,
+    "upTo5000": 1300
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 107,
+   "scholarships": 533
+  }
+ },
+ "Università degli Studi di Trieste": {
+  "dsu": {
+   "agency": "ARDIS Friuli Venezia Giulia",
+   "applications": 5231,
+   "averageScholarship": 4847,
+   "awarded": 3597,
+   "awardedNonEu": 710,
+   "eligible": 3597,
+   "housingAssigned": 455
+  },
+  "enrolled": 17265,
+  "fees": {
+   "averageAllStudents": 1087,
+   "averagePaid": 1670,
+   "noTaxAreaStudents": 3192,
+   "studentsByBand": {
+    "upTo1000": 4219,
+    "upTo2000": 1951,
+    "upTo3000": 4135,
+    "upTo5000": 870
+   }
+  }
+ },
+ "Università degli Studi di Udine": {
+  "dsu": {
+   "agency": "ARDIS Friuli Venezia Giulia",
+   "applications": 4586,
+   "averageScholarship": 6053,
+   "awarded": 2641,
+   "awardedNonEu": 267,
+   "eligible": 2641,
+   "housingAssigned": 307
+  },
+  "enrolled": 14443,
+  "fees": {
+   "averageAllStudents": 1199,
+   "averagePaid": 1707,
+   "noTaxAreaStudents": 2778,
+   "studentsByBand": {
+    "upTo1000": 676,
+    "upTo2000": 9361,
+    "upTo3000": 1
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 94,
+   "scholarships": 247
+  }
+ },
+ "Università degli Studi di Verona": {
+  "enrolled": 25491,
+  "fees": {
+   "averageAllStudents": 1094,
+   "averagePaid": 1431,
+   "noTaxAreaStudents": 3953,
+   "studentsByBand": {
+    "upTo1000": 3741,
+    "upTo2000": 12127,
+    "upTo3000": 3233,
+    "upTo5000": 238
+   }
+  },
+  "universityAid": {
+   "scholarships": 12
+  }
+ },
+ "Università degli studi \"Carlo Bo\" di Urbino": {
+  "dsu": {
+   "agency": "ERDIS Marche",
+   "applications": 2713,
+   "averageScholarship": 5145,
+   "awarded": 1945,
+   "awardedNonEu": 91,
+   "eligible": 1945,
+   "housingAssigned": 1056
+  },
+  "enrolled": 13101,
+  "fees": {
+   "averageAllStudents": 900,
+   "averagePaid": 1530,
+   "noTaxAreaStudents": 3609,
+   "studentsByBand": {
+    "upTo1000": 1006,
+    "upTo10000": 23,
+    "upTo2000": 6240,
+    "upTo3000": 236,
+    "upTo5000": 1
+   }
+  },
+  "universityAid": {
+   "scholarships": 105
+  }
+ },
+ "Università degli studi Ca' Foscari di Venezia": {
+  "enrolled": 18812,
+  "fees": {
+   "averageAllStudents": 1475,
+   "averagePaid": 1947,
+   "noTaxAreaStudents": 2903,
+   "studentsByBand": {
+    "upTo1000": 1437,
+    "upTo10000": 273,
+    "upTo2000": 4640,
+    "upTo3000": 7696,
+    "upTo5000": 109
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 1015,
+   "scholarships": 288
+  }
+ },
+ "Università degli studi Gabriele D'Annunzio di Chieti e Pescara": {
+  "dsu": {
+   "agency": "ADSU di Chieti",
+   "applications": 5418,
+   "averageScholarship": 6980,
+   "awarded": 3644,
+   "awardedNonEu": 73,
+   "eligible": 3644,
+   "housingAssigned": 101
+  },
+  "enrolled": 20094,
+  "fees": {
+   "averageAllStudents": 611,
+   "averagePaid": 1153,
+   "noTaxAreaStudents": 7009,
+   "studentsByBand": {
+    "upTo1000": 5785,
+    "upTo2000": 3479,
+    "upTo3000": 806,
+    "upTo5000": 394
+   }
+  },
+  "universityAid": {
+   "scholarships": 38
+  }
+ },
+ "Università degli studi L'Orientale di Napoli": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 2964,
+   "averageScholarship": 3963,
+   "awarded": 2186,
+   "awardedNonEu": 45,
+   "eligible": 2186,
+   "housingAssigned": 31
+  },
+  "enrolled": 8455,
+  "fees": {
+   "averageAllStudents": 432,
+   "averagePaid": 745,
+   "noTaxAreaStudents": 3353,
+   "studentsByBand": {
+    "upTo1000": 2799,
+    "upTo2000": 2060
+   }
+  },
+  "universityAid": {
+   "scholarships": 29
+  }
+ },
+ "Università degli studi Mediterranea di Reggio Calabria": {
+  "dsu": {
+   "agency": "Università Mediterranea di Reggio Calabria - Serv. Speciale DSU",
+   "applications": 1796,
+   "averageScholarship": 4524,
+   "awarded": 1560,
+   "eligible": 1560,
+   "housingAssigned": 92
+  },
+  "enrolled": 5003,
+  "fees": {
+   "averageAllStudents": 567,
+   "averagePaid": 1198,
+   "noTaxAreaStudents": 2067,
+   "studentsByBand": {
+    "upTo1000": 1228,
+    "upTo2000": 422,
+    "upTo3000": 640
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 45
+  }
+ },
+ "Università degli studi Suor Orsola Benincasa di Napoli": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 3950,
+   "averageScholarship": 3605,
+   "awarded": 2825,
+   "awardedNonEu": 10,
+   "eligible": 2825,
+   "housingAssigned": 2
+  },
+  "enrolled": 8998,
+  "fees": {
+   "averageAllStudents": 2214,
+   "averagePaid": 3205,
+   "studentsByBand": {
+    "upTo1000": 315,
+    "upTo10000": 440,
+    "upTo2000": 554,
+    "upTo3000": 1914,
+    "upTo5000": 2916
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 72
+  }
+ },
+ "Università degli studi del Piemonte orientale \"Amedeo Avogadro\"": {
+  "dsu": {
+   "agency": "EDISU del Piemonte",
+   "applications": 2524,
+   "averageScholarship": 5211,
+   "awarded": 1440,
+   "awardedNonEu": 546,
+   "eligible": 1440,
+   "housingAssigned": 225
+  },
+  "enrolled": 13820,
+  "fees": {
+   "averageAllStudents": 1038,
+   "averagePaid": 1590,
+   "noTaxAreaStudents": 2825,
+   "studentsByBand": {
+    "none": 5,
+    "upTo1000": 2747,
+    "upTo2000": 2111,
+    "upTo3000": 4072,
+    "upTo5000": 1
+   }
+  },
+  "universityAid": {
+   "scholarships": 86
+  }
+ },
+ "Università degli studi della Basilicata": {
+  "dsu": {
+   "agency": "ARDSU della Basilicata",
+   "applications": 1301,
+   "averageScholarship": 3105,
+   "awarded": 1183,
+   "eligible": 1183,
+   "housingAssigned": 85
+  },
+  "enrolled": 5037,
+  "fees": {
+   "averageAllStudents": 730,
+   "averagePaid": 1132,
+   "noTaxAreaStudents": 1618,
+   "studentsByBand": {
+    "upTo1000": 1681,
+    "upTo2000": 858,
+    "upTo3000": 626
+   }
+  },
+  "universityAid": {
+   "scholarships": 75
+  }
+ },
+ "Università degli studi della Campania \"Luigi Vanvitelli\"": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 9113,
+   "averageScholarship": 3861,
+   "awarded": 5615,
+   "awardedNonEu": 468,
+   "eligible": 5615,
+   "housingAssigned": 79
+  },
+  "enrolled": 22864,
+  "fees": {
+   "averageAllStudents": 861,
+   "averagePaid": 2054,
+   "noTaxAreaStudents": 8627,
+   "studentsByBand": {
+    "upTo1000": 1257,
+    "upTo2000": 1910,
+    "upTo3000": 5487,
+    "upTo5000": 410
+   }
+  },
+  "universityAid": {
+   "scholarships": 53
+  }
+ },
+ "Università degli studi di Catanzaro - Magna Grecia": {
+  "dsu": {
+   "agency": "Fondazione UMG - Catanzaro",
+   "applications": 5196,
+   "averageScholarship": 4489,
+   "awarded": 4388,
+   "awardedNonEu": 96,
+   "eligible": 4388,
+   "housingAssigned": 240
+  },
+  "enrolled": 11712,
+  "fees": {
+   "averageAllStudents": 515,
+   "averagePaid": 1172,
+   "noTaxAreaStudents": 4578,
+   "studentsByBand": {
+    "upTo1000": 2366,
+    "upTo2000": 2058,
+    "upTo3000": 568
+   }
+  }
+ },
+ "Università degli studi di Genova": {
+  "dsu": {
+   "agency": "ALISEO LIGURIA",
+   "applications": 4387,
+   "averageScholarship": 3308,
+   "awarded": 3909,
+   "awardedNonEu": 2020,
+   "eligible": 3909,
+   "housingAssigned": 907
+  },
+  "enrolled": 32038,
+  "fees": {
+   "averageAllStudents": 1271,
+   "averagePaid": 1782,
+   "noTaxAreaStudents": 5423,
+   "studentsByBand": {
+    "upTo1000": 6531,
+    "upTo2000": 6031,
+    "upTo3000": 9694,
+    "upTo5000": 338
+   }
+  },
+  "universityAid": {
+   "scholarships": 659
+  }
+ },
+ "Università degli studi di L'Aquila": {
+  "dsu": {
+   "agency": "ADSU di L'Aquila",
+   "applications": 2823,
+   "averageScholarship": 5538,
+   "awarded": 1815,
+   "awardedNonEu": 316,
+   "eligible": 1815
+  },
+  "enrolled": 16523,
+  "fees": {
+   "averageAllStudents": 525,
+   "averagePaid": 717,
+   "noTaxAreaStudents": 3332,
+   "studentsByBand": {
+    "upTo1000": 7666,
+    "upTo2000": 4363
+   }
+  }
+ },
+ "Università degli studi di Milano-Bicocca": {
+  "dsu": {
+   "agency": "Ufficio per il DSU - Università degli studi di Milano-Bicocca",
+   "applications": 6005,
+   "averageScholarship": 2488,
+   "awarded": 3853,
+   "awardedNonEu": 549,
+   "eligible": 3853,
+   "housingAssigned": 465
+  },
+  "enrolled": 35666,
+  "fees": {
+   "averageAllStudents": 1228,
+   "averagePaid": 1698,
+   "noTaxAreaStudents": 6800,
+   "studentsByBand": {
+    "upTo1000": 11016,
+    "upTo2000": 4483,
+    "upTo3000": 5299,
+    "upTo5000": 4865
+   }
+  },
+  "universityAid": {
+   "scholarships": 1645
+  }
+ },
+ "Università degli studi di Napoli Federico II": {
+  "dsu": {
+   "agency": "ADISURC Campania",
+   "applications": 26152,
+   "averageScholarship": 3751,
+   "awarded": 18054,
+   "awardedNonEu": 1110,
+   "eligible": 18054,
+   "housingAssigned": 342
+  },
+  "enrolled": 73453,
+  "fees": {
+   "averageAllStudents": 770,
+   "averagePaid": 1513,
+   "noTaxAreaStudents": 18653,
+   "studentsByBand": {
+    "none": 175,
+    "upTo1000": 11580,
+    "upTo2000": 14034,
+    "upTo3000": 11651,
+    "upTo5000": 8
+   }
+  },
+  "universityAid": {
+   "scholarships": 54
+  }
+ },
+ "Università degli studi di Roma \"Foro Italico\"": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 452,
+   "averageScholarship": 4340,
+   "awarded": 251,
+   "awardedNonEu": 5,
+   "eligible": 251,
+   "housingAssigned": 6
+  },
+  "enrolled": 2437,
+  "fees": {
+   "averageAllStudents": 854,
+   "averagePaid": 1211,
+   "noTaxAreaStudents": 582,
+   "studentsByBand": {
+    "upTo1000": 307,
+    "upTo2000": 1382,
+    "upTo3000": 18
+   }
+  },
+  "universityAid": {
+   "scholarships": 15
+  }
+ },
+ "Università degli studi di Roma La Sapienza": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 25848,
+   "averageScholarship": 5056,
+   "awarded": 15554,
+   "awardedNonEu": 3165,
+   "eligible": 15554,
+   "housingAssigned": 1158
+  },
+  "enrolled": 112407,
+  "fees": {
+   "averageAllStudents": 940,
+   "averagePaid": 1460,
+   "noTaxAreaStudents": 24788,
+   "studentsByBand": {
+    "upTo1000": 34964,
+    "upTo10000": 11,
+    "upTo2000": 16139,
+    "upTo3000": 18229,
+    "upTo5000": 2652
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 460,
+   "scholarships": 1945
+  }
+ },
+ "Università degli studi di Torino": {
+  "dsu": {
+   "agency": "EDISU del Piemonte",
+   "applications": 14152,
+   "averageScholarship": 5114,
+   "awarded": 9833,
+   "awardedNonEu": 1692,
+   "eligible": 9833,
+   "housingAssigned": 1218
+  },
+  "enrolled": 78473,
+  "fees": {
+   "averageAllStudents": 986,
+   "averagePaid": 1407,
+   "noTaxAreaStudents": 16844,
+   "studentsByBand": {
+    "upTo1000": 24706,
+    "upTo2000": 11495,
+    "upTo3000": 17224,
+    "upTo5000": 1072
+   }
+  },
+  "universityAid": {
+   "scholarships": 682
+  }
+ },
+ "Università del Salento": {
+  "dsu": {
+   "agency": "ADISU Puglia",
+   "applications": 7126,
+   "averageScholarship": 5269,
+   "awarded": 5661,
+   "awardedNonEu": 56,
+   "eligible": 5661,
+   "housingAssigned": 444
+  },
+  "enrolled": 19550,
+  "fees": {
+   "averageAllStudents": 554,
+   "averagePaid": 1249,
+   "noTaxAreaStudents": 8445,
+   "studentsByBand": {
+    "upTo1000": 4265,
+    "upTo10000": 4,
+    "upTo2000": 2278,
+    "upTo3000": 1433,
+    "upTo5000": 419
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 188,
+   "scholarships": 151
+  }
+ },
+ "Università della Calabria": {
+  "dsu": {
+   "agency": "Centro residenziale dell'Università degli studi della Calabria",
+   "applications": 11035,
+   "averageScholarship": 5411,
+   "awarded": 7950,
+   "awardedNonEu": 428,
+   "eligible": 7950,
+   "housingAssigned": 2103
+  },
+  "enrolled": 22653,
+  "fees": {
+   "averageAllStudents": 538,
+   "averagePaid": 1055,
+   "noTaxAreaStudents": 8753,
+   "studentsByBand": {
+    "upTo1000": 6407,
+    "upTo2000": 3814,
+    "upTo3000": 1004
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 44,
+   "scholarships": 857
+  }
+ },
+ "Università della Valle d'Aosta": {
+  "dsu": {
+   "agency": "Regione Autonoma Valle d'Aosta - Struttura Politiche Educative",
+   "applications": 217,
+   "averageScholarship": 2790,
+   "awarded": 162,
+   "awardedNonEu": 17,
+   "eligible": 162
+  },
+  "enrolled": 1063,
+  "fees": {
+   "averageAllStudents": 1214,
+   "averagePaid": 1518,
+   "studentsByBand": {
+    "upTo1000": 97,
+    "upTo2000": 686,
+    "upTo3000": 22,
+    "upTo5000": 37
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 30,
+   "scholarships": 10
+  }
+ },
+ "Università di Pisa": {
+  "dsu": {
+   "agency": "ARDSU Toscana",
+   "applications": 9317,
+   "averageScholarship": 4188,
+   "awarded": 5301,
+   "awardedNonEu": 914,
+   "eligible": 5301,
+   "housingAssigned": 1473
+  },
+  "enrolled": 45139,
+  "fees": {
+   "averageAllStudents": 918,
+   "averagePaid": 1534,
+   "noTaxAreaStudents": 7287,
+   "studentsByBand": {
+    "none": 667,
+    "upTo1000": 10147,
+    "upTo2000": 5342,
+    "upTo3000": 10407,
+    "upTo5000": 785
+   }
+  },
+  "universityAid": {
+   "scholarships": 68
+  }
+ },
+ "Università di Scienze Gastronomiche": {
+  "dsu": {
+   "agency": "EDISU del Piemonte",
+   "applications": 4,
+   "averageScholarship": 6392,
+   "awarded": 2,
+   "eligible": 2
+  },
+  "enrolled": 298,
+  "fees": {
+   "averageAllStudents": 11985,
+   "averagePaid": 13161,
+   "studentsByBand": {
+    "over10000": 223,
+    "upTo1000": 2,
+    "upTo10000": 33,
+    "upTo2000": 13
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 27
+  }
+ },
+ "Università per stranieri \"Dante Alighieri\" di Reggio Calabria": {
+  "dsu": {
+   "agency": "Università per stranieri \"Dante Alighieri\" di Reggio Calabria - DSU",
+   "applications": 90,
+   "averageScholarship": 4510,
+   "awarded": 40,
+   "awardedNonEu": 11,
+   "eligible": 74
+  },
+  "enrolled": 189,
+  "fees": {
+   "averageAllStudents": 840,
+   "averagePaid": 1010,
+   "studentsByBand": {
+    "upTo1000": 94,
+    "upTo2000": 43,
+    "upTo3000": 17
+   }
+  },
+  "universityAid": {
+   "scholarships": 9
+  }
+ },
+ "Università per stranieri di Perugia": {
+  "dsu": {
+   "agency": "Agenzia per il DSU dell'Umbria",
+   "applications": 356,
+   "averageScholarship": 5886,
+   "awarded": 248,
+   "awardedNonEu": 124,
+   "eligible": 248,
+   "housingAssigned": 90
+  },
+  "enrolled": 1023,
+  "fees": {
+   "averageAllStudents": 413,
+   "averagePaid": 914,
+   "noTaxAreaStudents": 350,
+   "studentsByBand": {
+    "upTo1000": 232,
+    "upTo2000": 194
+   }
+  },
+  "universityAid": {
+   "scholarships": 124
+  }
+ },
+ "Università per stranieri di Siena": {
+  "dsu": {
+   "agency": "ARDSU Toscana",
+   "applications": 488,
+   "averageScholarship": 5833,
+   "awarded": 332,
+   "awardedNonEu": 31,
+   "eligible": 332,
+   "housingAssigned": 131
+  },
+  "enrolled": 1547,
+  "fees": {
+   "averageAllStudents": 878,
+   "averagePaid": 1371,
+   "noTaxAreaStudents": 387,
+   "studentsByBand": {
+    "upTo1000": 443,
+    "upTo2000": 188,
+    "upTo3000": 299,
+    "upTo5000": 37
+   }
+  },
+  "universityAid": {
+   "housingPlaces": 61,
+   "scholarships": 20
+  }
+ },
+ "Università telematica \"Giustino Fortunato\" di Benevento": {
+  "enrolled": 2542,
+  "fees": {
+   "averageAllStudents": 2684,
+   "averagePaid": 2690,
+   "studentsByBand": {
+    "upTo1000": 46,
+    "upTo2000": 234,
+    "upTo3000": 2069,
+    "upTo5000": 187
+   }
+  }
+ },
+ "Università telematica \"Italian University line\" di Firenze": {
+  "dsu": {
+   "agency": "ARDSU Toscana",
+   "applications": 10,
+   "averageScholarship": 3164,
+   "awarded": 4,
+   "eligible": 4
+  },
+  "enrolled": 1846,
+  "fees": {
+   "averageAllStudents": 1579,
+   "averagePaid": 1653,
+   "studentsByBand": {
+    "upTo1000": 336,
+    "upTo2000": 1119,
+    "upTo3000": 303
+   }
+  }
+ },
+ "Università telematica \"Pegaso\" di Napoli": {
+  "enrolled": 88186,
+  "fees": {
+   "averageAllStudents": 2019,
+   "averagePaid": 2020,
+   "studentsByBand": {
+    "upTo1000": 928,
+    "upTo2000": 58562,
+    "upTo3000": 28030,
+    "upTo5000": 643
+   }
+  }
+ },
+ "Università telematica \"San Raffaele\" di Roma - già \"UNITEL\"": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 325,
+   "averageScholarship": 2426,
+   "awarded": 146,
+   "awardedNonEu": 2,
+   "eligible": 146
+  },
+  "enrolled": 14185,
+  "fees": {
+   "averageAllStudents": 2313,
+   "averagePaid": 2321,
+   "studentsByBand": {
+    "upTo1000": 105,
+    "upTo10000": 42,
+    "upTo2000": 3675,
+    "upTo3000": 10036,
+    "upTo5000": 265
+   }
+  }
+ },
+ "Università telematica \"e-Campus\" di Novedrate (CO)": {
+  "enrolled": 56077,
+  "fees": {
+   "averageAllStudents": 2905,
+   "averagePaid": 3664,
+   "studentsByBand": {
+    "over10000": 990,
+    "upTo1000": 917,
+    "upTo10000": 3900,
+    "upTo2000": 3738,
+    "upTo3000": 22643,
+    "upTo5000": 10753
+   }
+  }
+ },
+ "Università telematica Guglielmo Marconi di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 491,
+   "averageScholarship": 2264,
+   "awarded": 239,
+   "awardedNonEu": 1,
+   "eligible": 239
+  },
+  "enrolled": 18637,
+  "fees": {
+   "averageAllStudents": 2095,
+   "averagePaid": 2097,
+   "studentsByBand": {
+    "none": 14,
+    "upTo1000": 649,
+    "upTo10000": 60,
+    "upTo2000": 9173,
+    "upTo3000": 7902,
+    "upTo5000": 832
+   }
+  },
+  "universityAid": {
+   "scholarships": 14
+  }
+ },
+ "Università telematica Niccolò Cusano di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 478,
+   "averageScholarship": 2385,
+   "awarded": 254,
+   "awardedNonEu": 4,
+   "eligible": 254
+  },
+  "enrolled": 18579,
+  "fees": {
+   "averageAllStudents": 3138,
+   "averagePaid": 3138,
+   "studentsByBand": {
+    "upTo1000": 125,
+    "upTo10000": 13,
+    "upTo2000": 1976,
+    "upTo3000": 10491,
+    "upTo5000": 5974
+   }
+  }
+ },
+ "Università telematica Unitelma Sapienza di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 144,
+   "averageScholarship": 2304,
+   "awarded": 40,
+   "awardedNonEu": 1,
+   "eligible": 40
+  },
+  "enrolled": 5875,
+  "fees": {
+   "averageAllStudents": 1273,
+   "averagePaid": 1284,
+   "studentsByBand": {
+    "upTo1000": 3235,
+    "upTo2000": 1955,
+    "upTo3000": 627
+   }
+  }
+ },
+ "Università telematica internazionale UNINETTUNO di Roma": {
+  "dsu": {
+   "agency": "LAZIODISCO",
+   "applications": 50,
+   "averageScholarship": 2433,
+   "awarded": 23,
+   "awardedNonEu": 1,
+   "eligible": 23
+  },
+  "enrolled": 10096,
+  "fees": {
+   "averageAllStudents": 1101,
+   "averagePaid": 1629,
+   "studentsByBand": {
+    "none": 2713,
+    "upTo1000": 767,
+    "upTo2000": 5239,
+    "upTo3000": 319
+   }
+  }
+ },
+ "Università telematica non statale \"Leonardo da Vinci\" di Torrevecchia Teatina (CH)": {
+  "enrolled": 578,
+  "fees": {
+   "averageAllStudents": 1536,
+   "averagePaid": 1564,
+   "studentsByBand": {
+    "upTo1000": 30,
+    "upTo2000": 481,
+    "upTo3000": 65
+   }
+  }
+ }
+}
