@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useToast } from "./components/toast-provider";
+import Icon from "./components/portal-icon";
 
 export default function PortalLogout() {
   const router = useRouter();
@@ -16,5 +17,5 @@ export default function PortalLogout() {
       showToast("Could not sign out. Check your connection and try again.", "error");
     }
   }
-  return <button className="logout-button" onClick={logout}><span aria-hidden="true">↪</span>Sign out</button>;
+  return <button className="logout-button" onClick={logout}><Icon name="signout" size={16} />Sign out</button>;
 }

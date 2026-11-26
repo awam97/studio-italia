@@ -5,11 +5,11 @@ import { getLocalUser } from "../../../../lib/local-repository";
 import { requireSession } from "../../../../lib/session";
 import { getUniversityProfile } from "../../../../lib/university-profiles";
 
-export default async function StudentUniversityPage({ params }: { params: Promise<{ university: string }> }) {
+export default async function StudentUniversityPage({ params, searchParams }: { params: Promise<{ university: string }>; searchParams: Promise<{ programme?: string | string[] }> }) {
   const session = await requireSession("student");
-  const [{ university }, user] = await Promise.all([params, getLocalUser(session.userId)]);
+  const [{ university }, user, query] = await Promise.all([params, getLocalUser(session.userId), searchParams]);
   const profile = getUniversityProfile(university);
   if (!profile) notFound();
   const name = user?.name ?? "Student";
-  return <PortalLayout role="student" name={name} initials={name.slice(0, 2).toUpperCase()} active="Study destinations"><div className="portal-heading"><div><span className="portal-date">UNIVERSITY PROFILE</span><h1>{profile.university.name}</h1><p>Programmes, fees, scholarships and housing from official MUR data.</p></div></div><UniversityProfileView profile={profile} backHref="/student/destinations" /></PortalLayout>;
+  return <PortalLayout role="student" name={name} initials={name.slice(0, 2).toUpperCase()} active="Study destinations"><UniversityProfileView profile={profile} backHref="/student/destinations" applyHref={`/student/applications/new?university=${encodeURIComponent(profile.university.name)}`} initialProgrammeId={typeof query.programme === "string" ? query.programme : undefined} /></PortalLayout>;
 }

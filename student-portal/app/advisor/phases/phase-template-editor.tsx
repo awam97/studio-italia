@@ -1,11 +1,118 @@
 "use client";
-import { useState } from "react";
+
+import { useMemo, useState } from "react";
 import { useToast } from "../../components/toast-provider";
+import Icon from "../../components/portal-icon";
+
 type Phase = { id: string; order: number; name: string; priceCents: number; isActive: boolean };
-export default function PhaseTemplateEditor({ initial }: { initial: Phase[] }) {
-  const { showToast } = useToast(); const [phases, setPhases] = useState(initial); const [busy, setBusy] = useState(false);
-  function update(id: string, changes: Partial<Phase>) { setPhases((items) => items.map((phase) => phase.id === id ? { ...phase, ...changes } : phase)); }
-  function add() { setPhases((items) => [...items, { id: `new-${Date.now()}`, order: items.length + 1, name: "New phase", priceCents: 0, isActive: true }]); }
-  async function save(event: React.FormEvent) { event.preventDefault(); setBusy(true); try { const response = await fetch("/api/advisor/phase-templates", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phases }) }); const body = await response.json(); if (!response.ok) throw new Error(body.error); setPhases(body.phases); showToast("Phase template saved."); } catch { showToast("Could not save the phase template.", "error"); } finally { setBusy(false); } }
-  return <section className="portal-card phase-editor-card"><div className="card-heading"><div><span className="phase-eyebrow">YOUR TEMPLATE</span><h2>Advisor phases</h2><p className="phase-editor-subtitle">New applications will copy this template.</p></div><span className="status-pill">{phases.length} phases</span></div><div className="phase-editor-note">You can rename, add, reorder, or archive phases. Existing applications keep their current history.</div><form className="phase-template-form" onSubmit={save}><div className="phase-editor-list">{phases.map((phase, index) => <article className="phase-editor-row phase-template-row" key={phase.id}><div className="phase-editor-order">{index + 1}</div><label><span>Name</span><input value={phase.name} onChange={(event) => update(phase.id, { name: event.target.value })} disabled={busy} /></label><label><span>Price (EUR)</span><input type="number" min="0" step="0.01" value={(phase.priceCents / 100).toFixed(2)} onChange={(event) => update(phase.id, { priceCents: Math.round(Number(event.target.value || 0) * 100) })} disabled={busy} /></label><label className="phase-active-toggle"><span>State</span><select value={phase.isActive ? "active" : "archived"} onChange={(event) => update(phase.id, { isActive: event.target.value === "active" })} disabled={busy}><option value="active">Active</option><option value="archived">Archived</option></select></label><button className="text-button" type="button" onClick={() => phase.isActive ? update(phase.id, { isActive: false }) : setPhases((items) => items.filter((item) => item.id !== phase.id))} disabled={busy}>{phase.isActive ? "Archive" : "Delete"}</button></article>)}</div><div className="phase-template-actions"><button className="secondary-button" type="button" onClick={add} disabled={busy || phases.length >= 20}>Add phase</button><button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : "Save template"}</button></div></form></section>;
+type Draft = { id: string; name: string; price: string; isActive: boolean; isNew: boolean };
+
+const toDraft = (phase: Phase): Draft => ({ id: phase.id, name: phase.name, price: (phase.priceCents / 100).toFixed(2), isActive: phase.isActive, isNew: false });
+const toCents = (value: string) => Math.round(Number(value.replace(",", ".")) * 100);
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { initial: Phase[]; activeCounts?: Record<number, number> }) {
+  const { showToast } = useToast();
+  const [saved, setSaved] = useState(initial);
+  const [drafts, setDrafts] = useState(() => initial.map(toDraft));
+  const [busy, setBusy] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
+
+  const changes = useMemo(() => {
+    const byId = new Map(saved.map((phase) => [phase.id, phase]));
+    let added = 0, removed = 0, archived = 0, restored = 0, renamed = 0, priced = 0;
+    for (const draft of drafts) {
+      const original = byId.get(draft.id);
+      if (!original) { added++; continue; }
+      if (original.name !== draft.name.trim()) renamed++;
+      if (original.priceCents !== toCents(draft.price)) priced++;
+      if (original.isActive && !draft.isActive) archived++;
+      if (!original.isActive && draft.isActive) restored++;
+    }
+    removed = saved.filter((phase) => !drafts.some((draft) => draft.id === phase.id)).length;
+    const reordered = drafts.filter((draft) => byId.has(draft.id)).map((draft) => draft.id).join() !== saved.filter((phase) => drafts.some((draft) => draft.id === phase.id)).map((phase) => phase.id).join();
+    const parts = [
+      added && `${plural(added, "phase")} added`,
+      removed && `${removed} deleted`,
+      archived && `${archived} archived`,
+      restored && `${restored} made active`,
+      renamed && `${plural(renamed, "name")} changed`,
+      priced && `${plural(priced, "price")} changed`,
+      reordered && "order changed",
+    ].filter(Boolean) as string[];
+    const count = added + removed + archived + restored + renamed + priced + (reordered ? 1 : 0);
+    return { count, summary: parts.join(", ") };
+  }, [drafts, saved]);
+
+  function update(id: string, patch: Partial<Draft>) { setDrafts((items) => items.map((item) => item.id === id ? { ...item, ...patch } : item)); }
+  function move(from: number, to: number) {
+    if (to < 0 || to >= drafts.length || from === to) return;
+    setDrafts((items) => { const next = [...items]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; });
+  }
+  function add() { setDrafts((items) => [...items, { id: `new-${Date.now()}`, name: "New phase", price: "0.00", isActive: true, isNew: true }]); }
+  function discard() { setDrafts(saved.map(toDraft)); }
+
+  async function save() {
+    for (const draft of drafts) {
+      if (!draft.name.trim()) { showToast("Every phase needs a name.", "error"); return; }
+      const cents = toCents(draft.price);
+      if (!Number.isFinite(cents) || cents < 0 || cents > 10_000_000) { showToast(`Enter a price for ${draft.name.trim()} between €0 and €100,000.`, "error"); return; }
+    }
+    if (!drafts.some((draft) => draft.isActive)) { showToast("Keep at least one phase active.", "error"); return; }
+    setBusy(true);
+    try {
+      const phases = drafts.map((draft, index) => ({ ...(draft.isNew ? {} : { id: draft.id }), order: index + 1, name: draft.name.trim(), priceCents: toCents(draft.price), isActive: draft.isActive }));
+      const response = await fetch("/api/advisor/phase-templates", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phases }) });
+      const body = (await response.json().catch(() => ({}))) as { error?: string; phases?: Phase[] };
+      if (!response.ok || !body.phases) throw new Error(body.error);
+      setSaved(body.phases);
+      setDrafts(body.phases.map(toDraft));
+      showToast("Phases saved. New applications will use them.");
+    } catch {
+      showToast("Could not save the phases. Check your connection and try again.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <>
+    <section className="portal-card phase-editor-card">
+      <div className="card-heading">
+        <div><h2>Your template</h2><p className="phase-editor-subtitle">New applications will copy this template.</p></div>
+        <button className="secondary-button" type="button" onClick={add} disabled={busy || drafts.length >= 20}><Icon name="plus" size={16} />Add phase</button>
+      </div>
+      <div className="phase-editor-head" aria-hidden="true"><span /><span>#</span><span>Name</span><span>Price (EUR)</span><span>State</span><span /></div>
+      <ol className="phase-editor-list">
+        {drafts.map((draft, index) => {
+          const cents = toCents(draft.price);
+          const active = activeCounts[index + 1] ?? 0;
+          const note = draft.isNew ? "Not saved yet" : !draft.isActive ? "Archived · hidden from new applications" : cents === 0 ? "Not priced · moved forward by hand" : active ? `${plural(active, "active application")}` : "";
+          return <li className={`phase-editor-row${draft.isActive ? "" : " is-archived"}${dragId === draft.id ? " is-dragging" : ""}`} key={draft.id}
+            draggable={!busy}
+            onDragStart={(event) => { setDragId(draft.id); event.dataTransfer.effectAllowed = "move"; }}
+            onDragEnd={() => setDragId(null)}
+            onDragOver={(event) => { event.preventDefault(); if (!dragId || dragId === draft.id) return; const from = drafts.findIndex((item) => item.id === dragId); move(from, index); }}>
+            <span className="phase-drag" aria-hidden="true"><Icon name="drag" size={16} /></span>
+            <span className="phase-editor-order">{index + 1}</span>
+            <label className="phase-editor-name"><span className="sr-only">Name of phase {index + 1}</span><input type="text" value={draft.name} maxLength={80} disabled={busy} onChange={(event) => update(draft.id, { name: event.target.value })} />{note ? <small>{note}</small> : null}</label>
+            <label className="phase-editor-price"><span className="sr-only">Price (EUR) for {draft.name}</span><em aria-hidden="true">€</em><input type="text" inputMode="decimal" value={draft.price} disabled={busy} onChange={(event) => update(draft.id, { price: event.target.value })} onBlur={() => { const value = toCents(draft.price); if (Number.isFinite(value) && value >= 0) update(draft.id, { price: (value / 100).toFixed(2) }); }} /></label>
+            <div className="segmented phase-state" role="radiogroup" aria-label={`State of ${draft.name}`}>
+              <button type="button" role="radio" aria-checked={draft.isActive} className={draft.isActive ? "active" : ""} disabled={busy} onClick={() => update(draft.id, { isActive: true })}>Active</button>
+              <button type="button" role="radio" aria-checked={!draft.isActive} className={!draft.isActive ? "active" : ""} disabled={busy} onClick={() => update(draft.id, { isActive: false })}>Archived</button>
+            </div>
+            <div className="phase-row-tools">
+              <button className="icon-button" type="button" aria-label={`Move ${draft.name} up`} disabled={busy || index === 0} onClick={() => move(index, index - 1)}><Icon name="chevronDown" size={16} className="flip" /></button>
+              <button className="icon-button" type="button" aria-label={`Move ${draft.name} down`} disabled={busy || index === drafts.length - 1} onClick={() => move(index, index + 1)}><Icon name="chevronDown" size={16} /></button>
+              {draft.isNew || !draft.isActive ? <button className="icon-button danger" type="button" aria-label={`Delete ${draft.name}`} disabled={busy} onClick={() => setDrafts((items) => items.filter((item) => item.id !== draft.id))}><Icon name="trash" size={16} /></button> : null}
+            </div>
+          </li>;
+        })}
+      </ol>
+      <p className="phase-editor-rules">Drag or use the arrows to reorder. Existing applications keep their current history. A phase at €0 can&apos;t be paid online, so move the student forward on the Students board.</p>
+    </section>
+    {changes.count ? <div className="save-bar" role="region" aria-label="Unsaved changes">
+      <p><strong>{plural(changes.count, "unsaved change")}</strong><span>{changes.summary}</span></p>
+      <div><button className="secondary-button" type="button" onClick={discard} disabled={busy}>Discard</button><button className="primary-button" type="button" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save template"}</button></div>
+    </div> : null}
+  </>;
 }

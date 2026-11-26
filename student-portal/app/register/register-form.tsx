@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useToast } from "../components/toast-provider";
+import PasswordInput from "../components/password-input";
+import Icon from "../components/portal-icon";
 
 export default function RegisterForm() {
   const { showToast } = useToast();
@@ -32,8 +34,12 @@ export default function RegisterForm() {
     <form className="auth-form" onSubmit={handleSubmit}>
       <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" maxLength={120} required /></label>
       <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>
-      <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={12} placeholder="At least 12 characters" required /></label>
-      <label>Confirm password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={12} required /></label>
+      <label>Password<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={12} placeholder="At least 12 characters" required /></label>
+      <label>Confirm password<PasswordInput value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={12} required /></label>
+      <ul className="password-rules" aria-live="polite">
+        <li className={password.length >= 12 ? "met" : ""}><Icon name="check" size={14} />At least 12 characters</li>
+        <li className={password && password === confirmPassword ? "met" : ""}><Icon name="check" size={14} />Passwords match</li>
+      </ul>
       <button className="primary-button" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
     </form>
   );

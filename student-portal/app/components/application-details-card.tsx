@@ -18,5 +18,5 @@ function formatDate(value?: string) {
 }
 
 export default function ApplicationDetailsCard({ application, action }: { application: ApplicationDetails; action?: React.ReactNode }) {
-  return <article className="portal-card application-details-card"><div className="card-heading"><div><span className="phase-eyebrow">APPLICATION DETAILS</span><h2>Study destination</h2></div>{action}</div><dl className="application-details-grid"><div><dt>Country</dt><dd>{application.country ?? "Not filled"}</dd></div><div><dt>University</dt><dd>{application.university ?? "Not filled"}</dd></div><div><dt>Date of application</dt><dd>{formatDate(application.applicationDate)}</dd></div><div><dt>Type of study</dt><dd>{studyTypeLabel(application.studyType)}</dd></div></dl></article>;
+  return <article className="portal-card application-details-card"><div className="card-heading"><h2>Study destination</h2>{action}</div><dl className="application-details-grid"><div><dt>Country</dt><dd>{application.country ?? "Not filled"}</dd></div><div><dt>University</dt><dd>{application.university ?? "Not filled"}</dd></div><div><dt>Date of application</dt><dd>{formatDate(application.applicationDate)}</dd></div><div><dt>Type of study</dt><dd>{studyTypeLabel(application.studyType)}</dd></div></dl></article>;
 }

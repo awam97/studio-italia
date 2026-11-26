@@ -2,16 +2,17 @@
 
 import { useMemo, useState } from "react";
 import AppointmentActions from "../appointment-actions";
+import Icon from "../../components/portal-icon";
 
 type AdvisorAppointment = {
   id: string;
   startsAt: string;
   endsAt: string;
   studentName: string;
+  applicationTitle: string;
 };
 
 const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" });
-const romeDateTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const romeTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
 
 function pad(value: number) {
@@ -29,10 +30,6 @@ function dateKey(year: number, month: number, day: number) {
 
 function formatMonth(month: Date) {
   return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(month);
-}
-
-function formatDateTime(value: string) {
-  return romeDateTimeFormatter.format(new Date(value));
 }
 
 function formatTime(value: string) {
@@ -65,5 +62,41 @@ export default function AdvisorCalendar({ appointments }: { appointments: Adviso
     setSelectedDay(dateKey(next.getUTCFullYear(), next.getUTCMonth() + 1, 1));
   }
 
-  return <div className="advisor-calendar-layout"><article className="portal-card advisor-calendar-card"><div className="advisor-calendar-toolbar"><div><span className="phase-eyebrow">CONSULTING CALENDAR</span><h2>{formatMonth(viewMonth)}</h2></div><div className="calendar-nav"><button type="button" className="calendar-nav-button" onClick={() => changeMonth(-1)} aria-label="Previous month">‹</button><button type="button" className="calendar-nav-button" onClick={() => changeMonth(1)} aria-label="Next month">›</button></div></div><div className="advisor-calendar-weekdays">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <small key={day}>{day}</small>)}</div><div className="advisor-calendar-grid">{cells.map((day, index) => { if (!day) return <span className="advisor-calendar-empty" key={`empty-${index}`} />; const key = dateKey(year, month + 1, day); const dayAppointments = appointmentsByDay.get(key) ?? []; return <button type="button" className={`advisor-calendar-day ${key === selectedDay ? "selected" : ""} ${dayAppointments.length ? "has-appointments" : ""}`} key={key} onClick={() => setSelectedDay(key)} aria-label={`${key}, ${dayAppointments.length} appointment${dayAppointments.length === 1 ? "" : "s"}`}><b>{day}</b>{dayAppointments.slice(0, 2).map((appointment) => <span className="advisor-event-chip" key={appointment.id}><strong>{formatTime(appointment.startsAt)}</strong><small>{appointment.studentName}</small></span>)}{dayAppointments.length > 2 ? <em>+{dayAppointments.length - 2} more</em> : null}</button>; })}</div></article><aside className="portal-card advisor-calendar-agenda"><span className="phase-eyebrow">SELECTED DAY</span><h2>{selectedAppointments.length ? formatDateTime(selectedAppointments[0].startsAt).replace(/,? \d{2}:\d{2}$/, "") : selectedDay}</h2>{selectedAppointments.length ? <div className="advisor-agenda-list">{selectedAppointments.map((appointment) => <div className="advisor-agenda-item" key={appointment.id}><div><strong>{appointment.studentName}</strong><small>{formatDateTime(appointment.startsAt)} · 30-minute consultation</small></div><AppointmentActions appointmentId={appointment.id} /></div>)}</div> : <p className="empty-state">No appointments booked for this day.</p>}</aside></div>;
+  const now = dateParts(new Date());
+  const todayKey = dateKey(now.year, now.month, now.day);
+  const dayHeading = (key: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${key}T12:00:00Z`));
+  const groups = [...appointmentsByDay.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const row = (appointment: AdvisorAppointment) => <li className="advisor-call-row" key={appointment.id}>
+    <span className="advisor-call-time"><strong>{formatTime(appointment.startsAt)}</strong><small>30 min</small></span>
+    <p><strong>{appointment.studentName}</strong><small>{appointment.applicationTitle}</small></p>
+    <span className="chip chip-green">Booked</span>
+    <AppointmentActions appointmentId={appointment.id} />
+  </li>;
+
+  return <div className="advisor-calendar-layout">
+    <section className="portal-card advisor-calendar-card hide-mobile" aria-label="Month calendar">
+      <div className="advisor-calendar-toolbar">
+        <h2>{formatMonth(viewMonth)}</h2>
+        <div className="calendar-nav"><button type="button" className="icon-button" onClick={() => changeMonth(-1)} aria-label="Previous month"><Icon name="chevronLeft" size={18} /></button><button type="button" className="icon-button" onClick={() => changeMonth(1)} aria-label="Next month"><Icon name="chevronRight" size={18} /></button></div>
+      </div>
+      <div className="advisor-calendar-weekdays" aria-hidden="true">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <small key={index}>{day}</small>)}</div>
+      <div className="advisor-calendar-grid">{cells.map((day, index) => {
+        if (!day) return <span className="advisor-calendar-empty" key={`empty-${index}`} />;
+        const key = dateKey(year, month + 1, day);
+        const count = appointmentsByDay.get(key)?.length ?? 0;
+        return <button type="button" className={`advisor-calendar-day${key === selectedDay ? " selected" : ""}${count ? " has-appointments" : ""}${key === todayKey ? " today" : ""}`} key={key} onClick={() => setSelectedDay(key)} aria-pressed={key === selectedDay} aria-label={`${dayHeading(key)}, ${count} call${count === 1 ? "" : "s"}`}><b>{day}</b>{count ? <i aria-hidden="true">{count > 1 ? count : ""}</i> : null}</button>;
+      })}</div>
+      <div className="advisor-day-panel">
+        <div className="card-heading"><h3>{dayHeading(selectedDay)}</h3><small>{selectedAppointments.length ? `${selectedAppointments.length} call${selectedAppointments.length === 1 ? "" : "s"} · Europe/Rome` : "No calls"}</small></div>
+        {selectedAppointments.length ? <ul className="advisor-call-list">{selectedAppointments.map(row)}</ul> : <p className="muted-line">No appointments booked for this day.</p>}
+      </div>
+    </section>
+    <section className="portal-card advisor-upcoming-card" aria-labelledby="upcoming-calls-title">
+      <div className="card-heading"><h2 id="upcoming-calls-title">Upcoming calls</h2><small>{appointments.length} booked · Europe/Rome</small></div>
+      {groups.length ? groups.map(([key, items]) => <div className="advisor-call-group" key={key}>
+        <h3>{dayHeading(key)}</h3>
+        <ul className="advisor-call-list">{items.map(row)}</ul>
+      </div>) : <p className="muted-line">No upcoming appointments.</p>}
+    </section>
+  </div>;
 }

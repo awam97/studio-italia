@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useToast } from "../../components/toast-provider";
+import Icon from "../../components/portal-icon";
 
 type PaymentMode = "stripe" | "local-test";
 
-export default function PaymentAction({ existingPaymentId, applicationId, mode }: { existingPaymentId?: string; applicationId?: string; mode: PaymentMode }) {
+export default function PaymentAction({ existingPaymentId, applicationId, mode, amountLabel }: { existingPaymentId?: string; applicationId?: string; mode: PaymentMode; amountLabel?: string }) {
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [localPaymentId, setLocalPaymentId] = useState(mode === "local-test" ? existingPaymentId ?? "" : "");
@@ -41,5 +42,5 @@ export default function PaymentAction({ existingPaymentId, applicationId, mode }
     }
   }
 
-  return <>{mode === "stripe" || !localPaymentId ? <button className="primary-button payment-button" onClick={startPayment} disabled={loading}>{loading ? "Opening secure checkout…" : "Continue to secure payment →"}</button> : <button className="secondary-button payment-button" onClick={completeLocalPayment} disabled={loading}>{loading ? "Confirming…" : "Complete local test payment"}</button>}</>;
+  return <>{mode === "stripe" || !localPaymentId ? <button className="accent-button payment-button" onClick={startPayment} disabled={loading}>{loading ? "Opening secure checkout…" : <><Icon name="lock" size={16} />Pay securely{amountLabel ? ` ${amountLabel}` : ""}</>}</button> : <button className="secondary-button payment-button" onClick={completeLocalPayment} disabled={loading}>{loading ? "Confirming…" : "Complete local test payment"}</button>}</>;
 }

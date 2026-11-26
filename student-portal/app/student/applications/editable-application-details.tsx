@@ -1,14 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ApplicationDetailsCard from "../../components/application-details-card";
+import Icon from "../../components/portal-icon";
 import ApplicationForm from "./application-form";
 
 type ApplicationDetails = { id: string; status: string; country?: string; university?: string; applicationDate?: string; studyType?: string };
 
+/** Study destination card; "Edit details" opens a dialog over the page (a full-screen sheet on phones). */
 export default function EditableApplicationDetails({ application }: { application: ApplicationDetails }) {
   const [editing, setEditing] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const locked = application.status === "COMPLETED";
-  if (!editing) return <ApplicationDetailsCard application={application} action={locked ? null : <button className="secondary-button" type="button" onClick={() => setEditing(true)}>Edit details</button>} />;
-  return <article className="portal-card application-details-card"><div className="card-heading"><div><span className="phase-eyebrow">APPLICATION DETAILS</span><h2>Edit study destination</h2></div></div><ApplicationForm application={application} onCancel={() => setEditing(false)} /></article>;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (editing && !dialog.open) dialog.showModal();
+    if (!editing && dialog.open) dialog.close();
+  }, [editing]);
+
+  return <>
+    <ApplicationDetailsCard application={application} action={locked ? null : <button className="secondary-button" type="button" onClick={() => setEditing(true)}><Icon name="edit" size={16} />Edit details</button>} />
+    <dialog ref={dialogRef} className="portal-dialog" aria-labelledby={`edit-${application.id}-title`} onClose={() => setEditing(false)}>
+      {editing ? <div className="portal-dialog-body">
+        <div className="portal-dialog-header"><h2 id={`edit-${application.id}-title`}>Edit study destination</h2><button className="icon-button" type="button" aria-label="Close" onClick={() => setEditing(false)}><Icon name="close" /></button></div>
+        <ApplicationForm application={application} onCancel={() => setEditing(false)} />
+      </div> : null}
+    </dialog>
+  </>;
 }

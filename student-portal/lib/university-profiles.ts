@@ -74,3 +74,19 @@ export function getProgrammeSummaries() {
     return [university.name, { total: list.length, english: list.filter((programme) => programme.language !== "IT").length }];
   })) as Record<string, { total: number; english: number }>;
 }
+
+const normaliseSearch = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Programmes whose Italian or English name contains the (already normalised) query, for the top bar search. */
+export function searchProgrammes(query: string, limit: number) {
+  const matches: Array<{ university: ItalianUniversity; programme: Programme }> = [];
+  for (const university of ITALIAN_UNIVERSITIES) {
+    for (const programme of programmes[university.name] ?? []) {
+      if (normaliseSearch(`${programme.name} ${programme.nameEn ?? ""}`).includes(query)) {
+        matches.push({ university, programme });
+        if (matches.length >= limit) return matches;
+      }
+    }
+  }
+  return matches;
+}

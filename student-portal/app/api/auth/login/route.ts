@@ -5,8 +5,8 @@ import { getClientKey, isLoginRateLimited, isSameOrigin, validEmail } from "../.
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
-  let body: { email?: string; password?: string };
-  try { body = (await request.json()) as { email?: string; password?: string }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
+  let body: { email?: string; password?: string; remember?: boolean };
+  try { body = (await request.json()) as { email?: string; password?: string; remember?: boolean }; } catch { return NextResponse.json({ error: "Invalid request body" }, { status: 400 }); }
   if (!validEmail(body.email) || typeof body.password !== "string" || body.password.length < 8 || body.password.length > 200) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
@@ -15,6 +15,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
   const response = NextResponse.json({ user: { id: user.id, name: user.name, role: user.role } });
-  response.cookies.set(sessionCookie.name, createSession(user.id, user.role), sessionCookie.options);
+  const remember = body.remember === true;
+  response.cookies.set(sessionCookie.name, createSession(user.id, user.role, remember), remember ? sessionCookie.rememberedOptions : sessionCookie.options);
   return response;
 }

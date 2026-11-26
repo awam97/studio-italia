@@ -2,27 +2,29 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import EmptyStateCard from "../../components/empty-state-card";
 import { useToast } from "../../components/toast-provider";
+import Icon from "../../components/portal-icon";
+import { formatEuro, paymentStatusChip } from "../../../lib/phase-display";
 
-type Payment = { id: string; phaseId: string; amountCents: number; currency: string; status: string; advisorNote: string; createdAt: string; canManage: boolean };
-type Application = { id: string; title: string; studentName: string; studentEmail: string; phases: { id: string; name: string }[]; payments: Payment[] };
+type Payment = { id: string; phaseId: string; amountCents: number; currency: string; status: string; advisorNote: string; createdAt: string; paidAt?: string; canManage: boolean };
+type Phase = { id: string; name: string; order: number; status: string; priceCents: number };
+type Application = { id: string; title: string; studentName: string; studentEmail: string; phases: Phase[]; payments: Payment[] };
 
-function formatAmount(amountCents: number, currency: string) {
-  return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(amountCents / 100);
-}
+const shortDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Rome" }).format(new Date(iso));
 
 export default function PaymentManager({ application }: { application: Application }) {
   const router = useRouter();
   const { showToast } = useToast();
   const [payments, setPayments] = useState(() => application.payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   function edit(payment: Payment) {
     setEditingId(payment.id);
+    setConfirmDeleteId(null);
     setAmount((payment.amountCents / 100).toFixed(2));
     setNote(payment.advisorNote);
   }
@@ -48,14 +50,13 @@ export default function PaymentManager({ application }: { application: Applicati
   }
 
   async function remove(payment: Payment) {
-    if (!window.confirm(`Delete this unpaid payment record for ${application.studentName}? This cannot be undone.`)) return;
     setBusyId(payment.id);
     try {
       const response = await fetch(`/api/advisor/payments/${encodeURIComponent(payment.id)}`, { method: "DELETE" });
       const body = (await response.json()) as { error?: string };
       if (!response.ok) { showToast(body.error ?? "Could not delete the payment.", "error"); router.refresh(); return; }
       setPayments((current) => current.filter((item) => item.id !== payment.id));
-      setEditingId(null);
+      setConfirmDeleteId(null);
       showToast("Unpaid payment record deleted.");
       router.refresh();
     } catch {
@@ -65,13 +66,41 @@ export default function PaymentManager({ application }: { application: Applicati
     }
   }
 
+  const phaseRows = application.phases.slice().sort((a, b) => a.order - b.order).map((phase) => ({ phase, phasePayments: payments.filter((payment) => payment.phaseId === phase.id) }));
+  const orphanPayments = payments.filter((payment) => !application.phases.some((phase) => phase.id === payment.phaseId));
+  const rows: { key: string; name: string; payment?: Payment; phase?: Phase }[] = [
+    ...phaseRows.flatMap(({ phase, phasePayments }) => phasePayments.length ? phasePayments.map((payment) => ({ key: payment.id, name: phase.name, payment, phase })) : [{ key: phase.id, name: phase.name, phase }]),
+    ...orphanPayments.map((payment) => ({ key: payment.id, name: "Application phase", payment })),
+  ];
+
   return <section className="portal-card advisor-payment-card">
-    <div className="card-heading"><div><span className="phase-eyebrow">PAYMENT HISTORY</span><h2>{application.studentName}</h2><p className="phase-editor-subtitle">{application.title} · {application.studentEmail}</p></div><span className="status-pill">{payments.length} record{payments.length === 1 ? "" : "s"}</span></div>
-    <p className="phase-editor-note">Edit the amount or add an internal note for unpaid records. Confirmed payments remain in history; refunds and corrections are handled through Stripe.</p>
-    {payments.length ? <div className="advisor-payment-list">{payments.map((payment) => <article className="advisor-payment-row" key={payment.id}>
-      <div className="advisor-payment-summary"><div><strong>{application.phases.find((phase) => phase.id === payment.phaseId)?.name ?? "Application phase"}</strong><small>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(payment.createdAt))} · {payment.id}</small></div><div className="advisor-payment-amount"><strong>{formatAmount(payment.amountCents, payment.currency)}</strong><span className={`status-pill ${payment.status === "PAID" ? "" : "attention"}`}>{payment.status.toLowerCase().replaceAll("_", " ")}</span></div></div>
-      {payment.advisorNote && editingId !== payment.id ? <p className="advisor-payment-note">{payment.advisorNote}</p> : null}
-      {editingId === payment.id ? <div className="advisor-payment-editor"><label>Amount (EUR)<input type="number" min="0" max="100000" step="0.01" inputMode="decimal" value={amount} disabled={busyId !== null} onChange={(event) => setAmount(event.target.value)} /></label><label>Internal note<textarea value={note} maxLength={500} rows={3} disabled={busyId !== null} onChange={(event) => setNote(event.target.value)} /></label><div className="advisor-payment-actions"><button className="primary-button" type="button" disabled={busyId !== null} onClick={() => save(payment)}>{busyId === payment.id ? "Saving…" : "Save changes"}</button><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => setEditingId(null)}>Cancel</button></div></div> : payment.canManage ? <div className="advisor-payment-actions"><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}>Edit</button><button className="document-delete-button" type="button" disabled={busyId !== null} onClick={() => remove(payment)}>{busyId === payment.id ? "Deleting…" : "Delete"}</button></div> : null}
-    </article>)}</div> : <EmptyStateCard compact eyebrow="PAYMENT HISTORY" title="No payment records" description="Payments for this application will appear here when a student starts a phase checkout." />}
+    <div className="card-heading"><div><h2>{application.studentName}</h2><p className="phase-editor-subtitle">{application.title} · payment history</p></div></div>
+    <ul className="advisor-payment-list">
+      {rows.map(({ key, name, payment, phase }) => {
+        const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : { label: phase?.status === "COMPLETED" ? "Included" : "Not due", tone: "grey" as const };
+        const detail = payment ? payment.status === "PAID" ? `Paid ${shortDate(payment.paidAt ?? payment.createdAt)}` : `Created ${shortDate(payment.createdAt)}${payment.advisorNote ? ` · note: ${payment.advisorNote}` : ""}` : "Not created";
+        const isEditing = payment && editingId === payment.id;
+        return <li className="advisor-payment-row" key={key}>
+          <div className="advisor-payment-summary">
+            <p><strong>{name}</strong><small>{detail}</small></p>
+            <strong className="advisor-payment-amount">{formatEuro(payment?.amountCents ?? phase?.priceCents ?? 0)}</strong>
+            <span className={`chip chip-${chip.tone}`}>{payment?.status === "REQUIRES_PAYMENT" ? "Unpaid" : chip.label}</span>
+            <div className="advisor-payment-actions">
+              {payment?.canManage && !isEditing ? confirmDeleteId === payment.id
+                ? <><span className="muted-label">Delete this record?</span><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => setConfirmDeleteId(null)}>Keep</button><button className="danger-button" type="button" disabled={busyId !== null} onClick={() => remove(payment)}>{busyId === payment.id ? "Deleting…" : "Delete"}</button></>
+                : <><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}><Icon name="edit" size={14} />Edit</button><button className="icon-button danger" type="button" aria-label={`Delete unpaid record for ${name}`} disabled={busyId !== null} onClick={() => { setEditingId(null); setConfirmDeleteId(payment.id); }}><Icon name="trash" size={16} /></button></>
+                : payment && !isEditing ? <span className="muted-label"><Icon name="lock" size={14} />Read only</span> : null}
+            </div>
+          </div>
+          {isEditing ? <div className="advisor-payment-editor">
+            <label>Amount (EUR)<input type="text" inputMode="decimal" value={amount} disabled={busyId !== null} onChange={(event) => setAmount(event.target.value)} /></label>
+            <label>Internal note<input type="text" value={note} maxLength={500} disabled={busyId !== null} placeholder="Only advisors see this" onChange={(event) => setNote(event.target.value)} /></label>
+            <div className="advisor-payment-editor-actions"><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => setEditingId(null)}>Cancel</button><button className="primary-button" type="button" disabled={busyId !== null} onClick={() => save(payment)}>{busyId === payment.id ? "Saving…" : "Save changes"}</button></div>
+          </div> : null}
+        </li>;
+      })}
+    </ul>
+    {!rows.length ? <p className="muted-line">This application has no phases or payments yet.</p> : null}
+    <p className="advisor-payment-rule">Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.</p>
   </section>;
 }

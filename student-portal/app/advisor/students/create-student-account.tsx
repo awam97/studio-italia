@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "../../components/toast-provider";
+import Icon from "../../components/portal-icon";
 
-export default function CreateStudentAccount() {
+export default function CreateStudentAccount({ autoOpen = false }: { autoOpen?: boolean }) {
   const router = useRouter();
   const { showToast } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -12,6 +13,10 @@ export default function CreateStudentAccount() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ name: string; email: string; temporaryPassword: string } | null>(null);
+
+  useEffect(() => {
+    if (autoOpen && !dialogRef.current?.open) dialogRef.current?.showModal();
+  }, [autoOpen]);
 
   function open() {
     setCreated(null);
@@ -47,21 +52,21 @@ export default function CreateStudentAccount() {
   }
 
   return <>
-    <button className="primary-button" type="button" onClick={open}>+ Create student account</button>
-    <dialog ref={dialogRef} className="portal-modal" aria-labelledby="create-student-title" onClose={handleClosed} onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (event.target === dialogRef.current) close(); }}>
-      <div className="portal-modal-body">
-        <div className="portal-modal-header"><div><span className="phase-eyebrow">NEW STUDENT</span><h2 id="create-student-title">Create a student account</h2></div><button className="portal-modal-close" type="button" onClick={close} aria-label="Close" disabled={busy}>×</button></div>
+    <button className="primary-button" type="button" onClick={open}><Icon name="plus" size={16} /><span>New student</span></button>
+    <dialog ref={dialogRef} className="portal-side-dialog" aria-labelledby="create-student-title" onClose={handleClosed} onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (event.target === dialogRef.current) close(); }}>
+      <div className="side-panel-inner">
+        <div className="side-panel-header"><div><span className="eyebrow">New student</span><h2 id="create-student-title">{created ? "Account created" : "Create a student account"}</h2></div><button className="icon-button" type="button" onClick={close} aria-label="Close" disabled={busy}><Icon name="close" /></button></div><div className="side-panel-body">
         {created ? <>
           <p className="portal-modal-copy">Share these sign-in details with {created.name}. The temporary password is shown only once; they can change it from their profile.</p>
           <dl className="portal-modal-credentials"><div><dt>Email</dt><dd>{created.email}</dd></div><div><dt>Temporary password</dt><dd><code>{created.temporaryPassword}</code></dd></div></dl>
-          <div className="portal-modal-actions"><button className="secondary-button" type="button" onClick={() => { void navigator.clipboard?.writeText(`${created.email}\n${created.temporaryPassword}`).then(() => showToast("Sign-in details copied.")).catch(() => undefined); }}>Copy details</button><button className="primary-button" type="button" onClick={close}>Done</button></div>
+          <div className="portal-modal-actions"><button className="secondary-button" type="button" onClick={() => { void navigator.clipboard?.writeText(`${created.email}\n${created.temporaryPassword}`).then(() => showToast("Sign-in details copied.")).catch(() => undefined); }}><Icon name="copy" size={16} />Copy details</button><button className="primary-button" type="button" onClick={close}>Done</button></div>
         </> : <form className="portal-modal-form" onSubmit={submit}>
           <p className="portal-modal-copy">The student is assigned to you and signs in with a temporary password.</p>
           <label><span>Full name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={busy} required autoFocus /></label>
           <label><span>Email</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} required /></label>
           <div className="portal-modal-actions"><button className="secondary-button" type="button" onClick={close} disabled={busy}>Cancel</button><button className="primary-button" type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</button></div>
         </form>}
-      </div>
+      </div></div>
     </dialog>
   </>;
 }

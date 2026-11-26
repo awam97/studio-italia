@@ -2,6 +2,7 @@ import PortalLayout from "../components/portal-layout";
 import ProfilePhotoForm from "./profile-photo-form";
 import ProfileDetailsForm from "./profile-details-form";
 import { getLocalUser } from "../../lib/local-repository";
+import { initialsOf } from "../../lib/phase-display";
 import { requireSession } from "../../lib/session";
 
 export default async function ProfilePage() {
@@ -9,8 +10,17 @@ export default async function ProfilePage() {
   const user = await getLocalUser(session.userId);
   const role = session.role === "student" ? "student" : session.role === "it_admin" ? "it_admin" : "advisor";
   const name = user?.name ?? "Portal user";
-  const roleLabel = session.role === "student" ? "Student" : session.role === "it_admin" ? "IT Administrator" : "Advisor / Consultant — Admin";
-  const initials = name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  const roleLabel = session.role === "student" ? "Student" : session.role === "it_admin" ? "IT administrator" : "Advisor";
+  const initials = initialsOf(name);
 
-  return <PortalLayout role={role} name={name} initials={initials} active="Profile"><div className="portal-heading"><div><span className="portal-date">ACCOUNT SETTINGS</span><h1>Profile</h1><p>Review the account details used for your Studio Italia portal access.</p></div></div><section className="profile-grid"><article className="portal-card profile-card"><div className="profile-card-heading"><ProfilePhotoForm initials={initials} name={name} hasPhoto={Boolean(user?.avatarStorageKey)} /><div><h2>{name}</h2><p>{roleLabel}</p></div></div><ProfileDetailsForm profile={{ name, email: user?.email ?? "Not available", dateOfBirth: user?.dateOfBirth, city: user?.city, phone: user?.phone }} /><dl className="profile-details"><div><dt>Role</dt><dd>{roleLabel}</dd></div></dl></article></section></PortalLayout>;
+  return <PortalLayout role={role} name={name} initials={initials} active="Profile">
+    <div className="portal-heading"><div><h1>Your profile</h1><p>Your details and password.</p></div></div>
+    <div className="profile-layout">
+      <section className="portal-card profile-identity">
+        <ProfilePhotoForm initials={initials} name={name} hasPhoto={Boolean(user?.avatarStorageKey)} />
+        <div><h2>{name}</h2><span className="chip chip-blue">{roleLabel}</span><p className="field-hint">Click the photo to upload a new one (JPG or PNG).</p></div>
+      </section>
+      <ProfileDetailsForm profile={{ name, email: user?.email ?? "Not available", dateOfBirth: user?.dateOfBirth, city: user?.city, phone: user?.phone }} />
+    </div>
+  </PortalLayout>;
 }

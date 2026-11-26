@@ -3,6 +3,7 @@ import EmptyStateCard from "../../components/empty-state-card";
 import { getNextAvailableDate } from "../../../lib/appointments";
 import { getAdvisorBookedAppointments, getLocalUser, getStudentAppointments, getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
+import { initialsOf } from "../../../lib/phase-display";
 import AppointmentList from "./appointment-list";
 import AppointmentPicker from "./appointment-picker";
 
@@ -16,5 +17,12 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const studentBookedAppointments = await getStudentAppointments(session.userId);
   const blockedAppointments = [...bookedAdvisorAppointments, ...studentBookedAppointments];
   const initialDate = getNextAvailableDate();
-  return <PortalLayout role="student" name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Appointments" applications={overview?.applications} applicationId={overview?.application?.id}><div className="portal-heading"><div><span className="portal-date">ADVISOR AVAILABILITY</span><h1>Book a consulting call</h1><p>Choose a time with your assigned advisor.</p></div><span className="status-pill">Europe/Rome · CET</span></div>{overview?.application && overview.advisor ? <><section className="portal-card booked-card"><div className="card-heading"><div><span className="phase-eyebrow">YOUR SCHEDULE</span><h2>{overview.application.title}</h2></div></div><AppointmentList initialAppointments={appointments} /></section><section id="availability"><AppointmentPicker initialDate={initialDate.toISOString()} bookedAppointments={blockedAppointments} applicationId={overview.application.id} /></section><p className="appointment-note">Cancellation is free up to 24 hours before your call. Your confirmed appointment will remain available in your schedule.</p></> : <EmptyStateCard eyebrow="ADVISOR AVAILABILITY" title="Your advisor has not been assigned yet" description="Submit an application to book a call with your advisor." actionHref="/student/applications/new" actionLabel="Start an application" />}</PortalLayout>;
+  const advisorName = overview?.advisor?.name;
+  return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Appointments" applications={overview?.applications} applicationId={overview?.application?.id}>
+    <div className="portal-heading"><div><h1>Book a consulting call</h1><p>{advisorName ? `30-minute calls with your advisor, ${advisorName}. Times in Europe/Rome.` : "30-minute calls with your advisor. Times in Europe/Rome."}</p></div></div>
+    {overview?.application && overview.advisor ? <>
+      <AppointmentList initialAppointments={appointments} advisorName={advisorName} />
+      <section id="availability"><AppointmentPicker initialDate={initialDate.toISOString()} bookedAppointments={blockedAppointments} applicationId={overview.application.id} /></section>
+    </> : <EmptyStateCard icon="appointments" title="Your advisor has not been assigned yet" description="Start an application to book a call with your advisor." actionHref="/student/applications/new" actionLabel="Start an application" />}
+  </PortalLayout>;
 }

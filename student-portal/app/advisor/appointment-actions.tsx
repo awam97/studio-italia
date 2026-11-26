@@ -1,23 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
 
 export default function AppointmentActions({ appointmentId }: { appointmentId: string }) {
+  const router = useRouter();
   const { showToast } = useToast();
-  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [state, setState] = useState<"idle" | "confirm" | "busy">("idle");
   async function cancel() {
-    if (!window.confirm("Cancel this consulting call?")) return;
     setState("busy");
     try {
       const response = await fetch(`/api/advisor/appointments/${appointmentId}`, { method: "DELETE" });
-      if (response.ok) { setState("done"); showToast("Appointment cancelled."); }
-      else { setState("error"); showToast("Could not cancel the appointment.", "error"); }
+      if (response.ok) { showToast("Appointment cancelled. The student has been notified."); router.refresh(); }
+      else showToast("Could not cancel the appointment.", "error");
     } catch {
-      setState("error");
       showToast("Could not cancel the appointment. Check your connection and try again.", "error");
     }
+    setState("idle");
   }
-  if (state === "done") return <span className="muted-label">Cancelled — refresh</span>;
-  return <div><button className="text-action danger" disabled={state === "busy"} onClick={cancel}>{state === "busy" ? "Cancelling…" : "Cancel"}</button></div>;
+  if (state === "confirm" || state === "busy") return <div className="appointment-confirm"><span className="muted-label">Cancel this call?</span><button className="secondary-button" type="button" disabled={state === "busy"} onClick={() => setState("idle")}>Keep</button><button className="danger-button" type="button" disabled={state === "busy"} onClick={cancel}>{state === "busy" ? "Cancelling…" : "Cancel call"}</button></div>;
+  return <button className="text-action danger" type="button" onClick={() => setState("confirm")}>Cancel</button>;
 }

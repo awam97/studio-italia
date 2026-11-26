@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Icon from "./portal-icon";
 import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
 import UserAvatar from "./user-avatar";
@@ -13,6 +14,12 @@ export default function MessageThread({ initialMessages, currentUserId, particip
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const historyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const history = historyRef.current;
+    if (history) history.scrollTop = history.scrollHeight;
+  }, [messages.length]);
 
   useEffect(() => {
     let active = true;
@@ -69,8 +76,8 @@ export default function MessageThread({ initialMessages, currentUserId, particip
     onRead?.(unread.map((message) => message.id));
   }, [currentUserId, initialMessages, onRead]);
 
-  async function send(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function send(event?: React.FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
     if (!body.trim() || busy) return;
     setBusy(true);
     try {
@@ -79,17 +86,41 @@ export default function MessageThread({ initialMessages, currentUserId, particip
       if (!response.ok || !payload.message) { showToast(payload.error ?? "Message could not be sent.", "error"); return; }
       setMessages((current) => [...current, payload.message!]);
       setBody("");
-      showToast("Message sent.");
     } catch { showToast("Unable to send the message. Check your connection and try again.", "error"); }
     finally { setBusy(false); }
   }
 
-  return <div className="message-thread"><div className="message-history" aria-live="polite">{messages.length ? messages.map((message) => {
-    const ownMessage = message.senderId === currentUserId;
-    const sender = participants.find((person) => person.id === message.senderId) ?? { id: message.senderId, name: message.senderName, hasPhoto: false };
-    return <article className={`message-entry ${ownMessage ? "message-entry-own" : ""}`} key={message.id}>
-      <UserAvatar userId={sender.id} name={sender.name} hasPhoto={sender.hasPhoto} className="small-avatar message-entry-avatar" />
-      <div className={`message-bubble ${ownMessage ? "message-sent" : "message-received"}`}><div className="message-meta"><strong>{ownMessage ? "You" : message.senderName}</strong><small>{new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</small></div><p>{message.body}</p></div>
-    </article>;
-  }) : <p className="empty-state">No messages yet. Start the conversation with your advisor.</p>}</div><form className="message-composer" onSubmit={send}><textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={2000} placeholder={placeholder} rows={3} disabled={busy} required /><div><small>{body.length}/2000</small><button className="primary-button" type="submit" disabled={busy || !body.trim()}>{busy ? "Sending…" : "Send message"}</button></div></form></div>;
+  const dayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
+  const timeFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+  const todayLabel = dayFormatter.format(new Date());
+  let lastDay = "";
+
+  return <div className="message-thread">
+    <div className="message-history" aria-live="polite" ref={historyRef}>
+      {messages.length ? messages.map((message) => {
+        const ownMessage = message.senderId === currentUserId;
+        const sender = participants.find((person) => person.id === message.senderId) ?? { id: message.senderId, name: message.senderName, hasPhoto: false };
+        const day = dayFormatter.format(new Date(message.createdAt));
+        const showDay = day !== lastDay;
+        lastDay = day;
+        return <div className="message-group" key={message.id}>
+          {showDay ? <div className="message-day"><span>{day === todayLabel ? "Today" : day}</span></div> : null}
+          <article className={`message-entry ${ownMessage ? "message-entry-own" : ""}`}>
+            {ownMessage ? null : <UserAvatar userId={sender.id} name={sender.name} hasPhoto={sender.hasPhoto} className="small-avatar message-entry-avatar" />}
+            <div className={`message-bubble ${ownMessage ? "message-sent" : "message-received"}`}>
+              {ownMessage ? null : <strong className="message-sender">{message.senderName}</strong>}
+              <p>{message.body}</p>
+              <small>{timeFormatter.format(new Date(message.createdAt))}</small>
+            </div>
+          </article>
+        </div>;
+      }) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="messages" size={22} /></span><strong>No messages yet</strong><p>Say hello to start the conversation.</p></div>}
+    </div>
+    <form className="message-composer" onSubmit={send}>
+      <label className="visually-hidden" htmlFor={`composer-${applicationId ?? "thread"}`}>Message</label>
+      <textarea id={`composer-${applicationId ?? "thread"}`} value={body} onChange={(event) => setBody(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} maxLength={2000} placeholder={placeholder} rows={1} disabled={busy} required />
+      <button className="primary-button message-send" type="submit" disabled={busy || !body.trim()} aria-label="Send message"><Icon name="send" size={18} /><span>{busy ? "Sending…" : "Send"}</span></button>
+    </form>
+    <small className="message-hint">Enter sends · Shift+Enter adds a line</small>
+  </div>;
 }

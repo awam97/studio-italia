@@ -1,5 +1,6 @@
 import { isPasswordResetTokenValid } from "../../lib/password-reset";
 import ResetPasswordForm from "./reset-password-form";
+import AuthBrand from "../components/auth-brand";
 
 export const metadata = { title: "Reset password · Studio Italia" };
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand" aria-hidden="true" />
+        <AuthBrand />
         <div className="auth-content">
           <span className="eyebrow">Account help</span>
           {valid ? <>
