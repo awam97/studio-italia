@@ -499,3 +499,15 @@
 .portal-modal-credentials dd { font-size: 14px; margin: 4px 0 0; word-break: break-all; }
 .portal-modal-credentials code { background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; padding: 4px 8px; user-select: all; }
 @media (max-width: 860px) { .portal-side-dialog { width: 100vw; } }
+
+/* Advisor documents */
+.show-mobile { display: none !important; }
+@media (max-width: 860px) { .show-mobile { display: inline-flex !important; } }
+.review-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.review-actions .review-note-input { flex: 1 1 180px; min-height: 42px; }
+.review-row-review { flex-wrap: wrap; }
+.request-card { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 88px; }
+.request-card textarea { min-height: 96px; padding: 10px 12px; }
+.review-row-review .review-actions { margin-left: 54px; width: calc(100% - 54px); }
+@media (max-width: 620px) { .review-row-review .review-actions { margin-left: 0; width: 100%; } }
+@media (max-width: 620px) { .review-row-review .review-actions > * { flex: 1 1 auto; } .review-actions .review-note-input { flex-basis: 100%; } }
