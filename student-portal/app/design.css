@@ -177,8 +177,8 @@ p { color: var(--muted); }
 .segmented label input { height: 1px; opacity: 0; position: absolute; width: 1px; }
 
 .field-label { color: var(--ink); display: flex; flex-direction: column; font-size: 13px; font-weight: 600; gap: 8px; }
-.field-input, .portal-content select, .portal-content input[type="text"], .portal-content input[type="search"], .portal-content input[type="email"], .portal-content input[type="password"], .portal-content input[type="date"], .portal-content input[type="tel"], .portal-content input[type="number"], .portal-content textarea { border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; }
-.portal-content select, .portal-content input[type="text"], .portal-content input[type="search"], .portal-content input[type="email"], .portal-content input[type="password"], .portal-content input[type="date"], .portal-content input[type="tel"], .portal-content input[type="number"] { min-height: 44px; padding: 0 12px; }
+.field-input, .portal-content select, .portal-content input[type="text"], .portal-content input:not([type]), .portal-content input[type="search"], .portal-content input[type="email"], .portal-content input[type="password"], .portal-content input[type="date"], .portal-content input[type="tel"], .portal-content input[type="number"], .portal-content textarea { border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; }
+.portal-content select, .portal-content input[type="text"], .portal-content input:not([type]), .portal-content input[type="search"], .portal-content input[type="email"], .portal-content input[type="password"], .portal-content input[type="date"], .portal-content input[type="tel"], .portal-content input[type="number"] { min-height: 44px; padding: 0 12px; }
 .portal-content textarea { padding: 10px 12px; }
 
 .side-panel-backdrop { background: rgba(16, 43, 69, .4); inset: 0; position: fixed; z-index: 80; }

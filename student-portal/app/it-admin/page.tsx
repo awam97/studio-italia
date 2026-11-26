@@ -1,14 +1,34 @@
 import PortalLayout from "../components/portal-layout";
+import Icon from "../components/icon";
 import { getItAdminStats, getLocalUser } from "../../lib/local-repository";
+import { getSmtpSettings, toPublicSmtpSettings } from "../../lib/portal-settings";
+import { initialsOf } from "../../lib/phase-display";
 import { requireSession } from "../../lib/session";
+
+export const dynamic = "force-dynamic";
 
 export default async function ItAdminPage() {
   const session = await requireSession("it_admin");
-  const [user, stats] = await Promise.all([getLocalUser(session.userId), getItAdminStats()]);
-  const { students, advisors, activeApplications, pendingDocuments } = stats;
-  return <PortalLayout role="it_admin" name={user?.name ?? "IT Administrator"} initials="IT" active="Overview">
-    <div className="portal-heading"><div><span className="portal-date">PORTAL OPERATIONS</span><h1>IT administration</h1><p>Monitor the platform and manage its general configuration.</p></div><span className="status-pill">System online</span></div>
-    <section className="admin-stat-grid">{[["Students", students, "/it-admin"], ["Advisors", advisors, "/it-admin/advisors"], ["Active applications", activeApplications, "/it-admin"], ["Pending documents", pendingDocuments, "/it-admin"]].map(([label, value, href]) => <a className="portal-card admin-stat-card" href={href as string} key={label as string}><span>{label}</span><strong>{value}</strong><small>View details →</small></a>)}</section>
-    <section className="admin-card-grid"><article className="portal-card"><span className="phase-eyebrow">QUICK CONFIGURATION</span><h2>General settings</h2><p>Control the portal name, support email, timezone, and registration availability.</p><a className="secondary-button" href="/it-admin/settings">Open settings →</a></article><article className="portal-card"><span className="phase-eyebrow">INBOX</span><h2>Support requests</h2><p>Review technical issues and requests submitted by students or advisors.</p><a className="secondary-button" href="/it-admin/support">Open support inbox →</a></article></section>
+  const [user, stats, smtp] = await Promise.all([getLocalUser(session.userId), getItAdminStats(), getSmtpSettings().then(toPublicSmtpSettings).catch(() => null)]);
+  const name = user?.name ?? "IT Administrator";
+  const counters = [
+    { label: "Advisors", value: stats.advisors, link: "Advisors", href: "/it-admin/advisors" },
+    { label: "Students", value: stats.students, link: "Messages", href: "/it-admin/messages" },
+    { label: "Active applications", value: stats.activeApplications, link: "Messages", href: "/it-admin/messages" },
+    { label: "Pending documents", value: stats.pendingDocuments, link: "Messages", href: "/it-admin/messages" },
+  ];
+  return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Overview">
+    <div className="portal-heading"><div><h1>Overview</h1><p>Platform health and accounts.</p></div></div>
+    <div className="admin-status-strip" role="status">
+      <span className="chip chip-green"><i aria-hidden="true" />System online</span>
+      {smtp?.configured ? <span className="chip chip-green">Email configured</span> : <a className="chip chip-orange" href="/it-admin/settings?tab=email">Email not configured · set it up</a>}
+    </div>
+    <div className="advisor-counter-grid">
+      {counters.map((counter) => <a className="portal-card advisor-counter" href={counter.href} key={counter.label}><strong>{counter.value}</strong><small>{counter.label}</small><span>{counter.link}<Icon name="chevronRight" size={14} /></span></a>)}
+    </div>
+    <div className="admin-link-grid">
+      <a className="portal-card admin-link-card" href="/it-admin/settings"><span className="today-icon tone-grey"><Icon name="settings" size={18} /></span><p><strong>General settings</strong><small>Portal name, support email, timezone, registrations</small></p><Icon name="chevronRight" size={16} /></a>
+      <a className="portal-card admin-link-card" href="/it-admin/support"><span className="today-icon tone-grey"><Icon name="support" size={18} /></span><p><strong>Support requests</strong><small>0 open</small></p><Icon name="chevronRight" size={16} /></a>
+    </div>
   </PortalLayout>;
 }

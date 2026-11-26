@@ -467,9 +467,15 @@ export async function getAdvisorStudentsWithoutApplication(advisorId: string) {
 }
 
 export async function getItAdminAdvisors() {
-  if (process.env.NODE_ENV === "production") return prisma.user.findMany({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, avatarStorageKey: true, createdAt: true } });
+  if (process.env.NODE_ENV === "production") {
+    const advisors = await prisma.user.findMany({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, avatarStorageKey: true, createdAt: true, advisedApps: { select: { studentId: true, status: true } } } });
+    return advisors.map(({ advisedApps, createdAt, ...advisor }) => ({ ...advisor, createdAt: createdAt.toISOString(), studentCount: new Set(advisedApps.map((application) => application.studentId)).size, activeApplicationCount: advisedApps.filter((application) => application.status === "IN_PROGRESS").length }));
+  }
   const data = await readLocalData();
-  return data.users.filter((user) => user.role === "advisor_admin").map((user) => ({ id: user.id, name: user.name, email: user.email, avatarStorageKey: user.avatarStorageKey, createdAt: new Date().toISOString() }));
+  return data.users.filter((user) => user.role === "advisor_admin").map((user) => {
+    const applications = data.applications.filter((application) => application.advisorId === user.id);
+    return { id: user.id, name: user.name, email: user.email, avatarStorageKey: user.avatarStorageKey, createdAt: (user as { createdAt?: string }).createdAt ?? "", studentCount: new Set(applications.map((application) => application.studentId)).size, activeApplicationCount: applications.filter((application) => application.status === "IN_PROGRESS").length };
+  });
 }
 
 export async function getItAdminStats() {
