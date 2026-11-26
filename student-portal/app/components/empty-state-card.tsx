@@ -1,4 +1,4 @@
-import Icon, { type IconName } from "./icon";
+import Icon, { type IconName } from "./portal-icon";
 
 type EmptyStateCardProps = {
   /** Kept for callers; the redesign shows icon, title, one line and one action. */

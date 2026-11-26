@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Icon, { type IconName } from "./icon";
+import Icon, { type IconName } from "./portal-icon";
 
 type SearchResult = { kind: "student" | "advisor" | "university" | "programme"; title: string; detail: string; href: string };
 const kindIcon: Record<SearchResult["kind"], IconName> = { student: "profile", advisor: "students", university: "destinations", programme: "graduation" };

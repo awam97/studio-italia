@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import MessageThread, { type MessageParticipant } from "../../components/message-thread";
 import UserAvatar from "../../components/user-avatar";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import type { AdvisorConversation } from "../../../lib/local-repository";
 
 type Conversation = AdvisorConversation;

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "../components/toast-provider";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 
 type PhaseStatus = "LOCKED" | "CURRENT" | "COMPLETED";
 

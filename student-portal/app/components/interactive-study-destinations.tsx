@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { regions, type StudyRegion } from "./study-destinations";
 import { ITALIAN_UNIVERSITIES, universitySlug } from "../../lib/italian-universities";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 import { ITALY_MAP_HEIGHT, ITALY_MAP_WIDTH, ITALY_REGION_PATHS, projectToMap } from "../../lib/italy-map-data";
 
 const pins = regions.map((region) => ({ region, ...projectToMap(region.lat, region.lng) }));

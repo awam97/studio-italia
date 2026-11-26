@@ -1,6 +1,6 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { getLocalUser, getStudentOverview } from "../../../lib/local-repository";
 import { initialsOf } from "../../../lib/phase-display";
 import { STUDY_TYPES } from "../../../lib/study-catalog";

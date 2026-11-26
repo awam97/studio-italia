@@ -1,5 +1,5 @@
 import PortalLayout from "../../../components/portal-layout";
-import Icon from "../../../components/icon";
+import Icon from "../../../components/portal-icon";
 import ApplicationForm from "../application-form";
 import { getLocalUser, getStandardPhasePrices, getStudentOverview } from "../../../../lib/local-repository";
 import { formatEuro, initialsOf } from "../../../../lib/phase-display";

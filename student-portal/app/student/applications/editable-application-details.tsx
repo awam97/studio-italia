@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ApplicationDetailsCard from "../../components/application-details-card";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import ApplicationForm from "./application-form";
 
 type ApplicationDetails = { id: string; status: string; country?: string; university?: string; applicationDate?: string; studyType?: string };

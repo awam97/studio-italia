@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 type RequestedDocument = { id: string; name: string };
 

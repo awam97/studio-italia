@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { useToast } from "../../components/toast-provider";
 import DocumentUploadForm from "./upload-form";
 

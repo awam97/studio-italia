@@ -3,7 +3,7 @@ import PortalLogout from "../portal-logout";
 import PortalSidebar from "./portal-sidebar";
 import GlobalSearch from "./global-search";
 import ApplicationSwitcher from "./application-switcher";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 import { mobileTabs, portalNavigation, type PortalRole } from "./portal-navigation";
 import { getLocalUser, getStudentOverview, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";

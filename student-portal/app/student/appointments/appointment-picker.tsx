@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { buildConsultationCalendar, type BookedConsultation, type CalendarDay, type ConsultationSlot } from "../../../lib/appointments";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 function monthStart(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1, 12));

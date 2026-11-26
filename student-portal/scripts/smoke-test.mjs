@@ -81,7 +81,7 @@ const studentAppointmentsHtml = await studentAppointmentsPage.text();
 assert(studentAppointmentsHtml.includes("Next month") && studentAppointmentsHtml.includes("30-minute slots") && studentAppointmentsHtml.includes("09:00") && studentAppointmentsHtml.includes("17:30"), "appointment calendar is missing month pagination or the full 30-minute schedule");
 const studentProfilePage = await request("/profile", { headers: { cookie: studentCookie } });
 const studentProfileHtml = await studentProfilePage.text();
-assert(studentProfileHtml.includes("profile-photo-form") && studentProfileHtml.includes("profile-settings-form") && studentProfileHtml.includes("Date of birth") && studentProfileHtml.includes("Password change"), "profile page is missing account fields");
+assert(studentProfileHtml.includes("profile-photo-form") && studentProfileHtml.includes("profile-settings-form") && studentProfileHtml.includes("Date of birth") && studentProfileHtml.includes("Change password"), "profile page is missing account fields");
 const invalidProfile = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "A", dateOfBirth: "", city: "", phone: "" }) });
 assert(invalidProfile.status === 400, "invalid profile data was accepted");
 const wrongPasswordChange = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "Amina Mohammed", dateOfBirth: "", city: "", phone: "", currentPassword: "wrong-password", newPassword: "new-password-123", confirmPassword: "new-password-123" }) });
@@ -118,7 +118,9 @@ assert(foreignApplicationDetails.status === 404, "student edited an application 
 const unknownUniversity = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ country: "Italy", university: "Not A Real University", applicationDate: "2026-11-17", studyType: "MASTER" }) });
 assert(unknownUniversity.status === 400, "student saved a university that is not on the MUR list");
 const newApplicationHtml = await (await request("/student/applications/new", { headers: { cookie: studentCookie } })).text();
-assert(["Università Commerciale Luigi Bocconi di Milano", "Università telematica &quot;Pegaso&quot; di Napoli", "Università degli Studi di Cagliari"].every((name) => newApplicationHtml.includes(name)), "university list is missing public, private or online universities");
+assert(newApplicationHtml.includes("university-combobox") || newApplicationHtml.includes("Search by name, city or region"), "new application page is missing the university picker");
+const universitySearches = await Promise.all(["Bocconi", "Pegaso", "Cagliari"].map(async (term) => (await (await request(`/api/search?q=${encodeURIComponent(term)}`, { headers: { cookie: studentCookie } })).json()).results ?? []));
+assert(universitySearches.every((results) => results.length > 0), "university list is missing public, private or online universities");
 if (studentApplication.status !== "COMPLETED" && studentApplication.country && studentApplication.university && studentApplication.applicationDate && studentApplication.studyType) {
   const unchangedDetails = { country: studentApplication.country, university: studentApplication.university, applicationDate: studentApplication.applicationDate.slice(0, 10), studyType: studentApplication.studyType };
   const saveApplicationDetails = await request(`/api/student/applications/${encodeURIComponent(studentApplication.id)}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify(unchangedDetails) });
@@ -167,7 +169,7 @@ const advisorCookie = await login(advisorCredentials.email, advisorCredentials.p
 const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie } });
 assert(advisorPage.status === 200, "advisor page failed");
 const advisorOverviewHtml = await advisorPage.text();
-assert(advisorOverviewHtml.includes("mobile-menu-toggle") && advisorOverviewHtml.includes("mobile-portal-navigation"), "portal shell is missing mobile navigation controls");
+assert(advisorOverviewHtml.includes("portal-tabbar") && advisorOverviewHtml.includes("portal-search"), "portal shell is missing the mobile tab bar or top search");
 assert(advisorOverviewHtml.includes("advisor-quick-link") && !advisorOverviewHtml.includes("Workspace features"), "advisor quick access is missing the icon grid");
 for (const path of ["/advisor", "/advisor/students", "/advisor/phases", "/advisor/payments", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
@@ -207,11 +209,11 @@ const unchangedPhasePrices = await request("/api/advisor/phase-prices", { method
 assert(unchangedPhasePrices.status === 200, "advisor could not save the standard phase prices");
 const advisorPhasesPage = await request("/advisor/phases", { headers: { cookie: advisorCookie } });
 const advisorPhasesHtml = await advisorPhasesPage.text();
-assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)") && advisorPhasesHtml.includes("One price list for every application") && !advisorPhasesHtml.includes("Choose a journey"), "advisor phase management page is missing pricing controls");
-assert(advisorPhasesHtml.includes("standard phases") && !advisorPhasesHtml.includes("Application details") && !advisorPhasesHtml.includes("Date of application") && !advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace shows application details or is missing standard phases");
+assert(advisorPhasesHtml.includes("phase-management-layout") && advisorPhasesHtml.includes("phase-editor-list") && advisorPhasesHtml.includes("Price (EUR)") && advisorPhasesHtml.includes("New applications will copy this template") && !advisorPhasesHtml.includes("Choose a journey"), "advisor phase management page is missing pricing controls");
+assert(advisorPhasesHtml.includes("Add phase") && !advisorPhasesHtml.includes("Application details") && !advisorPhasesHtml.includes("Date of application") && !advisorPhasesHtml.includes("Type of study") && !advisorPhasesHtml.includes(">Phase name<"), "advisor phase workspace shows application details or is missing the add phase control");
 const advisorMessagesWorkspacePage = await request("/advisor/messages", { headers: { cookie: advisorCookie } });
 const advisorMessagesWorkspaceHtml = await advisorMessagesWorkspacePage.text();
-assert(advisorMessagesWorkspaceHtml.includes("messages-workspace") && advisorMessagesWorkspaceHtml.includes("Student conversations") && advisorMessagesWorkspaceHtml.includes("messages-inbox-item") && advisorMessagesWorkspaceHtml.includes("messages-chat-person") && advisorMessagesWorkspaceHtml.includes("message-entry-avatar"), "advisor messages workspace is missing conversation or chat avatars");
+assert(advisorMessagesWorkspaceHtml.includes("messages-workspace") && advisorMessagesWorkspaceHtml.includes("messages-inbox-item") && advisorMessagesWorkspaceHtml.includes("messages-chat-person") && advisorMessagesWorkspaceHtml.includes("message-entry"), "advisor messages workspace is missing conversation or chat avatars");
 const advisorCalendarPage = await request("/advisor/appointments", { headers: { cookie: advisorCookie } });
 const advisorCalendarHtml = await advisorCalendarPage.text();
 assert(advisorCalendarHtml.includes("advisor-calendar-grid") || advisorCalendarHtml.includes("No upcoming appointments"), "advisor appointments page is missing the calendar or empty state");

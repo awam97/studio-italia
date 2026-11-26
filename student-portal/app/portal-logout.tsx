@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useToast } from "./components/toast-provider";
-import Icon from "./components/icon";
+import Icon from "./components/portal-icon";
 
 export default function PortalLogout() {
   const router = useRouter();

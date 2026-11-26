@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes } from "react";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 
 /** Password field with a show/hide toggle. */
 export default function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {

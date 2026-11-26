@@ -1,7 +1,7 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
 import UserAvatar from "../../components/user-avatar";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { getItAdminAdvisors, getLocalUser } from "../../../lib/local-repository";
 import { initialsOf } from "../../../lib/phase-display";
 import { requireSession } from "../../../lib/session";

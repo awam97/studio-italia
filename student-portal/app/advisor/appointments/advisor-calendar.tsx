@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import AppointmentActions from "../appointment-actions";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 type AdvisorAppointment = {
   id: string;

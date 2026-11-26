@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import type { PublicSmtpSettings, SmtpSecurity } from "../../../lib/portal-settings";
 
 const SECURITY_OPTIONS: Array<{ value: SmtpSecurity; label: string; port: number }> = [

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 export default function AdvisorForm() {
   const dialogRef = useRef<HTMLDialogElement>(null);

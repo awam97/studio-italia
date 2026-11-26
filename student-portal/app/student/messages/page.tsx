@@ -2,7 +2,7 @@ import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
 import MessageThread from "../../components/message-thread";
 import UserAvatar from "../../components/user-avatar";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { getLocalUser, getStudentMessages, getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 

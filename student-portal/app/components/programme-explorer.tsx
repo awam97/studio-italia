@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 import type { Programme } from "../../lib/university-profiles";
 import { admissionRoute } from "../../lib/admissions-guide";
 

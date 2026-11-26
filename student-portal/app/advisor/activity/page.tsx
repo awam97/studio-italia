@@ -1,6 +1,6 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
-import Icon, { type IconName } from "../../components/icon";
+import Icon, { type IconName } from "../../components/portal-icon";
 import ActivityFilters from "./activity-filters";
 import { getAdvisorActivity, getAdvisorWorkspace, getLocalUser, type ActivityEntry } from "../../../lib/local-repository";
 import { initialsOf } from "../../../lib/phase-display";

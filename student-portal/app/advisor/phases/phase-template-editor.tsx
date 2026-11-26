@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 type Phase = { id: string; order: number; name: string; priceCents: number; isActive: boolean };
 type Draft = { id: string; name: string; price: string; isActive: boolean; isNew: boolean };

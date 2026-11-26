@@ -1,5 +1,5 @@
 import PortalLayout from "../../components/portal-layout";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { paymentStatusChip } from "../../../lib/phase-display";
 import { getLocalUser, getStudentOverview, getStudentPayments } from "../../../lib/local-repository";
 import { getPaymentMode } from "../../../lib/payments";

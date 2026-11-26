@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "../components/toast-provider";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 
 export default function DocumentReview({ documentId }: { documentId: string }) {
   const router = useRouter();

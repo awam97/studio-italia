@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 import PortalLogout from "../portal-logout";
 import { matchesNav, type NavGroup } from "./portal-navigation";
 

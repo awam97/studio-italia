@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
-import Icon, { type IconName } from "../components/icon";
+import Icon, { type IconName } from "../components/portal-icon";
 
 type NotificationItem = { id: string; title: string; message: string; read: boolean; relatedType?: string; createdAt?: string };
 type Kind = { icon: IconName; label: string; href: Record<"student" | "advisor" | "it_admin", string> };

@@ -1,6 +1,6 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { getLocalUser, getStudentOverview, getStudentPayments } from "../../../lib/local-repository";
 import { initialsOf, phasePaymentState, phasePriceLine } from "../../../lib/phase-display";
 import { requireSession } from "../../../lib/session";

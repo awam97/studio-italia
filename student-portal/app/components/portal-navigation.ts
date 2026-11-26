@@ -1,4 +1,4 @@
-import type { IconName } from "./icon";
+import type { IconName } from "./portal-icon";
 
 export type PortalRole = "student" | "advisor" | "it_admin";
 export type NavItem = { label: string; href: string; icon: IconName; aliases?: string[] };

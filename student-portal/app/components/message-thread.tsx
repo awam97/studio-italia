@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
 import UserAvatar from "./user-avatar";

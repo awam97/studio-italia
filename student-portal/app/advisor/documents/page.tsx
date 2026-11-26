@@ -1,5 +1,5 @@
 import PortalLayout from "../../components/portal-layout";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import DocumentReview from "../document-review";
 import RequestDocumentForm from "./request-document-form";
 import { getAdvisorWorkspace, getLocalUser } from "../../../lib/local-repository";

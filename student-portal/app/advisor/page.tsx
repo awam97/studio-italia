@@ -1,5 +1,5 @@
 import PortalLayout from "../components/portal-layout";
-import Icon, { type IconName } from "../components/icon";
+import Icon, { type IconName } from "../components/portal-icon";
 import { getAdvisorConversations, getAdvisorWorkspace, getLocalUser } from "../../lib/local-repository";
 import { formatEuro, greeting, initialsOf } from "../../lib/phase-display";
 import { requireSession } from "../../lib/session";

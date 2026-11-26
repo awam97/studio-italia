@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useToast } from "../components/toast-provider";
 import PasswordInput from "../components/password-input";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 
 export default function RegisterForm() {
   const { showToast } = useToast();

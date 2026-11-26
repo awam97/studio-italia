@@ -4,7 +4,7 @@ import { ENTRY_REQUIREMENTS, SCHOLARSHIP_RULES, type GuideItem } from "../../lib
 import { UNIVERSITY_TYPE_LABELS } from "../../lib/study-catalog";
 import { regions } from "./study-destinations";
 import ProgrammeExplorer from "./programme-explorer";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 
 const euro = (value: number) => `€${value.toLocaleString("en-GB")}`;
 const count = (value: number) => value.toLocaleString("en-GB");

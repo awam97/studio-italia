@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useToast } from "../../components/toast-provider";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 
 type PaymentMode = "stripe" | "local-test";
 

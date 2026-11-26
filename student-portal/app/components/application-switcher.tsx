@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Icon from "./icon";
+import Icon from "./portal-icon";
 
 type SwitcherApplication = { id: string; title: string; status: string; progress: number };
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
 import PasswordInput from "../components/password-input";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 
 type Profile = { name: string; email: string; dateOfBirth?: string; city?: string; phone?: string };
 

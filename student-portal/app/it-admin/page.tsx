@@ -1,5 +1,5 @@
 import PortalLayout from "../components/portal-layout";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 import { getItAdminStats, getLocalUser } from "../../lib/local-repository";
 import { getSmtpSettings, toPublicSmtpSettings } from "../../lib/portal-settings";
 import { initialsOf } from "../../lib/phase-display";

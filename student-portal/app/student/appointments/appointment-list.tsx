@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Icon from "../../components/icon";
+import Icon from "../../components/portal-icon";
 import { useToast } from "../../components/toast-provider";
 
 type Appointment = { id: string; startsAt: string; endsAt: string; status: string };

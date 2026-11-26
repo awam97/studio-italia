@@ -1,7 +1,7 @@
 import PortalLayout from "../components/portal-layout";
 import EmptyStateCard from "../components/empty-state-card";
 import UserAvatar from "../components/user-avatar";
-import Icon from "../components/icon";
+import Icon from "../components/portal-icon";
 import EditableApplicationDetails from "./applications/editable-application-details";
 import { getLocalUser, getStudentAppointments, getStudentOverview, getStudentPayments } from "../../lib/local-repository";
 import { documentStatusChip, formatEuro, greeting, initialsOf, phasePaymentState, phasePriceLine, phaseStatusChip } from "../../lib/phase-display";
