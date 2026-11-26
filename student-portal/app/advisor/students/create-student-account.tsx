@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "../../components/toast-provider";
 import Icon from "../../components/icon";
 
-export default function CreateStudentAccount() {
+export default function CreateStudentAccount({ autoOpen = false }: { autoOpen?: boolean }) {
   const router = useRouter();
   const { showToast } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -13,6 +13,10 @@ export default function CreateStudentAccount() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ name: string; email: string; temporaryPassword: string } | null>(null);
+
+  useEffect(() => {
+    if (autoOpen && !dialogRef.current?.open) dialogRef.current?.showModal();
+  }, [autoOpen]);
 
   function open() {
     setCreated(null);
