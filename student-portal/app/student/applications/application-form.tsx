@@ -12,13 +12,13 @@ function romeDateToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
 }
 
-export default function ApplicationForm({ application, onCancel }: { application?: ApplicationDetails; onCancel?: () => void }) {
+export default function ApplicationForm({ application, onCancel, initialUniversity }: { application?: ApplicationDetails; onCancel?: () => void; initialUniversity?: string }) {
   const router = useRouter();
   const { showToast } = useToast();
   const editing = Boolean(application?.id);
   const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [country, setCountry] = useState(application?.country ?? STUDY_CATALOG[0]?.country ?? "");
-  const [university, setUniversity] = useState(application?.university ?? "");
+  const [university, setUniversity] = useState(application?.university ?? initialUniversity ?? "");
   const [applicationDate, setApplicationDate] = useState(application?.applicationDate?.slice(0, 10) ?? romeDateToday());
   const [studyType, setStudyType] = useState(application?.studyType ?? "");
   const [busy, setBusy] = useState(false);

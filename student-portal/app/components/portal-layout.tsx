@@ -5,7 +5,7 @@ import GlobalSearch from "./global-search";
 import ApplicationSwitcher from "./application-switcher";
 import Icon from "./icon";
 import { mobileTabs, portalNavigation, type PortalRole } from "./portal-navigation";
-import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
+import { getLocalUser, getStudentOverview, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";
 import CloseDropdownsOutside from "./close-dropdowns-outside";
 
@@ -14,11 +14,11 @@ type LayoutApplication = { id: string; title: string; status: string; progress: 
 async function getNotificationMenuData() {
   try {
     const session = await getAuthenticatedSession();
-    if (!session) return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
+    if (!session) return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined, userId: undefined };
     const [notifications, user, unreadMessageCount] = await Promise.all([getUserNotifications(session.userId), getLocalUser(session.userId), getUnreadMessageCount(session.userId)]);
-    return { items: notifications.slice(0, 5), unreadCount: notifications.filter((notification) => !notification.read).length, unreadMessageCount, avatarStorageKey: user?.avatarStorageKey };
+    return { items: notifications.slice(0, 5), unreadCount: notifications.filter((notification) => !notification.read).length, unreadMessageCount, avatarStorageKey: user?.avatarStorageKey, userId: session.userId };
   } catch {
-    return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
+    return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined, userId: undefined };
   }
 }
 
@@ -35,6 +35,11 @@ export default async function PortalLayout({ role, name, initials, active, child
   const home = role === "student" ? "/student" : role === "it_admin" ? "/it-admin" : "/advisor";
   const accountRole = role === "student" ? "Student" : role === "it_admin" ? "IT administrator" : "Advisor";
   const notificationData = await getNotificationMenuData();
+  if (role === "student" && !applications.length && notificationData.userId) {
+    // Pages that don't load the student's applications still get the switcher in the top bar.
+    const overview = await getStudentOverview(notificationData.userId).catch(() => null);
+    if (overview) { applications = overview.applications; applicationId ??= overview.application?.id; }
+  }
   const unreadCount = notificationCount ?? notificationData.unreadCount;
   const sidebarCounts = { ...counts, Messages: notificationData.unreadMessageCount };
   const activeLabel = groups.flatMap((group) => group.items).find((item) => item.label === active || item.aliases?.includes(active))?.label ?? active;

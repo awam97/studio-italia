@@ -3,10 +3,13 @@ import Icon from "../../../components/icon";
 import ApplicationForm from "../application-form";
 import { getLocalUser, getStandardPhasePrices, getStudentOverview } from "../../../../lib/local-repository";
 import { formatEuro, initialsOf } from "../../../../lib/phase-display";
+import { ITALIAN_UNIVERSITIES } from "../../../../lib/italian-universities";
 import { requireSession } from "../../../../lib/session";
 
-export default async function NewApplicationPage() {
+export default async function NewApplicationPage({ searchParams }: { searchParams: Promise<{ university?: string | string[] }> }) {
   const session = await requireSession("student");
+  const query = await searchParams;
+  const initialUniversity = typeof query.university === "string" && ITALIAN_UNIVERSITIES.some((item) => item.name === query.university) ? query.university : undefined;
   const [overview, profile, prices] = await Promise.all([getStudentOverview(session.userId), getLocalUser(session.userId), getStandardPhasePrices().catch(() => [])]);
   const name = overview?.student?.name ?? profile?.name ?? "Student";
   const firstPhase = prices.find((phase) => phase.order === 1);
@@ -15,7 +18,7 @@ export default async function NewApplicationPage() {
     <a className="back-link" href="/student/applications"><Icon name="chevronLeft" size={16} />Applications</a>
     <div className="portal-heading"><div><h1>Start a study application</h1><p>Tell us where and what you want to study. Your advisor reviews it and sets up the first phase.</p></div></div>
     <div className="form-with-aside">
-      <article className="portal-card application-details-card"><ApplicationForm /></article>
+      <article className="portal-card application-details-card"><ApplicationForm initialUniversity={initialUniversity} /></article>
       <aside className="portal-card what-next-card">
         <h2>What happens next</h2>
         <ol className="numbered-steps">
