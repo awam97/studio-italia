@@ -543,3 +543,46 @@
 @media (max-width: 1100px) { .advisor-overview-layout { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .advisor-counter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .advisor-counter strong { font-size: 26px; } }
 .muted-label { color: var(--muted); font-size: 12px; }
+
+/* Phases and pricing */
+.sr-only { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
+.flip { transform: rotate(180deg); }
+.phase-management-layout { max-width: 980px; padding-bottom: 96px; }
+.phase-editor-card .card-heading { align-items: flex-start; }
+.phase-editor-subtitle { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.phase-editor-head, .phase-editor-row { align-items: center; display: grid; gap: 12px; grid-template-columns: 20px 28px minmax(0, 1fr) 150px 190px 112px; }
+.phase-editor-head { border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 0 4px 8px; text-transform: uppercase; }
+.phase-editor-list { list-style: none; margin: 0; padding: 0; }
+.phase-editor-row { border-bottom: 1px solid var(--line); padding: 12px 4px; }
+.phase-editor-row.is-archived .phase-editor-name input, .phase-editor-row.is-archived .phase-editor-price { opacity: .6; }
+.phase-editor-row.is-dragging { background: var(--soft); }
+.phase-drag { color: #9aa6b4; cursor: grab; display: inline-flex; }
+.phase-editor-order { align-items: center; background: var(--soft); border-radius: 999px; color: var(--ink); display: inline-flex; font-size: 13px; font-weight: 600; height: 28px; justify-content: center; width: 28px; }
+.phase-editor-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.phase-editor-name input { width: 100%; }
+.phase-editor-name small { color: var(--muted); font-size: 12px; }
+.phase-editor-price { align-items: center; display: flex; position: relative; }
+.phase-editor-price em { color: var(--muted); font-style: normal; left: 12px; position: absolute; }
+.phase-editor-price input { padding-left: 28px; text-align: right; width: 100%; }
+.phase-state button { padding: 6px 12px; }
+.phase-row-tools { display: flex; gap: 2px; justify-content: flex-end; }
+.phase-row-tools .icon-button { height: 34px; width: 34px; }
+.phase-row-tools .icon-button:disabled { opacity: .35; cursor: default; }
+.icon-button.danger { color: #b42318; }
+.phase-editor-rules { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.save-bar { align-items: center; background: var(--navy); border-radius: 14px; bottom: 20px; box-shadow: 0 16px 40px rgba(16, 42, 67, .25); color: #fff; display: flex; gap: 16px; justify-content: space-between; left: calc(248px + 32px); margin: 0 auto; max-width: 916px; padding: 14px 16px 14px 20px; position: fixed; right: 32px; z-index: 30; }
+.save-bar p { margin: 0; min-width: 0; }
+.save-bar strong { color: #fff; display: block; font-size: 14px; }
+.save-bar span { color: #c3d0de; font-size: 13px; }
+.save-bar > div { display: flex; flex: none; gap: 8px; }
+.save-bar .secondary-button { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+.save-bar .primary-button { background: var(--orange); border-color: var(--orange); }
+@media (max-width: 860px) {
+  .phase-editor-head { display: none; }
+  .phase-editor-row { grid-template-columns: 20px 28px minmax(0, 1fr); row-gap: 10px; }
+  .phase-editor-price { grid-column: 3; }
+  .phase-state { grid-column: 3; justify-self: start; }
+  .phase-row-tools { grid-column: 3; justify-content: flex-start; }
+  .save-bar { bottom: calc(76px + env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; left: 12px; right: 12px; }
+  .save-bar > div > * { flex: 1; }
+}
