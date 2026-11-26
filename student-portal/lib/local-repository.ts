@@ -1165,9 +1165,9 @@ export async function completePhasePayment(paymentId: string, studentId?: string
 }
 
 export async function getUserNotifications(userId: string) {
-  if (process.env.NODE_ENV === "production") return prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }).then((items) => items.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })));
+  if (process.env.NODE_ENV === "production") return prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }).then((items) => items.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt), relatedType: item.relatedType ?? undefined, createdAt: item.createdAt.toISOString() as string | undefined })));
   const data = await readLocalData();
-  return data.notifications.filter((notification) => notification.userId === userId).sort((a, b) => b.id.localeCompare(a.id));
+  return data.notifications.filter((notification) => notification.userId === userId).map((notification) => ({ ...notification, createdAt: undefined as string | undefined })).sort((a, b) => b.id.localeCompare(a.id));
 }
 
 export async function getUnreadMessageCount(userId: string) {
