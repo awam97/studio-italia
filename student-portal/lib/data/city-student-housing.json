@@ -1,0 +1,338 @@
+{
+ "Alessandria": {
+  "dsuBeds": 24
+ },
+ "Alghero": {
+  "dsuBeds": 9
+ },
+ "Ancona": {
+  "dsuBeds": 474
+ },
+ "Arezzo": {
+  "dsuBeds": 25
+ },
+ "Ascoli Piceno": {
+  "dsuBeds": 47
+ },
+ "Aversa": {
+  "dsuBeds": 40
+ },
+ "Bari": {
+  "collegeBeds": 40,
+  "dsuBeds": 1432
+ },
+ "Benevento": {
+  "dsuBeds": 5
+ },
+ "Bergamo": {
+  "dsuBeds": 156
+ },
+ "Biella": {
+  "dsuBeds": 30
+ },
+ "Bologna": {
+  "collegeBeds": 376,
+  "dsuBeds": 1929
+ },
+ "Bolzano": {
+  "dsuBeds": 602
+ },
+ "Brescia": {
+  "collegeBeds": 54,
+  "dsuBeds": 486
+ },
+ "Bressanone": {
+  "dsuBeds": 129
+ },
+ "Busto Arsizio": {
+  "dsuBeds": 6
+ },
+ "Cagliari": {
+  "collegeBeds": 120,
+  "dsuBeds": 396
+ },
+ "Calenzano": {
+  "dsuBeds": 75
+ },
+ "Caltanissetta": {
+  "dsuBeds": 25
+ },
+ "Camerino": {
+  "dsuBeds": 1138
+ },
+ "Carrara": {
+  "dsuBeds": 25
+ },
+ "Cassino": {
+  "dsuBeds": 305
+ },
+ "Castellanza": {
+  "dsuBeds": 38
+ },
+ "Catania": {
+  "collegeBeds": 137,
+  "dsuBeds": 429
+ },
+ "Catanzaro": {
+  "dsuBeds": 240
+ },
+ "Cesena": {
+  "dsuBeds": 122
+ },
+ "Chieti": {
+  "dsuBeds": 90
+ },
+ "Cinisello Balsamo": {
+  "dsuBeds": 44
+ },
+ "Como": {
+  "dsuBeds": 225
+ },
+ "Cosenza": {
+  "dsuBeds": 68
+ },
+ "Cremona": {
+  "dsuBeds": 48
+ },
+ "Cuneo": {
+  "dsuBeds": 25
+ },
+ "Dalmine": {
+  "dsuBeds": 48
+ },
+ "Enna": {
+  "dsuBeds": 70
+ },
+ "Fermo": {
+  "dsuBeds": 41
+ },
+ "Ferrara": {
+  "dsuBeds": 354
+ },
+ "Fisciano": {
+  "dsuBeds": 456
+ },
+ "Florence": {
+  "collegeBeds": 75,
+  "dsuBeds": 1779
+ },
+ "Foggia": {
+  "dsuBeds": 246
+ },
+ "Forli'": {
+  "dsuBeds": 184
+ },
+ "Gemona Del Friuli": {
+  "dsuBeds": 70
+ },
+ "Genoa": {
+  "collegeBeds": 49,
+  "dsuBeds": 970
+ },
+ "Gorizia": {
+  "dsuBeds": 91
+ },
+ "Grugliasco": {
+  "dsuBeds": 430
+ },
+ "L'aquila": {
+  "dsuBeds": 218
+ },
+ "Latina": {
+  "dsuBeds": 48
+ },
+ "Lecce": {
+  "dsuBeds": 588
+ },
+ "Lecco": {
+  "dsuBeds": 198
+ },
+ "Legnaro": {
+  "dsuBeds": 24
+ },
+ "Lodi": {
+  "dsuBeds": 48
+ },
+ "Macerata": {
+  "dsuBeds": 527
+ },
+ "Mantua": {
+  "dsuBeds": 63
+ },
+ "Matelica": {
+  "dsuBeds": 12
+ },
+ "Messina": {
+  "dsuBeds": 298
+ },
+ "Milan": {
+  "collegeBeds": 852,
+  "dsuBeds": 5836
+ },
+ "Modena": {
+  "collegeBeds": 106,
+  "dsuBeds": 568
+ },
+ "Monteriggioni": {
+  "dsuBeds": 340
+ },
+ "Naples": {
+  "collegeBeds": 100,
+  "dsuBeds": 405
+ },
+ "Novara": {
+  "dsuBeds": 153
+ },
+ "Novate Milanese": {
+  "dsuBeds": 85
+ },
+ "Nuoro": {
+  "dsuBeds": 8
+ },
+ "Olbia": {
+  "dsuBeds": 30
+ },
+ "Padua": {
+  "collegeBeds": 262,
+  "dsuBeds": 1523
+ },
+ "Palermo": {
+  "collegeBeds": 113,
+  "dsuBeds": 913
+ },
+ "Parma": {
+  "dsuBeds": 608
+ },
+ "Pavia": {
+  "collegeBeds": 756,
+  "dsuBeds": 1606
+ },
+ "Perugia": {
+  "collegeBeds": 78,
+  "dsuBeds": 1278
+ },
+ "Pesaro": {
+  "dsuBeds": 42
+ },
+ "Pescara": {
+  "dsuBeds": 73
+ },
+ "Piacenza": {
+  "dsuBeds": 251
+ },
+ "Pieve Emanuele": {
+  "dsuBeds": 8
+ },
+ "Pisa": {
+  "dsuBeds": 1268
+ },
+ "Pordenone": {
+  "dsuBeds": 90
+ },
+ "Potenza": {
+  "dsuBeds": 110
+ },
+ "Ragusa": {
+  "dsuBeds": 10
+ },
+ "Ravenna": {
+  "dsuBeds": 55
+ },
+ "Reggio Calabria": {
+  "dsuBeds": 104
+ },
+ "Reggio Emilia": {
+  "dsuBeds": 131
+ },
+ "Rende": {
+  "dsuBeds": 2308
+ },
+ "Rimini": {
+  "dsuBeds": 100
+ },
+ "Rome": {
+  "collegeBeds": 752,
+  "dsuBeds": 3077
+ },
+ "Rovereto": {
+  "dsuBeds": 71
+ },
+ "Rovigo": {
+  "dsuBeds": 7
+ },
+ "Rubano": {
+  "dsuBeds": 23
+ },
+ "San Giuliano Terme": {
+  "dsuBeds": 242
+ },
+ "Sassari": {
+  "dsuBeds": 605
+ },
+ "Savona": {
+  "dsuBeds": 25
+ },
+ "Sesto Fiorentino": {
+  "dsuBeds": 91
+ },
+ "Sesto San Giovanni": {
+  "dsuBeds": 75
+ },
+ "Siena": {
+  "dsuBeds": 835
+ },
+ "Sondrio": {
+  "dsuBeds": 27
+ },
+ "Syracuse": {
+  "dsuBeds": 20
+ },
+ "Taranto": {
+  "dsuBeds": 40
+ },
+ "Terni": {
+  "dsuBeds": 57
+ },
+ "Trento": {
+  "dsuBeds": 1116
+ },
+ "Treviso": {
+  "dsuBeds": 8
+ },
+ "Trieste": {
+  "collegeBeds": 80,
+  "dsuBeds": 728
+ },
+ "Turin": {
+  "collegeBeds": 1029,
+  "dsuBeds": 2436
+ },
+ "Udine": {
+  "dsuBeds": 273
+ },
+ "Urbino": {
+  "dsuBeds": 1341
+ },
+ "Varese": {
+  "dsuBeds": 161
+ },
+ "Venice": {
+  "dsuBeds": 995
+ },
+ "Vercelli": {
+  "dsuBeds": 99
+ },
+ "Verona": {
+  "collegeBeds": 133,
+  "dsuBeds": 433
+ },
+ "Vicenza": {
+  "dsuBeds": 62
+ },
+ "Vimodrone": {
+  "dsuBeds": 35
+ },
+ "Viterbo": {
+  "dsuBeds": 218
+ }
+}

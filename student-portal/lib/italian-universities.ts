@@ -173,3 +173,8 @@ export const ITALIAN_UNIVERSITY_CITIES: Readonly<Record<string, { lat: number; l
   "Verona": { lat: 45.4384, lng: 10.9916 },
   "Viterbo": { lat: 42.4207, lng: 12.1077 },
 };
+
+/** URL slug for a university's profile page, e.g. "universita-degli-studi-di-bologna". */
+export function universitySlug(name: string) {
+  return name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
