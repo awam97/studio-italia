@@ -586,3 +586,45 @@
   .save-bar { bottom: calc(76px + env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; left: 12px; right: 12px; }
   .save-bar > div > * { flex: 1; }
 }
+
+/* Advisor payments */
+.advisor-payments-layout { align-items: start; display: grid; gap: 20px; grid-template-columns: 300px minmax(0, 1fr); }
+.payment-student-picker h2 { font-size: 16px; margin-bottom: 10px; }
+.payment-student-list { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.payment-student-list a { align-items: center; border-radius: 10px; color: var(--ink); display: flex; gap: 10px; padding: 10px; text-decoration: none; }
+.payment-student-list a:hover { background: var(--soft); }
+.payment-student-list a.active { background: #e6eef8; }
+.payment-student-list a > span:nth-child(2) { flex: 1; min-width: 0; }
+.payment-student-list strong, .payment-student-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.payment-student-list strong { font-size: 14px; }
+.payment-student-list small { color: var(--muted); font-size: 12px; }
+.payment-student-select { display: block; width: 100%; }
+.payment-student-select select { width: 100%; }
+.advisor-payment-list { list-style: none; margin: 0; padding: 0; }
+.advisor-payment-row { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.advisor-payment-summary { align-items: center; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 100px 96px 200px; }
+.advisor-payment-summary p { margin: 0; min-width: 0; }
+.advisor-payment-summary p strong, .advisor-payment-summary p small { display: block; }
+.advisor-payment-summary p strong { color: var(--ink); font-size: 14px; }
+.advisor-payment-summary p small { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.advisor-payment-amount { color: var(--ink); font-size: 14px; text-align: right; }
+.advisor-payment-summary .chip { justify-self: start; }
+.advisor-payment-actions { align-items: center; display: flex; gap: 6px; justify-content: flex-end; }
+.advisor-payment-actions .secondary-button, .advisor-payment-actions .danger-button { min-height: 34px; padding: 0 12px; }
+.advisor-payment-actions .icon-button { height: 34px; width: 34px; }
+.advisor-payment-actions .muted-label { align-items: center; display: inline-flex; gap: 4px; }
+.advisor-payment-editor { align-items: end; background: var(--soft); border-radius: 12px; display: grid; gap: 12px; grid-template-columns: 160px minmax(0, 1fr) auto; margin-top: 12px; padding: 14px; }
+.advisor-payment-editor label { color: var(--ink); display: flex; flex-direction: column; font-size: 13px; font-weight: 600; gap: 6px; }
+.advisor-payment-editor-actions { display: flex; gap: 8px; }
+.advisor-payment-rule { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+@media (max-width: 1100px) { .advisor-payments-layout { grid-template-columns: 1fr; } .payment-student-picker .hide-mobile { display: none !important; } .payment-student-picker .show-mobile { display: block !important; } }
+@media (max-width: 700px) {
+  .advisor-payment-summary { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .advisor-payment-summary p { grid-row: 1 / span 2; }
+  .advisor-payment-summary .chip { grid-column: 2; grid-row: 2; justify-self: end; }
+  .advisor-payment-actions:empty { display: none; }
+  .payment-student-picker { background: none; border: 0; padding: 0; }
+  .advisor-payment-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .advisor-payment-editor { grid-template-columns: 1fr; }
+}
+.phase-eyebrow { color: var(--muted); display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; margin-bottom: 4px; text-transform: uppercase; }
