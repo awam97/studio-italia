@@ -126,47 +126,6 @@ p{ color: var(--muted); line-height: 1.7; }
 .review-note-input{ border: 1px solid #dce5df; border-radius: 6px; color: #42524b; font: inherit; font-size: 11px; min-width: 125px; padding: 6px 8px; }
 .empty-state{ color: #778078; font-size: 13px; margin: 8px 0 0; }
 .activity-dot{ width: 8px; height: 8px; border-radius: 50%; background: #c9a96e; flex: 0 0 auto; }
-.message-intro{ font-size: 12px; margin: 8px 0 18px; }
-.message-history{ display: grid; gap: 11px; max-height: 420px; overflow-y: auto; padding: 4px 2px 16px; }
-.message-entry{ align-items: flex-end; display: flex; gap: 9px; justify-self: start; max-width: 90%; min-width: 0; }
-.message-entry-own{ flex-direction: row-reverse; justify-self: end; }
-.message-entry-avatar{ flex: 0 0 34px; }
-.message-bubble{ border-radius: 10px; max-width: 100%; min-width: 0; padding: 11px 13px; }
-.message-sent{ background: #eef4f7; }
-.message-received{ background: #fff8f2; border-left: 3px solid var(--orange); }
-.message-meta{ align-items: baseline; display: flex; gap: 10px; justify-content: space-between; }
-.message-meta strong{ font-size: 11px; }
-.message-meta small{ color: #9aa6b3; font-size: 9px; }
-.message-bubble p{ color: var(--ink); font-size: 11px; line-height: 1.6; margin: 5px 0 0; white-space: pre-wrap; }
-.message-composer{ border-top: 1px solid var(--line); display: grid; gap: 9px; margin-top: 2px; padding-top: 17px; }
-.message-composer textarea{ border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 11px; padding: 10px; resize: vertical; width: 100%; }
-.message-composer > div{ align-items: center; display: flex; justify-content: space-between; }
-.message-composer > div small{ color: #9aa6b3; font-size: 10px; }
-.message-composer .primary-button{ padding: 9px 13px; }
-.message-conversation-list{ display: grid; gap: 18px; }
-.message-conversation .card-heading{ margin-bottom: 12px; }
-.message-conversation .card-heading h2{ margin: 5px 0 2px; }
-.message-conversation .muted-label{ font-size: 10px; }
-.messages-workspace{ align-items: start; display: grid; gap: 18px; grid-template-columns: minmax(245px, .65fr) minmax(0, 1.35fr); }
-.messages-inbox-panel, .messages-chat-panel{ min-width: 0; }
-.messages-inbox-list{ display: grid; gap: 5px; margin-top: 16px; }
-.messages-inbox-item{ align-items: flex-start; background: transparent; border: 1px solid transparent; border-radius: 9px; color: var(--ink); cursor: pointer; display: flex; font: inherit; gap: 9px; padding: 10px; text-align: left; width: 100%; }
-.messages-inbox-item:hover, .messages-inbox-item.active{ background: #fff9f3; border-color: #f7ddc9; }
-.messages-inbox-copy{ display: grid; gap: 3px; min-width: 0; }
-.messages-inbox-copy strong, .messages-inbox-copy small, .messages-inbox-copy em{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.messages-inbox-copy strong{ font-size: 11px; }
-.messages-inbox-copy small{ color: #4d7caf; font-size: 9px; }
-.messages-inbox-copy em{ color: #8b98a5; font-size: 10px; font-style: normal; max-width: 190px; }
-.messages-unread-badge{ align-items: center; background: var(--orange); border-radius: 50%; color: #fff; display: inline-flex; flex: 0 0 18px; font-size: 9px; height: 18px; justify-content: center; margin-left: auto; }
-.messages-chat-heading{ align-items: flex-start; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 14px; }
-.messages-chat-heading h2{ margin: 5px 0 3px; }
-.messages-chat-heading p{ color: #8b98a5; font-size: 10px; margin: 0; }
-.messages-chat-person, .student-message-heading{ align-items: center; display: flex; gap: 10px; min-width: 0; }
-.messages-chat-person > div, .student-message-heading > div{ min-width: 0; }
-.student-message-heading{ margin-bottom: 18px; }
-.student-message-heading .message-intro{ margin: 4px 0 0; }
-@media(max-width:900px){.messages-workspace{grid-template-columns:1fr}.messages-inbox-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.messages-inbox-list{grid-template-columns:1fr}.messages-chat-heading{align-items:flex-start;flex-direction:column;gap:10px}}
 @media (max-width: 950px) { .advisor-stat-grid{ grid-template-columns: repeat(2, 1fr); } .advisor-grid{ grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .advisor-stat-grid{ grid-template-columns: 1fr; } .advisor-stat, .admin-stat-card{ min-height: 118px; } }
 .phase-editor-card{ min-width: 0; }

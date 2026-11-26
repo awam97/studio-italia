@@ -73,7 +73,7 @@
       "userId": "student-001",
       "title": "New portal message",
       "message": "Your advisor sent you a new message.",
-      "read": false,
+      "read": true,
       "relatedType": "Message",
       "relatedId": "message-001"
     }
@@ -85,7 +85,7 @@
       "senderId": "advisor-001",
       "recipientId": "student-001",
       "body": "Welcome, Amina. I am here if you have questions about the visa application phase.",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-18T09:00:00.000Z"
     }
   ],
@@ -181,6 +181,28 @@
       "entity": "Payment",
       "entityId": "payment-1794955006396",
       "createdAt": "2026-11-17T22:36:46.396Z"
+    }
+  ],
+  "standardPhases": [
+    {
+      "order": 1,
+      "name": "Profile and eligibility",
+      "priceCents": 0
+    },
+    {
+      "order": 2,
+      "name": "University selection",
+      "priceCents": 0
+    },
+    {
+      "order": 3,
+      "name": "Document preparation",
+      "priceCents": 0
+    },
+    {
+      "order": 4,
+      "name": "Visa application",
+      "priceCents": 0
     }
   ]
 }
