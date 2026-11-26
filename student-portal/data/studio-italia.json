@@ -76,6 +76,27 @@
       "read": true,
       "relatedType": "Message",
       "relatedId": "message-001"
+    },
+    {
+      "id": "notification-1795735132048",
+      "userId": "advisor-001",
+      "title": "Appointment booked",
+      "message": "A student booked a consulting call.",
+      "read": false
+    },
+    {
+      "id": "notification-1795735132120",
+      "userId": "advisor-001",
+      "title": "Appointment booked",
+      "message": "A student booked a consulting call.",
+      "read": false
+    },
+    {
+      "id": "notification-1795735132153",
+      "userId": "advisor-001",
+      "title": "Appointment booked",
+      "message": "A student booked a consulting call.",
+      "read": false
     }
   ],
   "messages": [
@@ -97,6 +118,33 @@
       "advisorId": "advisor-001",
       "startsAt": "2026-11-20T10:30:00+01:00",
       "endsAt": "2026-11-20T11:00:00+01:00",
+      "status": "BOOKED"
+    },
+    {
+      "id": "appointment-1795735132048",
+      "applicationId": "application-001",
+      "studentId": "student-001",
+      "advisorId": "advisor-001",
+      "startsAt": "2026-12-02T09:30:00.000Z",
+      "endsAt": "2026-12-02T10:00:00.000Z",
+      "status": "BOOKED"
+    },
+    {
+      "id": "appointment-1795735132120",
+      "applicationId": "application-001",
+      "studentId": "student-001",
+      "advisorId": "advisor-001",
+      "startsAt": "2026-12-02T14:00:00.000Z",
+      "endsAt": "2026-12-02T14:30:00.000Z",
+      "status": "BOOKED"
+    },
+    {
+      "id": "appointment-1795735132153",
+      "applicationId": "application-001",
+      "studentId": "student-001",
+      "advisorId": "advisor-001",
+      "startsAt": "2026-12-04T08:00:00.000Z",
+      "endsAt": "2026-12-04T08:30:00.000Z",
       "status": "BOOKED"
     }
   ],
@@ -181,6 +229,30 @@
       "entity": "Payment",
       "entityId": "payment-1794955006396",
       "createdAt": "2026-11-17T22:36:46.396Z"
+    },
+    {
+      "id": "audit-1795735132048",
+      "actorId": "student-001",
+      "action": "APPOINTMENT_BOOKED",
+      "entity": "Appointment",
+      "entityId": "appointment-1795735132048",
+      "createdAt": "2026-11-26T23:18:52.048Z"
+    },
+    {
+      "id": "audit-1795735132120",
+      "actorId": "student-001",
+      "action": "APPOINTMENT_BOOKED",
+      "entity": "Appointment",
+      "entityId": "appointment-1795735132120",
+      "createdAt": "2026-11-26T23:18:52.120Z"
+    },
+    {
+      "id": "audit-1795735132153",
+      "actorId": "student-001",
+      "action": "APPOINTMENT_BOOKED",
+      "entity": "Appointment",
+      "entityId": "appointment-1795735132153",
+      "createdAt": "2026-11-26T23:18:52.153Z"
     }
   ],
   "standardPhases": [

@@ -628,3 +628,41 @@
   .advisor-payment-editor { grid-template-columns: 1fr; }
 }
 .phase-eyebrow { color: var(--muted); display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; margin-bottom: 4px; text-transform: uppercase; }
+
+/* Advisor appointments */
+.advisor-calendar-layout { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 400px; }
+.advisor-calendar-toolbar { align-items: center; display: flex; justify-content: space-between; margin-bottom: 8px; }
+.advisor-calendar-toolbar h2 { font-size: 18px; }
+.calendar-nav { display: flex; gap: 4px; }
+.advisor-calendar-weekdays, .advisor-calendar-grid { display: grid; gap: 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.advisor-calendar-weekdays small { color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 0; text-align: center; }
+.advisor-calendar-day { align-items: center; background: none; border: 1px solid transparent; border-radius: 10px; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 4px; height: 56px; justify-content: center; position: relative; }
+.advisor-calendar-day:hover { background: var(--soft); }
+.advisor-calendar-day b { font-size: 14px; font-weight: 500; }
+.advisor-calendar-day.today b { color: var(--orange); font-weight: 700; }
+.advisor-calendar-day.has-appointments b { font-weight: 700; }
+.advisor-calendar-day i { background: var(--orange); border-radius: 999px; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; line-height: 14px; min-width: 6px; height: 6px; padding: 0; }
+.advisor-calendar-day i:not(:empty) { height: 14px; min-width: 14px; padding: 0 4px; }
+.advisor-calendar-day.selected { background: var(--navy); color: #fff; }
+.advisor-calendar-day.selected b { color: #fff; }
+.advisor-day-panel { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.advisor-day-panel h3, .advisor-call-group h3 { color: var(--ink); font-size: 15px; margin: 0; }
+.advisor-day-panel .card-heading small, .advisor-upcoming-card .card-heading small { color: var(--muted); font-size: 13px; }
+.advisor-call-group + .advisor-call-group { margin-top: 14px; }
+.advisor-call-group h3 { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.advisor-call-list { list-style: none; margin: 0; padding: 0; }
+.advisor-call-row { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 12px; grid-template-columns: 64px minmax(0, 1fr) auto auto; padding: 12px 0; }
+.advisor-call-row:last-child { border-bottom: 0; }
+.advisor-call-time strong, .advisor-call-time small, .advisor-call-row p strong, .advisor-call-row p small { display: block; }
+.advisor-call-time strong { color: var(--ink); font-size: 15px; }
+.advisor-call-time small, .advisor-call-row p small { color: var(--muted); font-size: 12px; }
+.advisor-call-row p { margin: 0; min-width: 0; }
+.advisor-call-row p strong { color: var(--ink); font-size: 14px; }
+.appointment-confirm { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; justify-content: flex-end; }
+.appointment-confirm .secondary-button, .appointment-confirm .danger-button { min-height: 34px; padding: 0 12px; }
+.text-action { background: none; border: 0; color: var(--link); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 4px; }
+.text-action.danger { color: var(--red); }
+@media (max-width: 1100px) { .advisor-calendar-layout { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .advisor-call-row { grid-template-columns: 56px minmax(0, 1fr) auto; } .advisor-call-row .chip { display: none; } }
+.advisor-upcoming-card .advisor-call-row .chip { display: none; }
+.advisor-upcoming-card .advisor-call-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
