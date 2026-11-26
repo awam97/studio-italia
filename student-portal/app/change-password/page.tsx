@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getHomePath, requireSession } from "../../lib/session";
 import ChangePasswordForm from "./change-password-form";
 import PortalLogout from "../portal-logout";
+import AuthBrand from "../components/auth-brand";
 
 export const metadata = { title: "Choose your password · Studio Italia" };
 
@@ -11,7 +12,7 @@ export default async function ChangePasswordPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand" aria-hidden="true" />
+        <AuthBrand />
         <div className="auth-content">
           <span className="eyebrow">First sign-in</span>
           <h1>Choose your own password</h1>

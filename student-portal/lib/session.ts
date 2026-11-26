@@ -6,6 +6,8 @@ import type { Role } from "./roles";
 
 const cookieName = "studio-italia-session";
 const sessionDurationSeconds = 60 * 60 * 8;
+// "Keep me signed in" keeps the session for 30 days instead of 8 hours.
+const rememberedSessionDurationSeconds = 60 * 60 * 24 * 30;
 const localSessionSecret = "local-development-session-secret-change-before-launch";
 
 type SessionPayload = { userId: string; role: Role; expiresAt: number };
@@ -43,8 +45,8 @@ function decode(token: string): SessionPayload | null {
   }
 }
 
-export function createSession(userId: string, role: Role): string {
-  return encode({ userId, role, expiresAt: Date.now() + sessionDurationSeconds * 1000 });
+export function createSession(userId: string, role: Role, remember = false): string {
+  return encode({ userId, role, expiresAt: Date.now() + (remember ? rememberedSessionDurationSeconds : sessionDurationSeconds) * 1000 });
 }
 
 export async function getSession(): Promise<SessionPayload | null> {
@@ -84,4 +86,5 @@ export function getHomePath(role: Role) {
 export const sessionCookie = {
   name: cookieName,
   options: { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: sessionDurationSeconds },
+  rememberedOptions: { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: rememberedSessionDurationSeconds },
 };

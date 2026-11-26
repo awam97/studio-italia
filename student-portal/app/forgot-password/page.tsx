@@ -1,4 +1,5 @@
 import ForgotPasswordForm from "./forgot-password-form";
+import AuthBrand from "../components/auth-brand";
 
 export const metadata = { title: "Forgot password · Studio Italia" };
 
@@ -6,7 +7,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand" aria-hidden="true" />
+        <AuthBrand />
         <div className="auth-content">
           <span className="eyebrow">Account help</span>
           <h1>Forgot your password?</h1>
