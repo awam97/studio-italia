@@ -1,21 +1,44 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import EmptyStateCard from "../../components/empty-state-card";
+import Icon from "../../components/icon";
 import { useToast } from "../../components/toast-provider";
+import DocumentUploadForm from "./upload-form";
 
 type DocumentItem = { id: string; name: string; status: string; advisorNote?: string; canDelete: boolean };
-type Filter = "ALL" | "ACTION" | "APPROVED";
+type Filter = "ALL" | "TODO" | "REVIEW" | "APPROVED";
 
-export default function DocumentList({ documents }: { documents: DocumentItem[] }) {
+const statusMeta: Record<string, { label: string; tone: string; icon: "documents" | "upload" | "check" | "close" }> = {
+  REQUIRED: { label: "Required", tone: "orange", icon: "upload" },
+  PENDING_REVIEW: { label: "In review", tone: "blue", icon: "documents" },
+  APPROVED: { label: "Approved", tone: "green", icon: "check" },
+  REJECTED: { label: "Needs changes", tone: "red", icon: "close" },
+};
+
+/** Requested documents as a checklist, with the upload drop zone tied to a specific request. */
+export default function DocumentList({ documents, applicationId, advisorName }: { documents: DocumentItem[]; applicationId: string; advisorName: string }) {
   const router = useRouter();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<Filter>("ALL");
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const requests = documents.filter((document) => document.status === "REQUIRED").map((document) => ({ id: document.id, name: document.name }));
+  const [requestId, setRequestId] = useState(requests[0]?.id ?? "");
+  const uploadRef = useRef<HTMLElement>(null);
   const remaining = useMemo(() => documents.filter((document) => !deletedIds.includes(document.id)), [documents, deletedIds]);
-  const filtered = remaining.filter((document) => filter === "ALL" || filter === "ACTION" && ["REQUIRED", "REJECTED"].includes(document.status) || filter === "APPROVED" && document.status === "APPROVED");
+  const counts = {
+    ALL: remaining.length,
+    TODO: remaining.filter((document) => document.status === "REQUIRED" || document.status === "REJECTED").length,
+    REVIEW: remaining.filter((document) => document.status === "PENDING_REVIEW").length,
+    APPROVED: remaining.filter((document) => document.status === "APPROVED").length,
+  };
+  const filtered = remaining.filter((document) => filter === "ALL" || filter === "TODO" && (document.status === "REQUIRED" || document.status === "REJECTED") || filter === "REVIEW" && document.status === "PENDING_REVIEW" || filter === "APPROVED" && document.status === "APPROVED");
+
+  function startUpload(id: string) {
+    setRequestId(id);
+    uploadRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function removeDocument(document: DocumentItem) {
     if (!window.confirm(`Delete ${document.name}? This cannot be undone.`)) return;
@@ -23,11 +46,7 @@ export default function DocumentList({ documents }: { documents: DocumentItem[] 
     try {
       const response = await fetch(`/api/student/documents/${encodeURIComponent(document.id)}`, { method: "DELETE" });
       const body = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        showToast(body.error ?? "Could not delete the document.", "error");
-        router.refresh();
-        return;
-      }
+      if (!response.ok) { showToast(body.error ?? "Could not delete the document.", "error"); router.refresh(); return; }
       setDeletedIds((current) => [...current, document.id]);
       showToast("Document deleted.");
       router.refresh();
@@ -38,22 +57,35 @@ export default function DocumentList({ documents }: { documents: DocumentItem[] 
     }
   }
 
-  return <div className="document-review-column">
-    <div className="document-filters">
-      <button type="button" className={`filter-button ${filter === "ALL" ? "active" : ""}`} onClick={() => setFilter("ALL")}>All documents</button>
-      <button type="button" className={`filter-button ${filter === "ACTION" ? "active" : ""}`} onClick={() => setFilter("ACTION")}>Action needed · {remaining.filter((document) => ["REQUIRED", "REJECTED"].includes(document.status)).length}</button>
-      <button type="button" className={`filter-button ${filter === "APPROVED" ? "active" : ""}`} onClick={() => setFilter("APPROVED")}>Approved · {remaining.filter((document) => document.status === "APPROVED").length}</button>
+  const tabs: Array<[Filter, string]> = [["ALL", "All"], ["TODO", "To do"], ["REVIEW", "In review"], ["APPROVED", "Approved"]];
+
+  return <>
+    <div className="portal-tabs" role="tablist" aria-label="Filter documents">
+      {tabs.map(([value, label]) => <button type="button" role="tab" aria-selected={filter === value} key={value} onClick={() => setFilter(value)}>{label}<span className="count">{counts[value]}</span></button>)}
     </div>
-    {filtered.length ? <article className="portal-card review-card">
-      <h2>Review status</h2>
-      {filtered.map((document) => {
-        const action = document.status === "REQUIRED" || document.status === "REJECTED";
-        const label = document.status === "REQUIRED" ? `Requested by your advisor${document.advisorNote ? ` · ${document.advisorNote}` : ""}` : document.status === "PENDING_REVIEW" ? "Awaiting advisor review" : document.status === "REJECTED" ? "Needs changes" : "Approved by advisor";
-        return <div className="review-row" key={document.id}>
-          <div className="review-row-copy"><strong>{document.name}</strong><small>{label}</small></div>
-          <div className="review-row-actions"><span className={`status-pill ${action ? "attention" : ""}`}>{document.status.replace("_", " ")}</span>{document.canDelete ? <button className="document-delete-button" type="button" disabled={deletingId !== null} onClick={() => removeDocument(document)} aria-label={`Delete ${document.name}`}>{deletingId === document.id ? "Deleting…" : "Delete"}</button> : null}</div>
-        </div>;
-      })}
-    </article> : <EmptyStateCard compact eyebrow="REVIEW STATUS" title="No documents in this filter" description="Try another filter or upload the next document requested by your advisor." actionHref="/student/documents" actionLabel="Upload document" />}
-  </div>;
+    <div className="documents-layout">
+      <section className="portal-card checklist-card" aria-label="Document checklist">
+        {filtered.length ? filtered.map((document) => {
+          const meta = statusMeta[document.status] ?? statusMeta.PENDING_REVIEW;
+          return <div className="checklist-row" key={document.id}>
+            <span className={`checklist-icon chip-${meta.tone}`} aria-hidden="true"><Icon name={meta.icon} size={18} /></span>
+            <div className="checklist-text">
+              <div className="checklist-title"><strong>{document.name}</strong><span className={`chip chip-${meta.tone}`}>{meta.label}</span></div>
+              {document.status === "REJECTED" && document.advisorNote ? <p className="checklist-note"><strong>{advisorName}:</strong> {document.advisorNote}</p>
+                : <small>{document.status === "REQUIRED" ? document.advisorNote ? `Requested by your advisor · ${document.advisorNote}` : "Requested by your advisor · PDF, JPG or PNG" : document.status === "PENDING_REVIEW" ? "Uploaded · waiting for your advisor" : document.status === "REJECTED" ? "Your advisor asked for a new file" : "Approved by your advisor"}</small>}
+            </div>
+            <div className="checklist-actions">
+              {document.status === "REQUIRED" ? <button className="primary-button" type="button" onClick={() => startUpload(document.id)}><Icon name="upload" size={16} />Upload</button> : null}
+              {document.status === "REJECTED" ? <button className="secondary-button" type="button" onClick={() => startUpload("")}><Icon name="upload" size={16} />Upload again</button> : null}
+              {document.canDelete ? <button className="secondary-button" type="button" disabled={deletingId !== null} onClick={() => removeDocument(document)} aria-label={`Delete ${document.name}`}><Icon name="trash" size={16} />{deletingId === document.id ? "Deleting…" : "Delete"}</button> : null}
+            </div>
+          </div>;
+        }) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="documents" size={22} /></span><strong>{remaining.length ? "Nothing in this list" : "Nothing requested yet"}</strong><p>{remaining.length ? "Try another tab." : "Your advisor will notify you when a document is needed."}</p></div>}
+      </section>
+      <aside id="upload" className="portal-card upload-card" ref={uploadRef}>
+        <h2>Upload a document</h2>
+        <DocumentUploadForm applicationId={applicationId} requests={requests} requestId={requestId} onRequestChange={setRequestId} />
+      </aside>
+    </div>
+  </>;
 }

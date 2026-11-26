@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import EmptyStateCard from "../../components/empty-state-card";
+import Icon from "../../components/icon";
 import { useToast } from "../../components/toast-provider";
 
 type Appointment = { id: string; startsAt: string; endsAt: string; status: string };
 
-export default function AppointmentList({ initialAppointments }: { initialAppointments: Appointment[] }) {
+export default function AppointmentList({ initialAppointments, advisorName }: { initialAppointments: Appointment[]; advisorName?: string }) {
   const { showToast } = useToast();
   const [appointments, setAppointments] = useState(initialAppointments);
 
@@ -22,8 +22,8 @@ export default function AppointmentList({ initialAppointments }: { initialAppoin
     }
   }
 
-  if (!appointments.length) return <EmptyStateCard compact eyebrow="YOUR SCHEDULE" title="No appointments booked" description="Choose an available Rome-time slot below to schedule your first consulting call." actionHref="/student/appointments" actionLabel="View available slots" />;
-  const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "long", day: "2-digit", month: "short" });
+  if (!appointments.length) return null;
+  const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short" });
   const romeTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
-  return <div className="booked-appointments">{appointments.map((appointment) => <div className="booked-appointment" key={appointment.id}><div><strong>{romeDateFormatter.format(new Date(appointment.startsAt))}</strong><small>{romeTimeFormatter.format(new Date(appointment.startsAt))} – {romeTimeFormatter.format(new Date(appointment.endsAt))} · Europe/Rome</small></div><button className="text-action danger" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}</div>;
+  return <div className="booked-list">{appointments.map((appointment) => <div className="portal-card booked-row" key={appointment.id}><span className="checklist-icon chip-blue" aria-hidden="true"><Icon name="appointments" size={18} /></span><div className="booked-row-text"><strong>Consulting call{advisorName ? ` with ${advisorName}` : ""}</strong><small>{romeDateFormatter.format(new Date(appointment.startsAt))}, {romeTimeFormatter.format(new Date(appointment.startsAt))} to {romeTimeFormatter.format(new Date(appointment.endsAt))} · Europe/Rome</small></div><span className="chip chip-green">Booked</span><button className="secondary-button" type="button" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}</div>;
 }
