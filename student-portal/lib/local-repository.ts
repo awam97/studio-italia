@@ -638,6 +638,21 @@ export async function updateStudentApplicationDetails(applicationId: string, stu
   return { application: { id: application.id, country: application.country, university: application.university, applicationDate: application.applicationDate, studyType: application.studyType } };
 }
 
+export type ActivityEntry = { id: string; actorId: string; actorName: string; actorRole: string; action: string; entity: string; entityId: string; createdAt: string };
+
+export async function getAdvisorActivity(advisorId: string, limit = 150): Promise<ActivityEntry[]> {
+  if (process.env.NODE_ENV === "production") {
+    const logs = await prisma.auditLog.findMany({ where: { OR: [{ actorId: advisorId }, { actor: { applications: { some: { advisorId } } } }] }, include: { actor: true }, orderBy: { createdAt: "desc" }, take: limit });
+    return logs.map((log) => ({ id: log.id, actorId: log.actorId ?? "", actorName: log.actor?.name ?? "Portal user", actorRole: log.actor?.role === "STUDENT" ? "student" : "advisor_admin", action: log.action, entity: log.entity, entityId: log.entityId ?? "", createdAt: log.createdAt.toISOString() }));
+  }
+  const data = await readLocalData();
+  const studentIds = new Set(data.applications.filter((application) => application.advisorId === advisorId).map((application) => application.studentId));
+  return data.auditLogs.filter((log) => log.actorId === advisorId || studentIds.has(log.actorId)).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((log) => {
+    const actor = data.users.find((user) => user.id === log.actorId);
+    return { id: log.id, actorId: log.actorId, actorName: actor?.name ?? "Portal user", actorRole: actor?.role ?? "student", action: log.action, entity: log.entity, entityId: log.entityId ?? "", createdAt: log.createdAt };
+  });
+}
+
 export async function getAdvisorWorkspace(advisorId = "advisor-001") {
   if (process.env.NODE_ENV === "production") {
     const [users, pendingDocuments, upcomingAppointments, notifications, auditLogs] = await Promise.all([

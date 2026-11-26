@@ -666,3 +666,19 @@
 @media (max-width: 520px) { .advisor-call-row { grid-template-columns: 56px minmax(0, 1fr) auto; } .advisor-call-row .chip { display: none; } }
 .advisor-upcoming-card .advisor-call-row .chip { display: none; }
 .advisor-upcoming-card .advisor-call-row { grid-template-columns: 56px minmax(0, 1fr) auto; }
+
+/* Advisor activity */
+.activity-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.activity-filters select { min-width: 200px; }
+.activity-group + .activity-group { margin-top: 18px; }
+.activity-group h2 { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; margin: 0 0 4px; text-transform: uppercase; }
+.activity-list { list-style: none; margin: 0; padding: 0; }
+.activity-list li { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 14px; grid-template-columns: 38px minmax(0, 1fr) auto auto; padding: 12px 0; }
+.activity-list li:last-child { border-bottom: 0; }
+.activity-list p { margin: 0; min-width: 0; }
+.activity-list strong, .activity-list small { display: block; }
+.activity-list strong { color: var(--ink); font-size: 14px; font-weight: 600; }
+.activity-list small { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.activity-list time { color: var(--muted); font-size: 13px; }
+.activity-list .text-link { align-items: center; display: inline-flex; gap: 2px; }
+@media (max-width: 620px) { .activity-filters select { min-width: 0; width: 100%; } .activity-filters label { flex: 1; } .activity-list li { grid-template-columns: 38px minmax(0, 1fr) auto; } .activity-list .text-link { display: none; } }

@@ -89,9 +89,9 @@ p{ color: var(--muted); line-height: 1.7; }
 .card-heading h2{ margin: 6px 0 0; }
 .advisor-table{ display: grid; gap: 6px; }
 .advisor-row{ align-items: center; border-top: 1px solid #e9eee9; display: grid; gap: 12px; grid-template-columns: 34px minmax(220px, 1fr) auto auto max-content; padding: 13px 0; }
-.review-row, .activity-row{ display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #e9eee9; }
-.advisor-row-main, .review-row > div:first-child, .activity-row > div{ flex: 1; min-width: 0; }
-.advisor-row small, .review-row small, .activity-row small{ display: block; color: #778078; font-size: 12px; margin-top: 4px; }
+.review-row{ display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #e9eee9; }
+.advisor-row-main, .review-row > div:first-child{ flex: 1; min-width: 0; }
+.advisor-row small, .review-row small{ display: block; color: #778078; font-size: 12px; margin-top: 4px; }
 .advisor-phase-panel{ grid-column: 5; margin: 0; min-width: max-content; }
 .advisor-phase-panel[open]{ grid-column: 2 / -1; margin-top: 2px; min-width: 0; }
 .advisor-phase-panel summary{ color: #4d7caf; cursor: pointer; font-size: 11px; font-weight: 700; list-style-position: outside; }
@@ -114,7 +114,6 @@ p{ color: var(--muted); line-height: 1.7; }
 .upload-feedback{ color: #27705e; display: block; font-size: 11px; margin-top: 12px; }
 .review-note-input{ border: 1px solid #dce5df; border-radius: 6px; color: #42524b; font: inherit; font-size: 11px; min-width: 125px; padding: 6px 8px; }
 .empty-state{ color: #778078; font-size: 13px; margin: 8px 0 0; }
-.activity-dot{ width: 8px; height: 8px; border-radius: 50%; background: #c9a96e; flex: 0 0 auto; }
 .standard-phase-card{ max-width: 1000px; }
 .standard-phase-row{ grid-template-columns: 30px minmax(180px, 1fr) minmax(140px, .45fr) auto; }
 @media(max-width:700px){.standard-phase-row{grid-template-columns:30px 1fr}.standard-phase-row label, .standard-phase-row .secondary-button{grid-column:2}.standard-phase-row .secondary-button{width:100%}}
