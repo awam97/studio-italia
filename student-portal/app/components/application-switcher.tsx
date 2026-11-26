@@ -1,0 +1,28 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Icon from "./icon";
+
+type SwitcherApplication = { id: string; title: string; status: string; progress: number };
+
+/** Student application picker in the top bar (moved from the bottom of the sidebar). */
+export default function ApplicationSwitcher({ applications, applicationId }: { applications: SwitcherApplication[]; applicationId?: string }) {
+  const pathname = usePathname() || "/student";
+  const selected = applications.find((application) => application.id === applicationId) ?? applications[0];
+  const basePath = pathname.startsWith("/student/applications/") || pathname.startsWith("/student/destinations/") ? "/student" : pathname;
+  if (!applications.length) return <a className="portal-app-switcher-start" href="/student/applications/new"><Icon name="plus" size={16} />Start an application</a>;
+  return <details className="portal-app-switcher portal-sidebar-application-menu" data-dismiss-outside>
+    <summary aria-label="Choose application">
+      <span className="portal-app-switcher-current"><small>Application</small><strong>{selected?.title ?? "Choose application"}</strong></span>
+      <Icon name="chevronDown" size={16} className="portal-app-switcher-chevron" />
+    </summary>
+    <div className="portal-app-switcher-panel" role="menu">
+      {applications.map((application) => <a className={application.id === selected?.id ? "selected" : ""} href={`${basePath}?applicationId=${encodeURIComponent(application.id)}`} role="menuitem" key={application.id}>
+        <strong>{application.title}</strong>
+        <small>{application.progress}% complete · {application.status.toLowerCase()}</small>
+        {application.id === selected?.id ? <Icon name="check" size={16} /> : null}
+      </a>)}
+      <a className="portal-app-switcher-new" href="/student/applications/new" role="menuitem"><Icon name="plus" size={16} /><strong>New application</strong></a>
+    </div>
+  </details>;
+}

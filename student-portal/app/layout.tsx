@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import ToastProvider from "./components/toast-provider";
 import "./globals.css";
+import "./design.css";
+import "./pages.css";
 
 const poppins = Poppins({
   subsets: ["latin"],

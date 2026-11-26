@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import StudyDetailsFields from "../../components/study-details-fields";
 import { useToast } from "../../components/toast-provider";
-import { isValidStudyDetails, STUDY_CATALOG, type StudyType } from "../../../lib/study-catalog";
+import { isValidStudyDetails, STUDY_CATALOG, STUDY_TYPES, type StudyType } from "../../../lib/study-catalog";
 
 type ApplicationDetails = { id?: string; country?: string; university?: string; applicationDate?: string; studyType?: string };
 
@@ -16,12 +16,15 @@ export default function ApplicationForm({ application, onCancel }: { application
   const router = useRouter();
   const { showToast } = useToast();
   const editing = Boolean(application?.id);
-  const [title, setTitle] = useState("Italy study application");
+  const [customTitle, setCustomTitle] = useState<string | null>(null);
   const [country, setCountry] = useState(application?.country ?? STUDY_CATALOG[0]?.country ?? "");
   const [university, setUniversity] = useState(application?.university ?? "");
   const [applicationDate, setApplicationDate] = useState(application?.applicationDate?.slice(0, 10) ?? romeDateToday());
   const [studyType, setStudyType] = useState(application?.studyType ?? "");
   const [busy, setBusy] = useState(false);
+  const typeLabel = STUDY_TYPES.find((type) => type.value === studyType)?.label;
+  const suggestedTitle = typeLabel && university ? `${typeLabel} at ${university}` : typeLabel ? `${typeLabel} in Italy` : "Italy study application";
+  const title = customTitle ?? suggestedTitle.slice(0, 120);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,11 +54,12 @@ export default function ApplicationForm({ application, onCancel }: { application
   }
 
   return <form className="application-details-form" onSubmit={submit}>
-    {editing ? null : <label><span>Application name</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} disabled={busy} required /></label>}
-    <StudyDetailsFields country={country} university={university} applicationDate={applicationDate} studyType={studyType} disabled={busy} idPrefix={editing ? `application-${application!.id}` : "new-application"} onCountryChange={setCountry} onUniversityChange={setUniversity} onApplicationDateChange={setApplicationDate} onStudyTypeChange={(value: StudyType) => setStudyType(value)} />
+    <StudyDetailsFields country={country} university={university} applicationDate={applicationDate} studyType={studyType} disabled={busy} idPrefix={editing ? `application-${application!.id}` : "new-application"} onCountryChange={setCountry} onUniversityChange={setUniversity} onApplicationDateChange={setApplicationDate} onStudyTypeChange={(value: StudyType) => setStudyType(value)}>
+      {editing ? null : <label className="field-label"><span>Application name</span><input type="text" value={title} onChange={(event) => setCustomTitle(event.target.value)} maxLength={120} disabled={busy} required /><small className="field-hint">{customTitle === null ? "Filled in for you. Change it if you like." : "Your own name for this application."}</small></label>}
+    </StudyDetailsFields>
     <div className="application-details-actions">
-      <button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save details" : "Create application"}</button>
-      {onCancel ? <button className="secondary-button" type="button" onClick={onCancel} disabled={busy}>Cancel</button> : null}
+      <button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save" : "Create application"}</button>
+      {onCancel ? <button className="secondary-button" type="button" onClick={onCancel} disabled={busy}>Cancel</button> : <a className="secondary-button" href="/student/applications">Cancel</a>}
     </div>
   </form>;
 }

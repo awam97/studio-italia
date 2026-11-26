@@ -69,7 +69,7 @@ function mapAssignedStudent(user: LocalData["users"][number]) {
 
 export type ApplicationStudyDetails = { country: string; university: string; applicationDate: string; studyType: StudyType };
 
-export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number };
+export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number; currentPhase?: string };
 
 function getApplicationTitle(application: { title?: string; destination: string }) {
   return application.title?.trim() || `${application.destination} study application`;
@@ -77,7 +77,7 @@ function getApplicationTitle(application: { title?: string; destination: string 
 
 function mapLocalApplication(application: LocalData["applications"][number], phases: LocalData["phases"]) : PortalApplication {
   const applicationPhases = phases.filter((phase) => phase.applicationId === application.id).sort((left, right) => left.order - right.order);
-  return { ...application, title: getApplicationTitle(application), progress: applicationPhases.length ? Math.round(applicationPhases.filter((phase) => phase.status === "COMPLETED").length / applicationPhases.length * 100) : application.progress };
+  return { ...application, title: getApplicationTitle(application), progress: applicationPhases.length ? Math.round(applicationPhases.filter((phase) => phase.status === "COMPLETED").length / applicationPhases.length * 100) : application.progress, currentPhase: applicationPhases.find((phase) => phase.status === "CURRENT")?.name };
 }
 
 function serializePayment(payment: { id: string; applicationId: string; phaseId: string; amountCents: number; currency: string; status: string; createdAt: Date; paidAt: Date | null }) {
@@ -149,7 +149,7 @@ export async function getStudentOverview(studentId: string, requestedApplication
     const applications = await prisma.application.findMany({ where: { studentId }, include: { student: true, advisor: true, documents: true, phases: true }, orderBy: { updatedAt: "desc" } });
     const application = (requestedApplicationId ? applications.find((item) => item.id === requestedApplicationId) : undefined) ?? applications[0];
     if (!application) return null;
-    const toSummary = (item: typeof applications[number]): PortalApplication => ({ id: item.id, studentId: item.studentId, advisorId: item.advisorId ?? "", title: item.title, status: item.status, destination: item.destination, country: item.country ?? undefined, university: item.university ?? undefined, applicationDate: formatDateOfBirth(item.applicationDate), studyType: item.studyType ?? undefined, progress: item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : 0 });
+    const toSummary = (item: typeof applications[number]): PortalApplication => ({ id: item.id, studentId: item.studentId, advisorId: item.advisorId ?? "", title: item.title, status: item.status, destination: item.destination, country: item.country ?? undefined, university: item.university ?? undefined, applicationDate: formatDateOfBirth(item.applicationDate), studyType: item.studyType ?? undefined, progress: item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : 0, currentPhase: item.phases.find((phase) => phase.status === "CURRENT") ? getStandardApplicationPhaseName(item.phases.find((phase) => phase.status === "CURRENT")!.order) ?? item.phases.find((phase) => phase.status === "CURRENT")!.name : undefined });
     return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const, dateOfBirth: formatDateOfBirth(application.student.dateOfBirth), city: application.student.city ?? undefined, phone: application.student.phone ?? undefined, avatarStorageKey: application.student.avatarStorageKey ?? undefined, avatarMimeType: application.student.avatarMimeType ?? undefined }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email, avatarStorageKey: application.advisor.avatarStorageKey ?? undefined } : null, application: toSummary(application), applications: applications.map(toSummary), phases: application.phases.slice().sort((left, right) => left.order - right.order).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: getStandardApplicationPhaseName(phase.order) ?? phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
   }
   const data = await readLocalData();

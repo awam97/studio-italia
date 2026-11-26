@@ -1,75 +1,56 @@
 import type { ReactNode } from "react";
 import PortalLogout from "../portal-logout";
 import PortalSidebar from "./portal-sidebar";
-import ChevronDownIcon from "./chevron-down-icon";
+import GlobalSearch from "./global-search";
+import ApplicationSwitcher from "./application-switcher";
+import Icon from "./icon";
+import { mobileTabs, portalNavigation, type PortalRole } from "./portal-navigation";
 import { getLocalUser, getUnreadMessageCount, getUserNotifications } from "../../lib/local-repository";
 import { getAuthenticatedSession } from "../../lib/session";
 import CloseDropdownsOutside from "./close-dropdowns-outside";
 
-type PortalRole = "student" | "advisor" | "it_admin";
 type LayoutApplication = { id: string; title: string; status: string; progress: number };
-
-const studentNavigation = [
-  ["Overview", "/student", "⌂"],
-  ["Applications", "/student/applications", "▤"],
-  ["Study destinations", "/student/destinations", "⌖"],
-  ["My journey", "/student/journey", "◌"],
-  ["Documents", "/student/documents", "▣"],
-  ["Appointments", "/student/appointments", "◷"],
-  ["Payments", "/student/payments", "€"],
-  ["Messages", "/student/messages", "♧"],
-] as const;
-
-const advisorNavigation = [
-  ["Overview", "/advisor", "⌂"],
-  ["Students", "/advisor/students", "♙"],
-  ["Study destinations", "/advisor/destinations", "⌖"],
-  ["Phases", "/advisor/phases", "◒"],
-  ["Payments", "/advisor/payments", "€"],
-  ["Documents", "/advisor/documents", "▣"],
-  ["Appointments", "/advisor/appointments", "◷"],
-  ["Messages", "/advisor/messages", "✉"],
-  ["Activity", "/advisor/activity", "◌"],
-] as const;
-
-const adminNavigation = [
-  ["Overview", "/it-admin", "⌂"],
-  ["Advisors", "/it-admin/advisors", "♙"],
-  ["Messages", "/it-admin/messages", "✉"],
-  ["Settings", "/it-admin/settings", "⚙"],
-  ["Support requests", "/it-admin/support", "✉"],
-] as const;
 
 async function getNotificationMenuData() {
   try {
     const session = await getAuthenticatedSession();
     if (!session) return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
     const [notifications, user, unreadMessageCount] = await Promise.all([getUserNotifications(session.userId), getLocalUser(session.userId), getUnreadMessageCount(session.userId)]);
-    return { items: notifications.slice(0, 4), unreadCount: notifications.filter((notification) => !notification.read).length, unreadMessageCount, avatarStorageKey: user?.avatarStorageKey };
+    return { items: notifications.slice(0, 5), unreadCount: notifications.filter((notification) => !notification.read).length, unreadMessageCount, avatarStorageKey: user?.avatarStorageKey };
   } catch {
     return { items: [], unreadCount: 0, unreadMessageCount: 0, avatarStorageKey: undefined };
   }
 }
 
+const searchPlaceholder: Record<PortalRole, string> = {
+  student: "Search universities and programmes",
+  advisor: "Search students, universities and programmes",
+  it_admin: "Search advisors",
+};
+
 export default async function PortalLayout({ role, name, initials, active, children, counts = {}, notificationCount, applications = [], applicationId }: { role: PortalRole; name: string; initials: string; active: string; children: ReactNode; counts?: Record<string, number>; notificationCount?: number; applications?: LayoutApplication[]; applicationId?: string }) {
-  const navigation = role === "student" && applicationId ? studentNavigation.map(([label, href, icon]) => [label, `${href}?applicationId=${encodeURIComponent(applicationId)}`, icon] as const) : role === "student" ? studentNavigation : role === "it_admin" ? adminNavigation : advisorNavigation;
-  const title = role === "student" ? "student portal" : role === "it_admin" ? "IT administration" : "advisor workspace";
+  const withApplication = (href: string) => role === "student" && applicationId ? `${href}?applicationId=${encodeURIComponent(applicationId)}` : href;
+  const groups = portalNavigation[role].map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, href: withApplication(item.href) })) }));
+  const title = role === "student" ? "Student portal" : role === "it_admin" ? "IT administration" : "Advisor workspace";
   const home = role === "student" ? "/student" : role === "it_admin" ? "/it-admin" : "/advisor";
-  const accountRole = role === "student" ? "Student" : role === "it_admin" ? "IT Administrator" : "Advisor / Consultant — Admin";
+  const accountRole = role === "student" ? "Student" : role === "it_admin" ? "IT administrator" : "Advisor";
   const notificationData = await getNotificationMenuData();
   const unreadCount = notificationCount ?? notificationData.unreadCount;
   const sidebarCounts = { ...counts, Messages: notificationData.unreadMessageCount };
+  const activeLabel = groups.flatMap((group) => group.items).find((item) => item.label === active || item.aliases?.includes(active))?.label ?? active;
+
   return (
-    <main className={`portal-shell ${role === "advisor" ? "advisor-shell" : ""}`}>
+    <div className={`portal-shell portal-role-${role.replace("_", "-")}`}>
       <CloseDropdownsOutside />
-      <PortalSidebar home={home} title={title} active={active} navigation={navigation} counts={sidebarCounts} applications={role === "student" ? applications : undefined} applicationId={applicationId} />
-      <section className="portal-main">
+      <PortalSidebar home={home} title={title} active={active} groups={groups} tabs={mobileTabs[role]} counts={sidebarCounts} notificationCount={unreadCount} />
+      <div className="portal-main">
         <header className="portal-topbar">
-          <span className="portal-crumb">{title} <b>/</b> <strong>{active}</strong></span>
+          {role === "student" ? <div className="portal-topbar-application"><ApplicationSwitcher applications={applications} applicationId={applicationId} /></div> : <strong className="portal-topbar-title">{activeLabel}</strong>}
+          <GlobalSearch placeholder={searchPlaceholder[role]} />
           <div className="portal-user">
             <details className="portal-notification-menu" data-dismiss-outside>
-              <summary className="notification" aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}>
-                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 10h18c0-3-3-3-3-10" /><path d="M10 21h4" /></svg>
+              <summary className="icon-button portal-bell" aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}>
+                <Icon name="bell" size={20} />
                 {unreadCount ? <i aria-hidden="true" /> : null}
               </summary>
               <div className="portal-notification-panel" role="menu">
@@ -81,19 +62,19 @@ export default async function PortalLayout({ role, name, initials, active, child
               <summary className="portal-account-trigger" aria-label={`Open account menu for ${name}`}>
                 <span className="avatar">{notificationData.avatarStorageKey ? <img className="portal-avatar-image" src="/api/profile/avatar" alt="" /> : initials}</span>
                 <span className="portal-account-name">{name}</span>
-                <ChevronDownIcon className="portal-account-chevron" />
+                <Icon name="chevronDown" size={14} className="portal-account-chevron" />
               </summary>
               <div className="portal-account-panel" role="menu">
-                <div className="portal-account-summary"><strong>{name}</strong><small>{accountRole}</small></div>
-                <a className="portal-account-link" href="/profile" role="menuitem">Profile</a>
+                <div className="portal-account-summary"><strong>{name}</strong><span className="chip chip-blue">{accountRole}</span></div>
+                <a className="portal-account-link" href="/profile" role="menuitem"><Icon name="profile" size={16} />Profile</a>
+                <a className="portal-account-link" href="/notifications" role="menuitem"><Icon name="bell" size={16} />Notifications{unreadCount ? <em>{unreadCount}</em> : null}</a>
                 <div className="portal-account-action"><PortalLogout /></div>
               </div>
             </details>
           </div>
         </header>
-        {children}
-      </section>
-    </main>
+        <main className="portal-content" id="main">{children}</main>
+      </div>
+    </div>
   );
 }
-

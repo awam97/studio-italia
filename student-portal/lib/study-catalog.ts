@@ -28,7 +28,7 @@ export const STUDY_TYPES = [
   { value: "COURSE", label: "Course" },
   { value: "BACHELOR", label: "Bachelor" },
   { value: "MASTER", label: "Master" },
-  { value: "PHD", label: "PHD" },
+  { value: "PHD", label: "PhD" },
 ] as const;
 
 export type StudyType = (typeof STUDY_TYPES)[number]["value"];
