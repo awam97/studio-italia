@@ -2,15 +2,17 @@ import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
 import StudentKanban from "../student-kanban";
 import CreateStudentAccount from "./create-student-account";
-import { getAdvisorStudentsWithoutApplication, getAdvisorWorkspace, getLocalUser } from "../../../lib/local-repository";
+import { getAdvisorStudentsWithoutApplication, getAdvisorWorkspace, getLocalUser, getStandardPhasePrices } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
-import UserAvatar from "../../components/user-avatar";
 
 export default async function AdvisorStudentsPage() {
   const session = await requireSession("advisor_admin");
-  const [workspace, user, pendingStudents] = await Promise.all([getAdvisorWorkspace(session.userId), getLocalUser(session.userId), getAdvisorStudentsWithoutApplication(session.userId)]);
+  const [workspace, user, pendingStudents, prices] = await Promise.all([getAdvisorWorkspace(session.userId), getLocalUser(session.userId), getAdvisorStudentsWithoutApplication(session.userId), getStandardPhasePrices().catch(() => [])]);
   const name = user?.name ?? "Advisor";
-  const students = workspace.students.map(({ student, application, documents, phases }) => ({ applicationId: application.id, student, application: { id: application.id, title: application.title, progress: application.progress }, phases: phases.filter((phase) => phase.applicationId === application.id), needsReview: documents.some((document) => document.status === "PENDING_REVIEW") }));
-  const pendingSection = pendingStudents.length ? <section className="portal-card advisor-form-card"><div className="card-heading"><div><span className="phase-eyebrow">NEW STUDENTS</span><h2>Waiting to start an application</h2></div><span className="status-pill">{pendingStudents.length}</span></div><div className="advisor-pending-list">{pendingStudents.map((student) => <div className="review-row" key={student.id}><div className="review-person"><UserAvatar userId={student.id} name={student.name} hasPhoto={Boolean(student.avatarStorageKey)} /><div><strong>{student.name}</strong><small>{student.email}</small></div></div><span className="status-pill">No application yet</span></div>)}</div></section> : null;
-  return <PortalLayout role="advisor" name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Students" counts={{ Students: workspace.students.length }}><div className="portal-heading"><div><span className="portal-date">STUDENT PIPELINE</span><h1>Assigned students</h1><p>Move applications through their phases with a simple visual workflow.</p></div><CreateStudentAccount /></div>{students.length ? <section className="portal-card student-kanban-card"><StudentKanban students={students} /></section> : <EmptyStateCard eyebrow="STUDENT PIPELINE" title="No assigned students yet" description="Students appear on this board once they start an application." />}{pendingSection}</PortalLayout>;
+  const students = workspace.students.map(({ student, application, documents, phases, payments }) => ({ applicationId: application.id, student, application: { id: application.id, title: application.title, progress: application.progress }, phases: phases.filter((phase) => phase.applicationId === application.id), needsReview: documents.some((document) => document.status === "PENDING_REVIEW"), documentsToReview: documents.filter((document) => document.status === "PENDING_REVIEW").length, documentsRequested: documents.filter((document) => document.status === "REQUIRED").length, payments: payments.map((payment) => ({ phaseId: payment.phaseId, status: payment.status })) }));
+  const activeStudents = new Set(workspace.students.map((item) => item.student.id)).size;
+  return <PortalLayout role="advisor" name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Students" counts={{ Students: activeStudents }}>
+    <div className="portal-heading"><div><h1>Students</h1><p>{activeStudents} active student{activeStudents === 1 ? "" : "s"}{pendingStudents.length ? ` · ${pendingStudents.length} not started` : ""}. Move applications through their phases.</p></div><CreateStudentAccount /></div>
+    {students.length || pendingStudents.length ? <StudentKanban students={students} notStarted={pendingStudents.map((student) => ({ id: student.id, name: student.name, email: student.email }))} prices={Object.fromEntries(prices.map((phase) => [phase.order, phase.priceCents]))} /> : <EmptyStateCard icon="students" title="No students yet" description="Create a student account, or wait for students to register and start an application." />}
+  </PortalLayout>;
 }
