@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
 import Icon, { type IconName } from "../components/portal-icon";
+import { useT } from "../components/i18n-provider";
 
 type NotificationItem = { id: string; title: string; message: string; read: boolean; relatedType?: string; createdAt?: string };
-type Kind = { icon: IconName; label: string; href: Record<"student" | "advisor" | "it_admin", string> };
+type Kind = { icon: IconName; label: "Open documents" | "Open payments" | "Open messages" | "Open calendar" | "Open application"; href: Record<"student" | "advisor" | "it_admin", string> };
 
 const kinds: Record<string, Kind> = {
   document: { icon: "documents", label: "Open documents", href: { student: "/student/documents", advisor: "/advisor/documents", it_admin: "/it-admin" } },
@@ -36,6 +37,7 @@ function MessageText({ text }: { text: string }) {
 export default function NotificationList({ initialNotifications, role }: { initialNotifications: NotificationItem[]; role: "student" | "advisor" | "it_admin" }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const t = useT();
   const [notifications, setNotifications] = useState(initialNotifications);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [busy, setBusy] = useState(false);
@@ -49,8 +51,8 @@ export default function NotificationList({ initialNotifications, role }: { initi
       const results = await Promise.all(ids.map((id) => fetch(`/api/notifications/${encodeURIComponent(id)}`, { method: "PATCH" }).then((response) => response.ok ? id : null).catch(() => null)));
       const done = new Set(results.filter(Boolean) as string[]);
       setNotifications((items) => items.map((item) => done.has(item.id) ? { ...item, read: true } : item));
-      if (done.size < ids.length) showToast("Some notifications could not be marked as read.", "error");
-      else if (ids.length > 1) showToast("All notifications marked as read.");
+      if (done.size < ids.length) showToast(t("Some notifications could not be marked as read."), "error");
+      else if (ids.length > 1) showToast(t("All notifications marked as read."));
       router.refresh();
     } finally {
       setBusy(false);
@@ -59,11 +61,11 @@ export default function NotificationList({ initialNotifications, role }: { initi
 
   return <>
     <div className="notification-toolbar">
-      <div className="segmented" role="tablist" aria-label="Filter notifications">
-        <button type="button" role="tab" aria-selected={filter === "all"} className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All</button>
-        <button type="button" role="tab" aria-selected={filter === "unread"} className={filter === "unread" ? "active" : ""} onClick={() => setFilter("unread")}>Unread{unread.length ? ` · ${unread.length}` : ""}</button>
+      <div className="segmented" role="tablist" aria-label={t("Filter notifications")}>
+        <button type="button" role="tab" aria-selected={filter === "all"} className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t("All")}</button>
+        <button type="button" role="tab" aria-selected={filter === "unread"} className={filter === "unread" ? "active" : ""} onClick={() => setFilter("unread")}>{t("Unread")}{unread.length ? ` · ${unread.length}` : ""}</button>
       </div>
-      <button className="secondary-button" type="button" disabled={busy || !unread.length} onClick={() => markRead(unread.map((item) => item.id))}><Icon name="check" size={16} />Mark all as read</button>
+      <button className="secondary-button" type="button" disabled={busy || !unread.length} onClick={() => markRead(unread.map((item) => item.id))}><Icon name="check" size={16} />{t("Mark all as read")}</button>
     </div>
     <section className="portal-card notification-list">
       {visible.length ? <ul>{visible.map((notification) => {
@@ -71,17 +73,17 @@ export default function NotificationList({ initialNotifications, role }: { initi
         return <li className={notification.read ? "" : "unread"} key={notification.id}>
           <span className={`today-icon ${notification.read ? "tone-grey" : "tone-blue"}`}><Icon name={kind?.icon ?? "bell"} size={18} /></span>
           <div className="notification-copy">
-            <strong>{notification.title}</strong>
-            <p><MessageText text={notification.message} /></p>
+            <strong dir="auto">{t.dynamic(notification.title)}</strong>
+            <p dir="auto"><MessageText text={t.dynamic(notification.message)} /></p>
             <div className="notification-actions">
-              {kind ? <a className="text-link" href={kind.href[role]} onClick={() => { if (!notification.read) void markRead([notification.id]); }}>{kind.label}</a> : null}
-              {!notification.read ? <button className="text-action" type="button" disabled={busy} onClick={() => markRead([notification.id])}>Mark as read</button> : null}
+              {kind ? <a className="text-link" href={kind.href[role]} onClick={() => { if (!notification.read) void markRead([notification.id]); }}>{t(kind.label)}</a> : null}
+              {!notification.read ? <button className="text-action" type="button" disabled={busy} onClick={() => markRead([notification.id])}>{t("Mark as read")}</button> : null}
             </div>
           </div>
-          {notification.createdAt ? <time dateTime={notification.createdAt}>{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }).format(new Date(notification.createdAt))}</time> : null}
-          {!notification.read ? <i className="messages-unread-dot" aria-label="Unread" /> : null}
+          {notification.createdAt ? <time dateTime={notification.createdAt}>{t.date(notification.createdAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" })}</time> : null}
+          {!notification.read ? <i className="messages-unread-dot" aria-label={t("Unread")} /> : null}
         </li>;
-      })}</ul> : <p className="muted-line notification-empty">{filter === "unread" ? "You have read everything." : "No notifications yet."}</p>}
+      })}</ul> : <p className="muted-line notification-empty">{filter === "unread" ? t("You have read everything.") : t("No notifications yet.")}</p>}
     </section>
   </>;
 }

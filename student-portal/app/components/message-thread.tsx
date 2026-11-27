@@ -6,11 +6,15 @@ import type { PortalMessage } from "../../lib/local-repository";
 import { useToast } from "./toast-provider";
 import UserAvatar from "./user-avatar";
 import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
+import { useT } from "./i18n-provider";
+import { intlLocale } from "../../lib/i18n/config";
 
 export type MessageParticipant = { id: string; name: string; hasPhoto: boolean };
 
-export default function MessageThread({ initialMessages, currentUserId, participants, applicationId, placeholder = "Write a message…", onRead }: { initialMessages: PortalMessage[]; currentUserId: string; participants: MessageParticipant[]; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
+export default function MessageThread({ initialMessages, currentUserId, participants, applicationId, placeholder, onRead }: { initialMessages: PortalMessage[]; currentUserId: string; participants: MessageParticipant[]; applicationId?: string; placeholder?: string; onRead?: (messageIds: string[]) => void }) {
   const { showToast } = useToast();
+  const t = useT();
+  const newMessageText = t("New message received.");
   const [messages, setMessages] = useState(initialMessages);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,7 +39,7 @@ export default function MessageThread({ initialMessages, currentUserId, particip
           const known = new Set(current.map((message) => message.id));
           const newMessages = incoming.filter((message) => !known.has(message.id));
           if (!newMessages.length) return current;
-          if (!firstPoll) showToast("New message received.");
+          if (!firstPoll) showToast(newMessageText);
           return [...current, ...newMessages].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
         });
         firstPoll = false;
@@ -45,7 +49,7 @@ export default function MessageThread({ initialMessages, currentUserId, particip
     }
     const interval = window.setInterval(refreshMessages, 2000);
     return () => { active = false; window.clearInterval(interval); };
-  }, [applicationId, showToast]);
+  }, [applicationId, showToast, newMessageText]);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -60,13 +64,13 @@ export default function MessageThread({ initialMessages, currentUserId, particip
         setMessages((current) => {
           const known = new Set(current.map((message) => message.id));
           const additions = incoming.filter((message) => !known.has(message.id));
-          if (additions.length) showToast("New message received.");
+          if (additions.length) showToast(newMessageText);
           return additions.length ? [...current, ...additions].sort((left, right) => left.createdAt.localeCompare(right.createdAt)) : current;
         });
       }).catch(() => undefined);
     }).subscribe();
     return () => { void supabase.removeChannel(channel); };
-  }, [applicationId, showToast]);
+  }, [applicationId, showToast, newMessageText]);
 
   useEffect(() => {
     const unread = initialMessages.filter((message) => message.recipientId === currentUserId && !message.read);
@@ -83,15 +87,15 @@ export default function MessageThread({ initialMessages, currentUserId, particip
     try {
       const response = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body, applicationId }) });
       const payload = (await response.json()) as { message?: PortalMessage; error?: string };
-      if (!response.ok || !payload.message) { showToast(payload.error ?? "Message could not be sent.", "error"); return; }
+      if (!response.ok || !payload.message) { showToast(payload.error ? t.dynamic(payload.error) : t("Message could not be sent."), "error"); return; }
       setMessages((current) => [...current, payload.message!]);
       setBody("");
-    } catch { showToast("Unable to send the message. Check your connection and try again.", "error"); }
+    } catch { showToast(t("Unable to send the message. Check your connection and try again."), "error"); }
     finally { setBusy(false); }
   }
 
-  const dayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
-  const timeFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+  const dayFormatter = new Intl.DateTimeFormat(intlLocale(t.locale), { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
+  const timeFormatter = new Intl.DateTimeFormat(intlLocale(t.locale), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
   const todayLabel = dayFormatter.format(new Date());
   let lastDay = "";
 
@@ -104,23 +108,23 @@ export default function MessageThread({ initialMessages, currentUserId, particip
         const showDay = day !== lastDay;
         lastDay = day;
         return <div className="message-group" key={message.id}>
-          {showDay ? <div className="message-day"><span>{day === todayLabel ? "Today" : day}</span></div> : null}
+          {showDay ? <div className="message-day"><span>{day === todayLabel ? t("Today") : day}</span></div> : null}
           <article className={`message-entry ${ownMessage ? "message-entry-own" : ""}`}>
             {ownMessage ? null : <UserAvatar userId={sender.id} name={sender.name} hasPhoto={sender.hasPhoto} className="small-avatar message-entry-avatar" />}
             <div className={`message-bubble ${ownMessage ? "message-sent" : "message-received"}`}>
               {ownMessage ? null : <strong className="message-sender">{message.senderName}</strong>}
-              <p>{message.body}</p>
+              <p dir="auto">{message.body}</p>
               <small>{timeFormatter.format(new Date(message.createdAt))}</small>
             </div>
           </article>
         </div>;
-      }) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="messages" size={22} /></span><strong>No messages yet</strong><p>Say hello to start the conversation.</p></div>}
+      }) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="messages" size={22} /></span><strong>{t("No messages yet")}</strong><p>{t("Say hello to start the conversation.")}</p></div>}
     </div>
     <form className="message-composer" onSubmit={send}>
-      <label className="visually-hidden" htmlFor={`composer-${applicationId ?? "thread"}`}>Message</label>
-      <textarea id={`composer-${applicationId ?? "thread"}`} value={body} onChange={(event) => setBody(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} maxLength={2000} placeholder={placeholder} rows={1} disabled={busy} required />
-      <button className="primary-button message-send" type="submit" disabled={busy || !body.trim()} aria-label="Send message"><Icon name="send" size={18} /><span>{busy ? "Sending…" : "Send"}</span></button>
+      <label className="visually-hidden" htmlFor={`composer-${applicationId ?? "thread"}`}>{t("Message")}</label>
+      <textarea id={`composer-${applicationId ?? "thread"}`} value={body} onChange={(event) => setBody(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} maxLength={2000} placeholder={placeholder ?? t("Write a message…")} dir="auto" rows={1} disabled={busy} required />
+      <button className="primary-button message-send" type="submit" disabled={busy || !body.trim()} aria-label={t("Send message")}><Icon name="send" size={18} /><span>{busy ? t("Sending…") : t("Send")}</span></button>
     </form>
-    <small className="message-hint">Enter sends · Shift+Enter adds a line</small>
+    <small className="message-hint">{t("Enter sends · Shift+Enter adds a line")}</small>
   </div>;
 }

@@ -3,7 +3,10 @@
 // t("...") only accepts keys listed here, so the type checker flags any new English string that has no Arabic yet.
 // Universities and programmes keep their official Italian or English names.
 
+import { arStudent } from "./ar-student";
+
 export const ar = {
+  ...arStudent,
   // Shared words
   "list separator": "، ",
   "or": "أو",

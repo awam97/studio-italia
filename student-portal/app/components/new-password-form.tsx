@@ -23,7 +23,7 @@ export default function NewPasswordForm({ endpoint, token, submitLabel, onDone }
     try {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, ...(token ? { token } : {}) }) });
       const body = (await response.json().catch(() => ({}))) as { error?: string; redirectTo?: string };
-      if (!response.ok) { showToast(body.error ?? t("Could not save your password. Try again."), "error"); return; }
+      if (!response.ok) { showToast(body.error ? t.dynamic(body.error) : t("Could not save your password. Try again."), "error"); return; }
       onDone(body);
     } catch {
       showToast(t("Could not save your password. Check your connection and try again."), "error");
