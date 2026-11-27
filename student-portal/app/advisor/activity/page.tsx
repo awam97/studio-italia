@@ -5,6 +5,7 @@ import ActivityFilters from "./activity-filters";
 import { getAdvisorActivity, getAdvisorWorkspace, getLocalUser, type ActivityEntry } from "../../../lib/local-repository";
 import { initialsOf } from "../../../lib/phase-display";
 import { requireSession } from "../../../lib/session";
+import { activityVerbs as verbs } from "../../../lib/activity-verbs";
 
 const types: { value: string; label: string; entities: string[]; icon: IconName; href: string }[] = [
   { value: "documents", label: "Documents", entities: ["Document"], icon: "documents", href: "/advisor/documents" },
@@ -13,29 +14,6 @@ const types: { value: string; label: string; entities: string[]; icon: IconName;
   { value: "messages", label: "Messages", entities: ["Message"], icon: "messages", href: "/advisor/messages" },
   { value: "applications", label: "Applications and phases", entities: ["Application", "ApplicationPhase", "Phase", "StandardPhase", "AdvisorPhase"], icon: "journey", href: "/advisor/students" },
 ];
-
-const verbs: Record<string, string> = {
-  APPLICATION_CREATED: "created an application",
-  APPLICATION_DETAILS_UPDATED: "updated application details",
-  APPLICATION_SUBMITTED: "submitted an application",
-  APPOINTMENT_BOOKED: "booked a call",
-  APPOINTMENT_CANCELLED: "cancelled a call",
-  DOCUMENT_DELETED: "deleted a document",
-  DOCUMENT_REQUESTED: "requested a document",
-  DOCUMENT_UPLOADED: "uploaded a document",
-  DOCUMENT_APPROVED: "approved a document",
-  DOCUMENT_REJECTED: "asked for changes to a document",
-  MESSAGE_SENT: "sent a message",
-  PAYMENT_COMPLETED: "completed a payment",
-  PAYMENT_DELETED: "deleted an unpaid payment record",
-  PAYMENT_FAILED: "had a payment fail",
-  PAYMENT_STARTED: "started a payment",
-  PAYMENT_UPDATED: "updated a payment record",
-  PHASE_MOVED: "moved an application to a new phase",
-  PHASE_PRICES_UPDATED: "updated phase prices",
-  STANDARD_PHASE_PRICE_UPDATED: "updated a phase price",
-  PROFILE_PHOTO_UPDATED: "updated a profile photo",
-};
 
 const describe = (entry: ActivityEntry, advisorId: string) => `${entry.actorId === advisorId ? "You" : entry.actorName} ${verbs[entry.action] ?? entry.action.toLowerCase().replaceAll("_", " ")}`;
 const typeOf = (entry: ActivityEntry) => types.find((type) => type.entities.includes(entry.entity));
