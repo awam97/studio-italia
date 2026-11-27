@@ -2,7 +2,7 @@ import { isPasswordResetTokenValid } from "../../lib/password-reset";
 import ResetPasswordForm from "./reset-password-form";
 import AuthBrand from "../components/auth-brand";
 
-export const metadata = { title: "Reset password · Studio Italia" };
+export const metadata = { title: "Reset password" };
 export const dynamic = "force-dynamic";
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {

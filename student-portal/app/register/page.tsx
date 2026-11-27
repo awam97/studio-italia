@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import RegisterForm from "./register-form";
 import GoogleAuthButton from "../components/google-auth-button";
 import AuthBrand from "../components/auth-brand";
+
+export const metadata: Metadata = { title: "Create your student account", description: "Open a student account to apply to Italian universities with a personal advisor." };
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
   const params = await searchParams;

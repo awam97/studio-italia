@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import AuthBrand from "../components/auth-brand";
+import { BASE_OPEN_GRAPH } from "../../lib/site";
 
-export const metadata = { title: "Privacy · Studio Italia" };
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: "How Studio Italia stores and uses the data of students and advisors, including the Google account connection used for Google Meet calls.",
+  alternates: { canonical: "/privacy" },
+  openGraph: { ...BASE_OPEN_GRAPH, url: "/privacy", title: "Privacy policy · Studio Italia" },
+};
 
 // Public privacy notice. Google requires a privacy policy link on the OAuth
 // consent screen used for "Connect Google Meet".

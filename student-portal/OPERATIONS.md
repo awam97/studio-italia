@@ -18,6 +18,7 @@ For the current architecture, configure these server-side variables in the Verce
 - `MIGRATION_BASELINE_MIGRATION` — baseline migration name; keep the default unless the verified database baseline is different.
 - `SESSION_SECRET` — random value of at least 32 characters.
 - `APP_URL` — the public HTTPS application URL.
+- `SITE_URL` (optional) — the address search engines and social previews use for canonical links, the sitemap and robots.txt. Defaults to `https://studioinitalia.net` (lib/site.ts); set it only to point those links somewhere else.
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` — optional until online payments are enabled; set both together.
 - `STUDIO_ITALIA_STRIPE_SECRET_KEY` and `STUDIO_ITALIA_STRIPE_WEBHOOK_SECRET` — optional account-specific overrides. Set both when Vercel’s managed Stripe integration is connected to a different sandbox; the application prefers these values over managed `STRIPE_*` variables.
 - `STORAGE_PROVIDER=supabase`.

@@ -5,12 +5,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   turbopack: { root: process.cwd() },
   async headers() {
+    // X-Robots-Tag is set per route in proxy.ts, so the public pages can be indexed.
     const securityHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
     ];
 
     if (process.env.NODE_ENV === "production") {
