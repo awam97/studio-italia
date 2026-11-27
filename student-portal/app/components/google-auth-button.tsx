@@ -1,20 +1,20 @@
-"use client";
+import { isGoogleSignInConfigured } from "../../lib/google-sign-in";
 
-import { useState } from "react";
-import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
-import { useToast } from "./toast-provider";
+const notices: Record<string, string> = {
+  unavailable: "Google sign-in isn't set up yet. Use your email and password.",
+  cancelled: "Google sign-in was cancelled.",
+  expired: "That Google sign-in took too long. Please try again.",
+  failed: "Google couldn't confirm your account. Please try again.",
+  busy: "Too many attempts. Try again in a few minutes.",
+};
 
-export default function GoogleAuthButton({ mode }: { mode: "login" | "register" }) {
-  const { showToast } = useToast();
-  const [busy, setBusy] = useState(false);
-
-  async function continueWithGoogle() {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) { showToast("Google sign-in is not configured yet.", "error"); return; }
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
-    if (error) { showToast(error.message, "error"); setBusy(false); }
-  }
-
-  return <button className="google-auth-button" type="button" onClick={continueWithGoogle} disabled={busy}><span aria-hidden="true">G</span>{busy ? "Opening Google…" : mode === "login" ? "Continue with Google" : "Sign up with Google"}</button>;
+/** "Continue with Google": signs in an existing account, or opens a new student account. */
+export default function GoogleAuthButton({ mode, status }: { mode: "login" | "register"; status?: string }) {
+  if (!isGoogleSignInConfigured()) return null;
+  const notice = status ? notices[status] : undefined;
+  return <>
+    <div className="auth-divider"><span>or</span></div>
+    {notice ? <p className="form-error" role="alert">{notice}</p> : null}
+    <a className="google-auth-button" href={`/api/auth/google/start?mode=${mode}`}><span aria-hidden="true">G</span>{mode === "login" ? "Continue with Google" : "Sign up with Google"}</a>
+  </>;
 }

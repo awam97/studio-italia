@@ -69,6 +69,8 @@ Each advisor connects their own Google account on **Calls → Connect Google Mee
 2. Create a **Web application** OAuth client with the redirect URI `${APP_URL}/api/advisor/google/callback`.
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel (Production) and redeploy.
 
+The same OAuth client powers **Continue with Google** on the login and register pages: add a second redirect URI `${APP_URL}/api/auth/google/callback`. An existing account signs in with its own role; a new email always becomes a student (advisors and IT admins are created by the IT admin). Google-created students get a random password and can set one with "Forgot password".
+
 Refresh tokens are encrypted with a key derived from `SESSION_SECRET`; if it changes, advisors are asked to reconnect. Without the two variables the Google Meet button is hidden and calls work as before.
 
 Accounts created by an advisor (students) or by the IT admin (advisors) get a temporary password and must choose their own on first sign-in.
