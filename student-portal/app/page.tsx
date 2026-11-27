@@ -3,7 +3,7 @@ import { STANDARD_APPLICATION_PHASES } from "../lib/application-phases";
 const features = [
   ["1", "Application journey", "See every phase, requirement and next step in one clear timeline."],
   ["2", "Document review", "Upload your files securely and follow advisor feedback as it happens."],
-  ["3", "Advisor support", "Book calls, exchange messages and keep your whole process organized."],
+  ["3", "Advisor support", "Book video calls with Google Meet, exchange messages and keep your whole process organized."],
 ] as const;
 
 export default function HomePage() {
@@ -15,6 +15,6 @@ export default function HomePage() {
     <section className="landing-history"><div><span className="eyebrow">A tradition of learning</span><h2>Build your future in places shaped by centuries of knowledge.</h2><p>Italy's universities combine academic tradition, international opportunity and a way of life that makes every step memorable.</p><a className="primary-button" href="/register">Start your application <span>→</span></a></div></section>
     <section className="landing-history landing-history-secondary"><div><span className="eyebrow">Your Italian chapter</span><h2>Choose a path with room to grow.</h2><p>Your advisor turns a university ambition into a clear plan.</p></div></section>
     <section className="landing-bottom"><div><span className="eyebrow">Ready when you are</span><h2>Make your next step count.</h2></div><a className="primary-button" href="/register">Create your student account <span>→</span></a></section>
-    <footer className="landing-footer"><div className="landing-footer-brand"><a className="landing-logo" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a><p>Guiding students toward their Italian study future.</p></div><div className="landing-footer-column"><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="/register">Create account</a><a href="/login">Sign in</a></div><div className="landing-footer-column"><strong>Support</strong><a href="mailto:support@studio-italia.local">Contact us</a><span>Europe · Italy</span></div><div className="landing-footer-column"><strong>Portal</strong><span>Secure student access</span><span>© {new Date().getFullYear()} Studio in Italia</span></div></footer>
+    <footer className="landing-footer"><div className="landing-footer-brand"><a className="landing-logo" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a><p>Guiding students toward their Italian study future.</p></div><div className="landing-footer-column"><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="/register">Create account</a><a href="/login">Sign in</a></div><div className="landing-footer-column"><strong>Legal</strong><a href="/privacy">Privacy policy</a><span>Europe · Italy</span></div><div className="landing-footer-column"><strong>Portal</strong><span>Secure student access</span><span>© {new Date().getFullYear()} Studio in Italia</span></div></footer>
   </main>;
 }
