@@ -1,6 +1,7 @@
 import PortalLayout from "../../components/portal-layout";
 import Icon from "../../components/portal-icon";
 import DocumentReview from "../document-review";
+import { ModalButton } from "../../components/compact-ui";
 import RequestDocumentForm from "./request-document-form";
 import { getAdvisorWorkspace, getLocalUser } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
@@ -20,9 +21,12 @@ export default async function AdvisorDocumentsPage({ searchParams }: { searchPar
   const fileType = (mime?: string) => mime === "application/pdf" ? "PDF" : mime?.startsWith("image/") ? mime.replace("image/", "").toUpperCase() : "File";
   const list = tab === "review" ? toReview : tab === "waiting" ? waiting : approved;
   return <PortalLayout role="advisor" name={name} initials={name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()} active="Documents" counts={{ Documents: toReview.length }}>
-    <div className="portal-heading"><div><h1>Documents</h1><p>{toReview.length ? `${toReview.length} upload${toReview.length === 1 ? "" : "s"} waiting for your decision.` : "Nothing waiting for review."}</p></div><a className="secondary-button show-mobile" href="#request"><Icon name="plus" size={16} />Request</a></div>
-    <nav className="portal-tabs" aria-label="Document lists">{tabs.map(([id, label, count]) => <a className={tab === id ? "active" : ""} aria-current={tab === id ? "page" : undefined} href={`/advisor/documents${id === "review" ? "" : `?tab=${id}`}`} key={id}>{label}<span className="count">{count}</span></a>)}</nav>
-    <div className="documents-layout">
+    <div className="portal-heading"><h1>Documents</h1></div>
+    <div className="tabs-toolbar">
+      <nav className="portal-tabs" aria-label="Document lists">{tabs.map(([id, label, count]) => <a className={tab === id ? "active" : ""} aria-current={tab === id ? "page" : undefined} href={`/advisor/documents${id === "review" ? "" : `?tab=${id}`}`} key={id}>{label}{count ? <span className="count">{count}</span> : null}</a>)}</nav>
+      {studentOptions.length ? <ModalButton className="primary-button" icon="plus" label="Request document" title="Request a document"><RequestDocumentForm students={studentOptions} /></ModalButton> : null}
+    </div>
+    <div className="documents-layout is-single">
       <section className="portal-card checklist-card">
         {list.length ? list.map((document) => <div className={`checklist-row review-row-${tab}`} key={document.id}>
           <span className={`checklist-icon ${tab === "review" ? "chip-blue" : tab === "waiting" ? document.status === "REJECTED" ? "chip-red" : "chip-orange" : "chip-green"}`} aria-hidden="true"><Icon name={tab === "approved" ? "check" : "documents"} size={18} /></span>
@@ -31,9 +35,8 @@ export default async function AdvisorDocumentsPage({ searchParams }: { searchPar
             <small>{document.studentName} · {document.applicationTitle}{document.advisorNote && tab !== "review" ? ` · “${document.advisorNote}”` : ""}</small>
           </div>
           {tab === "review" ? <DocumentReview documentId={document.id} /> : tab === "waiting" ? <a className="secondary-button" href={`/advisor/messages?studentId=${encodeURIComponent(document.studentId)}`}><Icon name="messages" size={16} />Remind</a> : document.storageKey ? <a className="secondary-button" href={`/api/documents/${document.id}/download`} target="_blank" rel="noreferrer"><Icon name="eye" size={16} />Open file</a> : null}
-        </div>) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="documents" size={22} /></span><strong>{tab === "review" ? "Nothing to review" : tab === "waiting" ? "No open requests" : "Nothing approved yet"}</strong><p>{tab === "review" ? "New uploads appear here when they need your decision." : tab === "waiting" ? "Requests you send appear here until the student uploads." : "Approved documents are listed here."}</p></div>}
+        </div>) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="documents" size={22} /></span><strong>{tab === "review" ? "Nothing to review" : tab === "waiting" ? "No open requests" : "Nothing approved yet"}</strong></div>}
       </section>
-      <RequestDocumentForm students={studentOptions} />
     </div>
   </PortalLayout>;
 }

@@ -25,7 +25,7 @@ export default async function AdvisorPaymentsPage({ searchParams }: { searchPara
   const selected = applications.find((application) => application.id === requestedId) ?? applications.find((application) => application.studentId === requestedStudent) ?? applications[0];
   const studentCount = new Set(applications.map((application) => application.studentId)).size;
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Payments" counts={{ Students: studentCount, Documents: workspace.pendingDocuments.length }}>
-    <div className="portal-heading"><div><h1>Student payments</h1><p>Pick a student to see and manage their payment records.</p></div></div>
+    <div className="portal-heading"><h1>Student payments</h1></div>
     {selected ? <div className="advisor-payments-layout">
       <StudentPicker selectedId={selected.id} applications={applications.map((application) => ({ id: application.id, title: application.title, studentName: application.studentName, initials: initialsOf(application.studentName), processing: application.payments.some((payment) => payment.status === "PROCESSING") }))} />
       <PaymentManager key={selected.id} application={selected} />

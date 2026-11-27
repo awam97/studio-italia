@@ -72,7 +72,6 @@ export default function AppointmentPicker({ initialDate, bookedAppointments, app
     </article>
     <article className="portal-card booking-slots">
       <h2>{dateLabel}</h2>
-      <p className="muted-line small">Pick a free 30-minute slot. Times are in Europe/Rome.</p>
       {slots.length ? <div className="slot-grid" role="radiogroup" aria-label="Available times">{slots.map((slot: ConsultationSlot, index) => <button type="button" role="radio" aria-checked={index === selectedIndex} className={index === selectedIndex ? "is-selected" : ""} key={slot.startsAt} onClick={() => { setSelectedIndex(index); setState("idle"); }} disabled={state === "loading"} title={slot.label}>{slot.label.split(" ")[0]}</button>)}</div> : <p className="muted-line">No free slots on this date. Choose another day or the next month.</p>}
       <button type="button" className="primary-button booking-confirm" onClick={confirmAppointment} disabled={!selected || state === "loading" || state === "done"}>{state === "loading" ? "Confirming…" : state === "done" ? "Confirmed" : confirmLabel}</button>
       <small className="muted-line small">Free cancellation up to 24 hours before the call.</small>

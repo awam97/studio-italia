@@ -22,8 +22,17 @@ export default function AppointmentList({ initialAppointments, advisorName }: { 
     }
   }
 
-  if (!appointments.length) return null;
+  if (!appointments.length) return <section className="portal-card empty-pattern"><span className="empty-pattern-icon"><Icon name="appointments" size={22} /></span><strong>No calls booked</strong><p>Book a 30-minute call with {advisorName ?? "your advisor"}.</p></section>;
   const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short" });
   const romeTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
-  return <div className="booked-list">{appointments.map((appointment) => <div className="portal-card booked-row" key={appointment.id}><span className="checklist-icon chip-blue" aria-hidden="true"><Icon name="appointments" size={18} /></span><div className="booked-row-text"><strong>Consulting call{advisorName ? ` with ${advisorName}` : ""}</strong><small>{romeDateFormatter.format(new Date(appointment.startsAt))}, {romeTimeFormatter.format(new Date(appointment.startsAt))} to {romeTimeFormatter.format(new Date(appointment.endsAt))} · Europe/Rome</small></div><span className="chip chip-green">Booked</span><button className="secondary-button" type="button" onClick={() => cancel(appointment.id)}>Cancel</button></div>)}</div>;
+  const monthFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", month: "short" });
+  const dayFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", day: "numeric" });
+  return <section className="portal-card compact-list" aria-label="Booked calls">
+    {advisorName ? <div className="compact-list-caption">With {advisorName} · times in Europe/Rome</div> : null}
+    {appointments.map((appointment) => <div className="compact-list-row" key={appointment.id}>
+      <span className="calendar-icon"><small>{monthFormatter.format(new Date(appointment.startsAt))}</small><b>{dayFormatter.format(new Date(appointment.startsAt))}</b></span>
+      <p><strong>{romeDateFormatter.format(new Date(appointment.startsAt))}</strong><small>{romeTimeFormatter.format(new Date(appointment.startsAt))}–{romeTimeFormatter.format(new Date(appointment.endsAt))}</small></p>
+      <button className="text-button danger" type="button" onClick={() => cancel(appointment.id)} aria-label={`Cancel call on ${romeDateFormatter.format(new Date(appointment.startsAt))}`}>Cancel</button>
+    </div>)}
+  </section>;
 }

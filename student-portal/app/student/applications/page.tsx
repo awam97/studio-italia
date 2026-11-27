@@ -29,8 +29,8 @@ export default async function StudentApplicationsPage({ searchParams }: { search
   const selectedId = overview?.application?.id;
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Applications" applications={applications} applicationId={selectedId}>
     <div className="portal-heading">
-      <div><h1>Applications</h1><p>{applications.length ? `${applications.length} application${applications.length === 1 ? "" : "s"} · each has its own journey, documents and payments.` : "Each application has its own journey, documents and payments."}</p></div>
-      <a className="primary-button" href="/student/applications/new"><Icon name="plus" size={16} />Start an application</a>
+      <h1>Applications{applications.length ? <span className="heading-count">{applications.length}</span> : null}</h1>
+      {applications.length ? <a className="primary-button" href="/student/applications/new"><Icon name="plus" size={16} /><span>New application</span></a> : null}
     </div>
     {applications.length ? <div className="application-card-grid">
       {applications.map((application) => {
@@ -46,7 +46,6 @@ export default async function StudentApplicationsPage({ searchParams }: { search
           <div className="application-card-footer"><span>{formatDate(application.applicationDate) ? `Started ${formatDate(application.applicationDate)}` : ""}</span><a className="text-link" href={`/student?applicationId=${encodeURIComponent(application.id)}`}>Open application →</a></div>
         </article>;
       })}
-      <a className="application-card-new" href="/student/applications/new"><span><Icon name="plus" size={20} /></span><strong>Start another application</strong><small>Pick a study type and a university.</small></a>
     </div> : <EmptyStateCard icon="applications" title="No applications yet" description="Choose your university and type of study to start your first journey." actionHref="/student/applications/new" actionLabel="Start an application" />}
   </PortalLayout>;
 }

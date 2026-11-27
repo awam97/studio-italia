@@ -7,7 +7,7 @@ import Icon from "../../components/portal-icon";
 
 type RequestedDocument = { id: string; name: string };
 
-export default function DocumentUploadForm({ applicationId, requests = [], requestId, onRequestChange }: { applicationId: string; requests?: RequestedDocument[]; requestId: string; onRequestChange: (id: string) => void }) {
+export default function DocumentUploadForm({ applicationId, requests = [], requestId, onRequestChange, onUploaded }: { applicationId: string; requests?: RequestedDocument[]; requestId: string; onRequestChange: (id: string) => void; onUploaded?: () => void }) {
   const router = useRouter();
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -27,7 +27,7 @@ export default function DocumentUploadForm({ applicationId, requests = [], reque
       const body = (await response.json()) as { name?: string; error?: string };
       if (!response.ok) { showToast(body.error ?? "Upload failed. Please try again.", "error"); return; }
       showToast(`${body.name ?? file.name} uploaded and queued for review.`);
-      setFile(null); onRequestChange("");
+      setFile(null); onRequestChange(""); onUploaded?.();
       router.refresh();
     } catch {
       showToast("Upload failed. Check your connection and try again.", "error");

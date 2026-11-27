@@ -6,6 +6,7 @@ import { requireSession } from "../../../lib/session";
 import { initialsOf } from "../../../lib/phase-display";
 import AppointmentList from "./appointment-list";
 import AppointmentPicker from "./appointment-picker";
+import { ModalButton } from "../../components/compact-ui";
 
 export default async function AppointmentsPage({ searchParams }: { searchParams: Promise<{ applicationId?: string | string[] }> }) {
   const session = await requireSession("student");
@@ -19,10 +20,12 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   const initialDate = getNextAvailableDate();
   const advisorName = overview?.advisor?.name;
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Appointments" applications={overview?.applications} applicationId={overview?.application?.id}>
-    <div className="portal-heading"><div><h1>Book a consulting call</h1><p>{advisorName ? `30-minute calls with your advisor, ${advisorName}. Times in Europe/Rome.` : "30-minute calls with your advisor. Times in Europe/Rome."}</p></div></div>
     {overview?.application && overview.advisor ? <>
+      <div className="portal-heading">
+        <h1>Calls{appointments.length ? <span className="heading-count">{appointments.length} booked</span> : null}</h1>
+        <ModalButton className="primary-button" icon="plus" label="Book a call" title="Book a 30-minute call" wide><AppointmentPicker initialDate={initialDate.toISOString()} bookedAppointments={blockedAppointments} applicationId={overview.application.id} /></ModalButton>
+      </div>
       <AppointmentList initialAppointments={appointments} advisorName={advisorName} />
-      <section id="availability"><AppointmentPicker initialDate={initialDate.toISOString()} bookedAppointments={blockedAppointments} applicationId={overview.application.id} /></section>
     </> : <EmptyStateCard icon="appointments" title="Your advisor has not been assigned yet" description="Start an application to book a call with your advisor." actionHref="/student/applications/new" actionLabel="Start an application" />}
   </PortalLayout>;
 }
