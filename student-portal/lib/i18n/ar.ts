@@ -4,9 +4,11 @@
 // Universities and programmes keep their official Italian or English names.
 
 import { arStudent } from "./ar-student";
+import { arAdmin } from "./ar-admin";
 
 export const ar = {
   ...arStudent,
+  ...arAdmin,
   // Shared words
   "list separator": "، ",
   "or": "أو",

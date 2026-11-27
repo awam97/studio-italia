@@ -10,7 +10,8 @@ export function StatTrend({ tone = "neutral", up = false, children }: { tone?: "
   </span>;
 }
 
-type MonthBarsProps = { months: Array<{ key: string; label: string; name: string; value: number }>; format: (value: number) => string; label: string };
+// `reverse` draws the newest month first from the left edge, for right-to-left pages where time runs leftwards.
+type MonthBarsProps = { months: Array<{ key: string; label: string; name: string; value: number }>; format: (value: number) => string; label: string; reverse?: boolean };
 
 // Two drawings of the same chart, so the text stays readable: a wide one for desktop and a narrow one for phones.
 export function MonthBars(props: MonthBarsProps) {
@@ -20,7 +21,7 @@ export function MonthBars(props: MonthBarsProps) {
   </>;
 }
 
-function MonthBarsSvg({ months, format, label, width, className }: MonthBarsProps & { width: number; className: string }) {
+function MonthBarsSvg({ months, format, label, width, className, reverse = false }: MonthBarsProps & { width: number; className: string }) {
   const top = 26;
   const base = 128;
   const left = 8;
@@ -33,10 +34,11 @@ function MonthBarsSvg({ months, format, label, width, className }: MonthBarsProp
     {months.map((month, index) => {
       const current = index === months.length - 1;
       const height = month.value ? Math.max(4, (month.value / max) * (base - top)) : 0;
-      const x = left + slot * index + (slot - barWidth) / 2;
+      const position = reverse ? months.length - 1 - index : index;
+      const x = left + slot * position + (slot - barWidth) / 2;
       return <g key={month.key}>
         <title>{`${month.name}: ${format(month.value)}`}</title>
-        <rect x={left + slot * index} y={top - 20} width={slot} height={base - top + 44} fill="transparent" />
+        <rect x={left + slot * position} y={top - 20} width={slot} height={base - top + 44} fill="transparent" />
         {height ? <rect x={x} y={base - height} width={barWidth} height={height} rx="4" className={current ? "bar-current" : "bar-past"} /> : null}
         {current ? <text x={x + barWidth / 2} y={base - height - 8} textAnchor="middle" className="month-bars-value">{format(month.value)}</text> : null}
         <text x={x + barWidth / 2} y={base + 20} textAnchor="middle" className={current ? "month-bars-label current" : "month-bars-label"}>{month.label}</text>
