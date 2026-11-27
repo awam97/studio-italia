@@ -35,10 +35,10 @@ p{ color: var(--muted); line-height: 1.7; }
 .payment-feedback{color:#4e9879;display:block;font-size:10px;margin-top:8px;text-align:center}
 .application-details-card{margin-bottom:22px}
 .application-details-card h2{margin-top:6px}
-.success-feedback{color:#4e9879}.advisor-note{background:#fff9f3;border-left:3px solid var(--orange);font-size:11px;padding:12px}.advisor-note strong{color:var(--orange);display:block;font-size:10px}.advisor-note p{margin:4px 0 0}.review-row{align-items:center;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:13px 0}.review-row:last-child{border-bottom:0}
+.success-feedback{color:#4e9879}.advisor-note{background:#fff9f3;border-inline-start:3px solid var(--orange);font-size:11px;padding:12px}.advisor-note strong{color:var(--orange);display:block;font-size:10px}.advisor-note p{margin:4px 0 0}.review-row{align-items:center;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding:13px 0}.review-row:last-child{border-bottom:0}
 .document-file-input{display:none}.upload-feedback{color:#4e9879;display:block;font-size:10px;margin-top:9px;text-align:center}
-.review-row-actions{align-items:center;display:flex;flex:none;gap:10px;margin-left:12px}
-@media(max-width:700px){.review-row{align-items:flex-start;flex-direction:column;gap:8px}.review-row-actions{margin-left:0}}.portal-heading, .card-heading{display:flex;align-items:center;justify-content:space-between}.avatar{display:grid;place-items:center;border-radius:50%;font-weight:700}.avatar{background:#f5b48e;color:#7f4d39;height:36px;width:36px}.portal-heading{align-items:end;margin-bottom:29px}.portal-heading h1{font-size:29px;line-height:1.2;margin:7px 0 9px;letter-spacing:-.03em}.portal-heading h1 span{font-size:24px}.portal-heading p{margin:0}.portal-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 44px rgba(31,57,82,.05);padding:24px 26px}.portal-card h2{font-size:15px;margin:0}.card-heading a{color:#4d7caf;font-size:12px;text-decoration:none}.primary-button, .secondary-button{border:0;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;padding:10px 15px}.primary-button{background:var(--navy);color:#fff}.secondary-button{background:#f2f5f7;color:var(--ink)}.file-icon{align-items:center;background:#f3f6f8;border-radius:7px;color:#4d7caf;display:grid;height:30px;place-items:center;width:30px}.status-pill{background:#eff7f3;border-radius:20px;color:#4e9879;font-size:10px;padding:5px 9px;white-space:nowrap}.status-pill.attention{background:#fff5eb;color:#c8793d}.full-width{margin-top:8px;width:100%}@media(max-width:700px){.portal-heading{align-items:start;flex-direction:column;gap:16px}}
+.review-row-actions{align-items:center;display:flex;flex:none;gap:10px;margin-inline-start:12px}
+@media(max-width:700px){.review-row{align-items:flex-start;flex-direction:column;gap:8px}.review-row-actions{margin-inline-start:0}}.portal-heading, .card-heading{display:flex;align-items:center;justify-content:space-between}.avatar{display:grid;place-items:center;border-radius:50%;font-weight:700}.avatar{background:#f5b48e;color:#7f4d39;height:36px;width:36px}.portal-heading{align-items:end;margin-bottom:29px}.portal-heading h1{font-size:29px;line-height:1.2;margin:7px 0 9px;letter-spacing:-.03em}.portal-heading h1 span{font-size:24px}.portal-heading p{margin:0}.portal-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 44px rgba(31,57,82,.05);padding:24px 26px}.portal-card h2{font-size:15px;margin:0}.card-heading a{color:#4d7caf;font-size:12px;text-decoration:none}.primary-button, .secondary-button{border:0;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;padding:10px 15px}.primary-button{background:var(--navy);color:#fff}.secondary-button{background:#f2f5f7;color:var(--ink)}.file-icon{align-items:center;background:#f3f6f8;border-radius:7px;color:#4d7caf;display:grid;height:30px;place-items:center;width:30px}.status-pill{background:#eff7f3;border-radius:20px;color:#4e9879;font-size:10px;padding:5px 9px;white-space:nowrap}.status-pill.attention{background:#fff5eb;color:#c8793d}.full-width{margin-top:8px;width:100%}@media(max-width:700px){.portal-heading{align-items:start;flex-direction:column;gap:16px}}
 .appointment-feedback{ display: block; color: #a94c4c; font-size: 11px; margin-top: 6px; }
 .muted-label{ color: #778078; font-size: 12px; }
 .card-heading{ display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
@@ -51,7 +51,7 @@ p{ color: var(--muted); line-height: 1.7; }
 .advisor-phase-panel{ grid-column: 5; margin: 0; min-width: max-content; }
 .advisor-phase-panel[open]{ grid-column: 2 / -1; margin-top: 2px; min-width: 0; }
 .advisor-phase-panel summary{ color: #4d7caf; cursor: pointer; font-size: 11px; font-weight: 700; list-style-position: outside; }
-.advisor-phase-list{ border-left: 2px solid #edf1f4; display: grid; gap: 6px; margin-top: 9px; padding-left: 12px; }
+.advisor-phase-list{ border-inline-start: 2px solid #edf1f4; display: grid; gap: 6px; margin-top: 9px; padding-inline-start: 12px; }
 .advisor-phase-item{ align-items: center; display: flex; gap: 12px; justify-content: space-between; padding: 7px 0; }
 .advisor-phase-item > span{ min-width: 0; }
 .advisor-phase-item strong, .advisor-phase-item small{ display: block; }
@@ -66,7 +66,7 @@ p{ color: var(--muted); line-height: 1.7; }
 .primary-button:disabled{ cursor: wait; opacity: .65; }
 @media(max-width:700px){.advisor-row{grid-template-columns:34px minmax(0,1fr) auto}.advisor-row>.journey-progress{grid-column:2}.advisor-row>.status-pill{grid-column:3}.advisor-phase-panel, .advisor-phase-panel[open]{grid-column:2 / -1}.advisor-phase-item{align-items:flex-start;flex-direction:column;gap:7px}.phase-select{max-width:100%;width:100%}}
 .phase-select{ border: 1px solid #d8e1db; border-radius: 8px; background: #fff; color: #25433a; font: inherit; font-size: 12px; padding: 7px 9px; }
-.advisor-actions small{ width: 100%; text-align: right; color: #778078; }
+.advisor-actions small{ width: 100%; text-align: end; color: #778078; }
 .upload-feedback{ color: #27705e; display: block; font-size: 11px; margin-top: 12px; }
 .review-note-input{ border: 1px solid #dce5df; border-radius: 6px; color: #42524b; font: inherit; font-size: 11px; min-width: 125px; padding: 6px 8px; }
 .empty-state{ color: #778078; font-size: 13px; margin: 8px 0 0; }
@@ -85,8 +85,8 @@ button, .primary-button, .secondary-button, .text-action, .slot-button, .selecte
 .student-guide{ grid-column: 2; grid-row: 2; min-width: 0; position: sticky; top: 22px; }
 .student-guide h2{ margin: 8px 0; }
 .student-guide > p{ color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
-.student-guide ol{ color: var(--ink); display: grid; gap: 12px; margin: 18px 0 20px; padding-left: 20px; }
-.student-guide li{ font-size: 12px; line-height: 1.45; padding-left: 3px; }
+.student-guide ol{ color: var(--ink); display: grid; gap: 12px; margin: 18px 0 20px; padding-inline-start: 20px; }
+.student-guide li{ font-size: 12px; line-height: 1.45; padding-inline-start: 3px; }
 .student-guide .secondary-button{ display: inline-block; }
 .advisor-view-layout{ align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(0, 7fr) minmax(250px, 3fr); }
 .advisor-view-main{ display: contents; }
@@ -95,8 +95,8 @@ button, .primary-button, .secondary-button, .text-action, .slot-button, .selecte
 .advisor-guide{ grid-column: 2; grid-row: 2; min-width: 0; position: sticky; top: 22px; }
 .advisor-guide h2{ margin: 8px 0; }
 .advisor-guide > p{ color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
-.advisor-guide ol{ color: var(--ink); display: grid; gap: 12px; margin: 18px 0 0; padding-left: 20px; }
-.advisor-guide li{ font-size: 12px; line-height: 1.45; padding-left: 3px; }
+.advisor-guide ol{ color: var(--ink); display: grid; gap: 12px; margin: 18px 0 0; padding-inline-start: 20px; }
+.advisor-guide li{ font-size: 12px; line-height: 1.45; padding-inline-start: 3px; }
 @media(max-width:950px){.student-view-layout, .advisor-view-layout{grid-template-columns:1fr}.student-view-main, .advisor-view-main{display:contents}.student-view-main > .portal-heading, .student-view-main > :not(.portal-heading), .advisor-view-main > .portal-heading, .advisor-view-main > :not(.portal-heading), .student-guide, .advisor-guide{grid-column:1}.student-guide, .advisor-guide{grid-row:auto;position:static}}
 .advisor-form label > span{ color: var(--ink); font-size: 11px; font-weight: 700; }
 .advisor-form select, .advisor-form input{ background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 12px; min-width: 0; padding: 10px 11px; width: 100%; }

@@ -2,12 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Icon, { type IconName } from "./portal-icon";
+import { useT } from "./i18n-provider";
 
 type SearchResult = { kind: "student" | "advisor" | "university" | "programme"; title: string; detail: string; href: string };
 const kindIcon: Record<SearchResult["kind"], IconName> = { student: "profile", advisor: "students", university: "destinations", programme: "graduation" };
-const kindLabel: Record<SearchResult["kind"], string> = { student: "Student", advisor: "Advisor", university: "University", programme: "Programme" };
+const kindLabel = { student: "Student", advisor: "Advisor", university: "University", programme: "Programme" } as const;
 
 export default function GlobalSearch({ placeholder }: { placeholder: string }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [open, setOpen] = useState(false);
@@ -53,7 +55,7 @@ export default function GlobalSearch({ placeholder }: { placeholder: string }) {
   const showPanel = open && query.trim().length >= 2;
 
   return <div className={`portal-search ${mobileOpen ? "is-mobile-open" : ""}`} ref={rootRef}>
-    <button className="portal-search-toggle icon-button" type="button" aria-label="Search" onClick={() => { setMobileOpen(true); window.setTimeout(() => inputRef.current?.focus(), 0); }}><Icon name="search" size={20} /></button>
+    <button className="portal-search-toggle icon-button" type="button" aria-label={t("Search")} onClick={() => { setMobileOpen(true); window.setTimeout(() => inputRef.current?.focus(), 0); }}><Icon name="search" size={20} /></button>
     <div className="portal-search-field">
       <Icon name="search" size={16} />
       <input
@@ -77,14 +79,14 @@ export default function GlobalSearch({ placeholder }: { placeholder: string }) {
         }}
       />
       <kbd className="portal-search-kbd" aria-hidden="true">Ctrl K</kbd>
-      <button className="portal-search-close icon-button" type="button" aria-label="Close search" onClick={() => { setMobileOpen(false); setOpen(false); }}><Icon name="close" size={18} /></button>
+      <button className="portal-search-close icon-button" type="button" aria-label={t("Close search")} onClick={() => { setMobileOpen(false); setOpen(false); }}><Icon name="close" size={18} /></button>
     </div>
-    {showPanel ? <div className="portal-search-panel" id={listId} role="listbox" aria-label="Search results">
+    {showPanel ? <div className="portal-search-panel" id={listId} role="listbox" aria-label={t("Search results")}>
       {results.length ? results.map((result, index) => <a id={`${listId}-${index}`} role="option" aria-selected={index === highlight} className={index === highlight ? "is-active" : ""} href={result.href} key={`${result.kind}-${result.href}`} onMouseEnter={() => setHighlight(index)}>
         <span className="portal-search-icon"><Icon name={kindIcon[result.kind]} size={16} /></span>
         <span className="portal-search-text"><strong>{result.title}</strong><small>{result.detail}</small></span>
-        <span className="chip chip-grey">{kindLabel[result.kind]}</span>
-      </a>) : <p className="portal-search-empty">{loading ? "Searching…" : "No matches. Try a city, region or programme name."}</p>}
+        <span className="chip chip-grey">{t(kindLabel[result.kind])}</span>
+      </a>) : <p className="portal-search-empty">{loading ? t("Searching…") : t("No matches. Try a city, region or programme name.")}</p>}
     </div> : null}
   </div>;
 }

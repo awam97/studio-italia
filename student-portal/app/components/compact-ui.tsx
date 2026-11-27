@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Icon, { type IconName } from "./portal-icon";
+import { useT } from "./i18n-provider";
 
 /**
  * Space-saving building blocks for the decluttered portal (Nov 2026):
@@ -11,6 +12,7 @@ import Icon, { type IconName } from "./portal-icon";
 
 /** A controlled dialog (a bottom sheet on phones). */
 export function Modal({ open, onClose, title, children, side = false, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: boolean; wide?: boolean }) {
+  const t = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -21,7 +23,7 @@ export function Modal({ open, onClose, title, children, side = false, wide = fal
   }, [open]);
   return <dialog ref={dialogRef} className={`${side ? "portal-side-dialog" : "portal-dialog"} compact-dialog${wide ? " compact-dialog-wide" : ""}`} aria-labelledby={titleId} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="portal-dialog-body">
-      <div className="portal-dialog-header"><h2 id={titleId}>{title}</h2><button className="icon-button" type="button" aria-label="Close" onClick={onClose}><Icon name="close" /></button></div>
+      <div className="portal-dialog-header"><h2 id={titleId}>{title}</h2><button className="icon-button" type="button" aria-label={t("Close")} onClick={onClose}><Icon name="close" /></button></div>
       {open ? children : null}
     </div>
   </dialog>;

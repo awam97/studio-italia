@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n-provider";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import Icon, { type IconName } from "./portal-icon";
 
@@ -38,6 +39,7 @@ export function useConfirm() {
 }
 
 export default function ConfirmProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,8 +121,8 @@ export default function ConfirmProvider({ children }: { children: ReactNode }) {
           {noteError ? <small className="confirm-note-error" role="alert">Add a note before you continue.</small> : null}
         </label> : null}
         <div className="confirm-actions">
-          <button className="secondary-button confirm-cancel" type="button" disabled={busy} onClick={cancel}>{pending.cancelLabel ?? "Cancel"}</button>
-          <button ref={confirmRef} className={tone === "danger" ? "danger-button" : "primary-button"} type="submit" disabled={busy}>{busy ? pending.busyLabel ?? "Working…" : pending.confirmLabel ?? "Confirm"}</button>
+          <button className="secondary-button confirm-cancel" type="button" disabled={busy} onClick={cancel}>{pending.cancelLabel ?? t("Cancel")}</button>
+          <button ref={confirmRef} className={tone === "danger" ? "danger-button" : "primary-button"} type="submit" disabled={busy}>{busy ? pending.busyLabel ?? t("Working…") : pending.confirmLabel ?? t("Confirm")}</button>
         </div>
       </form> : null}
     </dialog>

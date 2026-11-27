@@ -27,6 +27,7 @@ export function absoluteUrl(path = "/") {
 
 // Pages search engines may list. Everything else (sign-in, the portal, the API) stays out of the index.
 export const PUBLIC_PAGES = [
-  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/", changeFrequency: "weekly", priority: 1, languages: { en: "/", ar: "/ar" } },
+  { path: "/ar", changeFrequency: "weekly", priority: 0.9, languages: { en: "/", ar: "/ar" } },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ] as const;

@@ -46,7 +46,11 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+// Icons that point along the reading direction; app/rtl.css mirrors them on Arabic pages.
+const directional = new Set<IconName>(["chevronLeft", "chevronRight", "send", "signout"]);
+
 export default function Icon({ name, size = 18, className, strokeWidth = 1.8 }: { name: IconName; size?: number; className?: string; strokeWidth?: number }) {
   const dotted = name === "more" || name === "drag";
-  return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={dotted ? 3 : strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]} /></svg>;
+  const classes = directional.has(name) ? [className, "icon-directional"].filter(Boolean).join(" ") : className;
+  return <svg className={classes} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={dotted ? 3 : strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]} /></svg>;
 }
