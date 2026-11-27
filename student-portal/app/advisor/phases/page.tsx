@@ -15,7 +15,7 @@ export default async function AdvisorPhasesPage() {
     if (current) activeCounts[current.order] = (activeCounts[current.order] ?? 0) + 1;
   }
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Phases" counts={{ Students: activeStudents, Documents: workspace.pendingDocuments.length }}>
-    <div className="portal-heading"><div><h1>Phases and pricing</h1><p>The {phases.length} phases and prices that every new application starts with.</p></div></div>
+    <div className="portal-heading"><h1>Phases and pricing</h1></div>
     <div className="phase-management-layout"><PhaseTemplateEditor initial={phases} activeCounts={activeCounts} /></div>
   </PortalLayout>;
 }

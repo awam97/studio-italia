@@ -4,12 +4,6 @@ import { getAdvisorConversations, getAdvisorWorkspace, getLocalUser } from "../.
 import { formatEuro, greeting, initialsOf } from "../../lib/phase-display";
 import { requireSession } from "../../lib/session";
 
-const quickLinks: { label: string; href: string; icon: IconName }[] = [
-  { label: "New student", href: "/advisor/students?new=1", icon: "plus" },
-  { label: "Phases and pricing", href: "/advisor/phases", icon: "phases" },
-  { label: "Study destinations", href: "/advisor/destinations", icon: "destinations" },
-  { label: "Appointments", href: "/advisor/appointments", icon: "appointments" },
-];
 
 type Task = { key: string; icon: IconName; tone: "orange" | "blue" | "green" | "grey"; title: string; detail: string; action: string; href: string; sortAt: string };
 
@@ -62,25 +56,19 @@ export default async function AdvisorPage() {
   ];
   const nextCall = workspace.upcomingAppointments[0];
   const nextCallItem = nextCall ? findApplication(nextCall.applicationId) : undefined;
-  const todayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" }).format(new Date());
 
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Overview" counts={{ Students: activeStudentCount, Documents: workspace.pendingDocuments.length }}>
     <div className="portal-heading">
-      <div>
-        <span className="portal-date">{todayLabel}</span>
-        <h1>{greeting()}, {name.split(" ")[0]}</h1>
-        <p>{tasks.length ? `${tasks.length} thing${tasks.length === 1 ? "" : "s"} need${tasks.length === 1 ? "s" : ""} you today.` : "Nothing needs you right now."}</p>
-      </div>
-      <div className="page-actions"><a className="primary-button" href="/advisor/students?new=1"><Icon name="plus" size={16} />New student</a></div>
+      <h1>{greeting()}, {name.split(" ")[0]}</h1>
+      <a className="primary-button" href="/advisor/students?new=1"><Icon name="plus" size={16} /><span>New student</span></a>
     </div>
 
-    <div className="advisor-counter-grid">
-      {counters.map((counter) => <a className="portal-card advisor-counter" href={counter.href} key={counter.label}>
+    <nav className="stat-strip swipe-row" aria-label="At a glance">
+      {counters.map((counter) => <a className="stat-strip-item" href={counter.href} key={counter.label}>
         <strong>{counter.value}</strong>
         <small>{counter.label}</small>
-        <span>{counter.link}<Icon name="chevronRight" size={14} /></span>
       </a>)}
-    </div>
+    </nav>
 
     <div className="advisor-overview-layout">
       <section className="portal-card today-card" aria-labelledby="today-title">
@@ -101,12 +89,6 @@ export default async function AdvisorPage() {
             <span className="calendar-icon"><small>{new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "Europe/Rome" }).format(new Date(nextCall.startsAt))}</small><b>{new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "Europe/Rome" }).format(new Date(nextCall.startsAt))}</b></span>
             <p><strong>{nextCallItem?.student.name ?? "Consulting call"}</strong><small>{dayLabel(nextCall.startsAt)} · {timeLabel(nextCall.startsAt)} · 30 min</small></p>
           </div> : <p className="muted-line">No upcoming appointments.</p>}
-        </section>
-        <section className="portal-card side-card" aria-label="Quick access">
-          <h2>Quick access</h2>
-          <div className="advisor-quick-links">
-            {quickLinks.map((link) => <a className="advisor-quick-link" href={link.href} key={link.href}><Icon name={link.icon} size={18} /><strong>{link.label}</strong><Icon name="chevronRight" size={14} className="advisor-quick-arrow" /></a>)}
-          </div>
         </section>
       </aside>
     </div>

@@ -10,6 +10,7 @@ export default function DocumentReview({ documentId }: { documentId: string }) {
   const { showToast } = useToast();
   const [busy, setBusy] = useState(false);
   const [advisorNote, setAdvisorNote] = useState("");
+  const [rejecting, setRejecting] = useState(false);
 
   async function review(status: "APPROVED" | "REJECTED") {
     if (status === "REJECTED" && !advisorNote.trim()) { showToast("Add a note so the student knows what to change.", "info"); return; }
@@ -26,9 +27,14 @@ export default function DocumentReview({ documentId }: { documentId: string }) {
   }
 
   return <div className="review-actions">
-    <a className="secondary-button" href={`/api/documents/${documentId}/download`} target="_blank" rel="noreferrer"><Icon name="eye" size={16} />Open file</a>
-    <input className="review-note-input" type="text" aria-label="Note for the student" maxLength={1000} placeholder="Note for the student (needed to reject)" value={advisorNote} onChange={(event) => setAdvisorNote(event.target.value)} />
-    <button className="danger-button" type="button" disabled={busy} onClick={() => review("REJECTED")}>Reject</button>
-    <button className="primary-button" type="button" disabled={busy} onClick={() => review("APPROVED")}><Icon name="check" size={16} />Approve</button>
+    <a className="icon-button review-open" href={`/api/documents/${documentId}/download`} target="_blank" rel="noreferrer" aria-label="Open file" title="Open file"><Icon name="eye" size={18} /></a>
+    {rejecting ? <>
+      <input className="review-note-input" type="text" aria-label="What should the student change?" maxLength={1000} placeholder="What should the student change?" value={advisorNote} onChange={(event) => setAdvisorNote(event.target.value)} autoFocus />
+      <button className="secondary-button" type="button" disabled={busy} onClick={() => { setRejecting(false); setAdvisorNote(""); }}>Back</button>
+      <button className="danger-button" type="button" disabled={busy} onClick={() => review("REJECTED")}>Send back</button>
+    </> : <>
+      <button className="danger-button" type="button" disabled={busy} onClick={() => setRejecting(true)}>Reject</button>
+      <button className="primary-button" type="button" disabled={busy} onClick={() => review("APPROVED")}><Icon name="check" size={16} />Approve</button>
+    </>}
   </div>;
 }

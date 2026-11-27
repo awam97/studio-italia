@@ -13,7 +13,7 @@ export default async function AdvisorAppointmentsPage() {
     return { id: appointment.id, startsAt: appointment.startsAt, endsAt: appointment.endsAt, studentName: item?.student.name ?? "Student", applicationTitle: item?.application.title ?? "Application" };
   });
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Appointments" counts={{ Documents: workspace.pendingDocuments.length }}>
-    <div className="portal-heading"><div><h1>Consulting calendar</h1><p>30-minute calls booked by your students. Times in Europe/Rome.</p></div></div>
+    <div className="portal-heading"><h1>Calls{appointments.length ? <span className="heading-count">{appointments.length} booked</span> : null}</h1><span className="heading-meta">Times in Europe/Rome</span></div>
     <AdvisorCalendar appointments={appointments} />
   </PortalLayout>;
 }

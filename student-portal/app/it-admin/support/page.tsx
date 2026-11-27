@@ -11,7 +11,7 @@ export default async function ItAdminSupportPage({ searchParams }: { searchParam
   const user = await getLocalUser(session.userId);
   const name = user?.name ?? "IT Administrator";
   return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Support requests">
-    <div className="portal-heading"><div><h1>Support requests</h1><p>Receive and triage platform issues from students and advisors.</p></div></div>
+    <div className="portal-heading"><h1>Support requests</h1></div>
     <nav className="portal-tabs" aria-label="Request status">
       <a className={tab === "open" ? "active" : ""} aria-current={tab === "open" ? "page" : undefined} href="/it-admin/support">Open<span className="count">0</span></a>
       <a className={tab === "closed" ? "active" : ""} aria-current={tab === "closed" ? "page" : undefined} href="/it-admin/support?tab=closed">Closed<span className="count">0</span></a>

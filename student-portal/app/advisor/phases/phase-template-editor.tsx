@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "../../components/toast-provider";
+import InfoTip from "../../components/info-tip";
 import Icon from "../../components/portal-icon";
 
 type Phase = { id: string; order: number; name: string; priceCents: number; isActive: boolean };
@@ -78,7 +79,7 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
   return <>
     <section className="portal-card phase-editor-card">
       <div className="card-heading">
-        <div><h2>Your template</h2><p className="phase-editor-subtitle">New applications will copy this template.</p></div>
+        <h2 className="heading-with-tip">Template<InfoTip label="How phases work"><p>New applications will copy this template. Existing applications keep their current history.</p><p>Drag or use the arrows to reorder. A phase at €0 can&apos;t be paid online, so move the student forward on the Students board.</p></InfoTip></h2>
         <button className="secondary-button" type="button" onClick={add} disabled={busy || drafts.length >= 20}><Icon name="plus" size={16} />Add phase</button>
       </div>
       <div className="phase-editor-head" aria-hidden="true"><span /><span>#</span><span>Name</span><span>Price (EUR)</span><span>State</span><span /></div>
@@ -86,7 +87,7 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
         {drafts.map((draft, index) => {
           const cents = toCents(draft.price);
           const active = activeCounts[index + 1] ?? 0;
-          const note = draft.isNew ? "Not saved yet" : !draft.isActive ? "Archived · hidden from new applications" : cents === 0 ? "Not priced · moved forward by hand" : active ? `${plural(active, "active application")}` : "";
+          const note = draft.isNew ? "Not saved yet" : !draft.isActive ? "Archived · hidden from new applications" : active ? `${plural(active, "active application")}` : "";
           return <li className={`phase-editor-row${draft.isActive ? "" : " is-archived"}${dragId === draft.id ? " is-dragging" : ""}`} key={draft.id}
             draggable={!busy}
             onDragStart={(event) => { setDragId(draft.id); event.dataTransfer.effectAllowed = "move"; }}
@@ -96,10 +97,7 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
             <span className="phase-editor-order">{index + 1}</span>
             <label className="phase-editor-name"><span className="sr-only">Name of phase {index + 1}</span><input type="text" value={draft.name} maxLength={80} disabled={busy} onChange={(event) => update(draft.id, { name: event.target.value })} />{note ? <small>{note}</small> : null}</label>
             <label className="phase-editor-price"><span className="sr-only">Price (EUR) for {draft.name}</span><em aria-hidden="true">€</em><input type="text" inputMode="decimal" value={draft.price} disabled={busy} onChange={(event) => update(draft.id, { price: event.target.value })} onBlur={() => { const value = toCents(draft.price); if (Number.isFinite(value) && value >= 0) update(draft.id, { price: (value / 100).toFixed(2) }); }} /></label>
-            <div className="segmented phase-state" role="radiogroup" aria-label={`State of ${draft.name}`}>
-              <button type="button" role="radio" aria-checked={draft.isActive} className={draft.isActive ? "active" : ""} disabled={busy} onClick={() => update(draft.id, { isActive: true })}>Active</button>
-              <button type="button" role="radio" aria-checked={!draft.isActive} className={!draft.isActive ? "active" : ""} disabled={busy} onClick={() => update(draft.id, { isActive: false })}>Archived</button>
-            </div>
+            <button type="button" role="switch" className="phase-state-switch" aria-checked={draft.isActive} aria-label={`${draft.name} active`} disabled={busy} onClick={() => update(draft.id, { isActive: !draft.isActive })}><i aria-hidden="true" /><span>{draft.isActive ? "Active" : "Archived"}</span></button>
             <div className="phase-row-tools">
               <button className="icon-button" type="button" aria-label={`Move ${draft.name} up`} disabled={busy || index === 0} onClick={() => move(index, index - 1)}><Icon name="chevronDown" size={16} className="flip" /></button>
               <button className="icon-button" type="button" aria-label={`Move ${draft.name} down`} disabled={busy || index === drafts.length - 1} onClick={() => move(index, index + 1)}><Icon name="chevronDown" size={16} /></button>
@@ -108,7 +106,6 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
           </li>;
         })}
       </ol>
-      <p className="phase-editor-rules">Drag or use the arrows to reorder. Existing applications keep their current history. A phase at €0 can&apos;t be paid online, so move the student forward on the Students board.</p>
     </section>
     {changes.count ? <div className="save-bar" role="region" aria-label="Unsaved changes">
       <p><strong>{plural(changes.count, "unsaved change")}</strong><span>{changes.summary}</span></p>

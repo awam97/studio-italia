@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "../../components/portal-icon";
 import { useToast } from "../../components/toast-provider";
 import DocumentUploadForm from "./upload-form";
+import { Modal } from "../../components/compact-ui";
 
 type DocumentItem = { id: string; name: string; status: string; advisorNote?: string; canDelete: boolean };
 type Filter = "ALL" | "TODO" | "REVIEW" | "APPROVED";
@@ -25,7 +26,7 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const requests = documents.filter((document) => document.status === "REQUIRED").map((document) => ({ id: document.id, name: document.name }));
   const [requestId, setRequestId] = useState(requests[0]?.id ?? "");
-  const uploadRef = useRef<HTMLElement>(null);
+  const [uploading, setUploading] = useState(false);
   const remaining = useMemo(() => documents.filter((document) => !deletedIds.includes(document.id)), [documents, deletedIds]);
   const counts = {
     ALL: remaining.length,
@@ -37,7 +38,7 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
 
   function startUpload(id: string) {
     setRequestId(id);
-    uploadRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setUploading(true);
   }
 
   async function removeDocument(document: DocumentItem) {
@@ -60,10 +61,13 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
   const tabs: Array<[Filter, string]> = [["ALL", "All"], ["TODO", "To do"], ["REVIEW", "In review"], ["APPROVED", "Approved"]];
 
   return <>
-    <div className="portal-tabs" role="tablist" aria-label="Filter documents">
-      {tabs.map(([value, label]) => <button type="button" role="tab" aria-selected={filter === value} key={value} onClick={() => setFilter(value)}>{label}<span className="count">{counts[value]}</span></button>)}
+    <div className="tabs-toolbar">
+      <div className="portal-tabs" role="tablist" aria-label="Filter documents">
+        {tabs.map(([value, label]) => <button type="button" role="tab" aria-selected={filter === value} key={value} onClick={() => setFilter(value)}>{label}{counts[value] ? <span className="count">{counts[value]}</span> : null}</button>)}
+      </div>
+      <button className="primary-button" type="button" onClick={() => startUpload(requests[0]?.id ?? "")}><Icon name="upload" size={16} />Upload</button>
     </div>
-    <div className="documents-layout">
+    <div className="documents-layout is-single">
       <section className="portal-card checklist-card" aria-label="Document checklist">
         {filtered.length ? filtered.map((document) => {
           const meta = statusMeta[document.status] ?? statusMeta.PENDING_REVIEW;
@@ -72,7 +76,7 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
             <div className="checklist-text">
               <div className="checklist-title"><strong>{document.name}</strong><span className={`chip chip-${meta.tone}`}>{meta.label}</span></div>
               {document.status === "REJECTED" && document.advisorNote ? <p className="checklist-note"><strong>{advisorName}:</strong> {document.advisorNote}</p>
-                : <small>{document.status === "REQUIRED" ? document.advisorNote ? `Requested by your advisor · ${document.advisorNote}` : "Requested by your advisor · PDF, JPG or PNG" : document.status === "PENDING_REVIEW" ? "Uploaded · waiting for your advisor" : document.status === "REJECTED" ? "Your advisor asked for a new file" : "Approved by your advisor"}</small>}
+                : document.status === "REQUIRED" && document.advisorNote ? <small>{document.advisorNote}</small> : null}
             </div>
             <div className="checklist-actions">
               {document.status === "REQUIRED" ? <button className="primary-button" type="button" onClick={() => startUpload(document.id)}><Icon name="upload" size={16} />Upload</button> : null}
@@ -82,10 +86,9 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
           </div>;
         }) : <div className="empty-pattern"><span className="empty-pattern-icon"><Icon name="documents" size={22} /></span><strong>{remaining.length ? "Nothing in this list" : "Nothing requested yet"}</strong><p>{remaining.length ? "Try another tab." : "Your advisor will notify you when a document is needed."}</p></div>}
       </section>
-      <aside id="upload" className="portal-card upload-card" ref={uploadRef}>
-        <h2>Upload a document</h2>
-        <DocumentUploadForm applicationId={applicationId} requests={requests} requestId={requestId} onRequestChange={setRequestId} />
-      </aside>
+      <Modal open={uploading} onClose={() => setUploading(false)} title="Upload a document">
+        <DocumentUploadForm applicationId={applicationId} requests={requests} requestId={requestId} onRequestChange={setRequestId} onUploaded={() => setUploading(false)} />
+      </Modal>
     </div>
   </>;
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../../components/toast-provider";
+import InfoTip from "../../components/info-tip";
 import Icon from "../../components/portal-icon";
 import { formatEuro, paymentStatusChip } from "../../../lib/phase-display";
 
@@ -74,7 +75,7 @@ export default function PaymentManager({ application }: { application: Applicati
   ];
 
   return <section className="portal-card advisor-payment-card">
-    <div className="card-heading"><div><h2>{application.studentName}</h2><p className="phase-editor-subtitle">{application.title} · payment history</p></div></div>
+    <div className="card-heading"><h2 className="heading-with-tip">{application.studentName}<InfoTip label="About payment records"><p>Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.</p></InfoTip></h2></div>
     <ul className="advisor-payment-list">
       {rows.map(({ key, name, payment, phase }) => {
         const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : { label: phase?.status === "COMPLETED" ? "Included" : "Not due", tone: "grey" as const };
@@ -89,7 +90,7 @@ export default function PaymentManager({ application }: { application: Applicati
               {payment?.canManage && !isEditing ? confirmDeleteId === payment.id
                 ? <><span className="muted-label">Delete this record?</span><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => setConfirmDeleteId(null)}>Keep</button><button className="danger-button" type="button" disabled={busyId !== null} onClick={() => remove(payment)}>{busyId === payment.id ? "Deleting…" : "Delete"}</button></>
                 : <><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}><Icon name="edit" size={14} />Edit</button><button className="icon-button danger" type="button" aria-label={`Delete unpaid record for ${name}`} disabled={busyId !== null} onClick={() => { setEditingId(null); setConfirmDeleteId(payment.id); }}><Icon name="trash" size={16} /></button></>
-                : payment && !isEditing ? <span className="muted-label"><Icon name="lock" size={14} />Read only</span> : null}
+                : payment && !isEditing ? <span className="muted-label" title="Read only"><Icon name="lock" size={14} /><span className="sr-only">Read only</span></span> : null}
             </div>
           </div>
           {isEditing ? <div className="advisor-payment-editor">
@@ -101,6 +102,5 @@ export default function PaymentManager({ application }: { application: Applicati
       })}
     </ul>
     {!rows.length ? <p className="muted-line">This application has no phases or payments yet.</p> : null}
-    <p className="advisor-payment-rule">Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.</p>
   </section>;
 }

@@ -58,15 +58,15 @@ for (const path of ["/student", "/student/applications", "/student/applications/
 }
 const studentDocumentsPage = await request("/student/documents", { headers: { cookie: studentCookie } });
 const studentDocumentsHtml = await studentDocumentsPage.text();
-assert(studentDocumentsHtml.includes("Upload a document") && studentDocumentsHtml.includes("Click here to choose a file") && studentDocumentsHtml.includes("portal-toast-region"), "document upload or toast UI is missing");
+assert(studentDocumentsHtml.includes(">Upload<") && studentDocumentsHtml.includes("tabs-toolbar") && studentDocumentsHtml.includes("portal-toast-region"), "document upload or toast UI is missing");
 assert(!/Proof of funds|Bank statement/i.test(studentDocumentsHtml), "legacy proof-of-funds requirement is still shown");
 const studentApplicationShellPage = await request("/student", { headers: { cookie: studentCookie } });
 const studentApplicationShellHtml = await studentApplicationShellPage.text();
 assert(studentApplicationShellHtml.includes("portal-sidebar-application-menu") && studentApplicationShellHtml.includes("Choose application"), "student application switcher is missing from the sidebar");
-assert(studentApplicationShellHtml.includes("application-details-card") && studentApplicationShellHtml.includes("Study destination") && studentApplicationShellHtml.includes("University of Bologna"), "student application details are missing from the dashboard");
+assert(studentApplicationShellHtml.includes("destination-strip") && studentApplicationShellHtml.includes("Edit study destination") && studentApplicationShellHtml.includes("University of Bologna"), "student application details are missing from the dashboard");
 assert(studentApplicationShellHtml.includes("support-avatar") && studentApplicationShellHtml.includes("user-avatar"), "student support team is missing the advisor avatar");
 const studentApplicationsPage = await request("/student/applications", { headers: { cookie: studentCookie } });
-assert((await studentApplicationsPage.text()).includes("Start an application"), "student application list is missing its create action");
+assert((await studentApplicationsPage.text()).includes("New application"), "student application list is missing its create action");
 const studentApplicationFormPage = await request("/student/applications/new", { headers: { cookie: studentCookie } });
 const studentApplicationFormHtml = await studentApplicationFormPage.text();
 assert(studentApplicationFormHtml.includes("application-details-form") && studentApplicationFormHtml.includes("new-application-universities") && studentApplicationFormHtml.includes("Type of study"), "student application form is missing study fields");
@@ -78,10 +78,10 @@ const studentStandardPhaseEdit = await request("/api/advisor/standard-phases/1",
 assert(studentStandardPhaseEdit.status === 307 || studentStandardPhaseEdit.status === 401, "student changed standard phase pricing");
 const studentAppointmentsPage = await request("/student/appointments", { headers: { cookie: studentCookie } });
 const studentAppointmentsHtml = await studentAppointmentsPage.text();
-assert(studentAppointmentsHtml.includes("Next month") && studentAppointmentsHtml.includes("30-minute slots") && studentAppointmentsHtml.includes("09:00") && studentAppointmentsHtml.includes("17:30"), "appointment calendar is missing month pagination or the full 30-minute schedule");
+assert(studentAppointmentsHtml.includes("Book a call") && studentAppointmentsHtml.includes("aria-haspopup=\"dialog\""), "appointment page is missing the Book a call dialog");
 const studentProfilePage = await request("/profile", { headers: { cookie: studentCookie } });
 const studentProfileHtml = await studentProfilePage.text();
-assert(studentProfileHtml.includes("profile-photo-form") && studentProfileHtml.includes("profile-settings-form") && studentProfileHtml.includes("Date of birth") && studentProfileHtml.includes("Change password"), "profile page is missing account fields");
+assert(studentProfileHtml.includes("profile-photo-form") && studentProfileHtml.includes("profile-settings-form") && studentProfileHtml.includes("Date of birth") && studentProfileHtml.includes(">Password<"), "profile page is missing account fields");
 const invalidProfile = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "A", dateOfBirth: "", city: "", phone: "" }) });
 assert(invalidProfile.status === 400, "invalid profile data was accepted");
 const wrongPasswordChange = await request("/api/profile", { method: "PATCH", headers: { cookie: studentCookie, "content-type": "application/json" }, body: JSON.stringify({ name: "Amina Mohammed", dateOfBirth: "", city: "", phone: "", currentPassword: "wrong-password", newPassword: "new-password-123", confirmPassword: "new-password-123" }) });
@@ -170,7 +170,7 @@ const advisorPage = await request("/advisor", { headers: { cookie: advisorCookie
 assert(advisorPage.status === 200, "advisor page failed");
 const advisorOverviewHtml = await advisorPage.text();
 assert(advisorOverviewHtml.includes("portal-tabbar") && advisorOverviewHtml.includes("portal-search"), "portal shell is missing the mobile tab bar or top search");
-assert(advisorOverviewHtml.includes("advisor-quick-link") && !advisorOverviewHtml.includes("Workspace features"), "advisor quick access is missing the icon grid");
+assert(advisorOverviewHtml.includes("stat-strip") && !advisorOverviewHtml.includes("Workspace features"), "advisor overview is missing the stat strip");
 for (const path of ["/advisor", "/advisor/students", "/advisor/phases", "/advisor/payments", "/advisor/documents", "/advisor/appointments", "/advisor/messages", "/advisor/activity", "/notifications", "/profile"]) {
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);

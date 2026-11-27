@@ -14,11 +14,11 @@ export default async function ProfilePage() {
   const initials = initialsOf(name);
 
   return <PortalLayout role={role} name={name} initials={initials} active="Profile">
-    <div className="portal-heading"><div><h1>Your profile</h1><p>Your details and password.</p></div></div>
+    <div className="portal-heading"><h1>Your profile</h1></div>
     <div className="profile-layout">
       <section className="portal-card profile-identity">
         <ProfilePhotoForm initials={initials} name={name} hasPhoto={Boolean(user?.avatarStorageKey)} />
-        <div><h2>{name}</h2><span className="chip chip-blue">{roleLabel}</span><p className="field-hint">Click the photo to upload a new one (JPG or PNG).</p></div>
+        <div><h2>{name}</h2><span className="chip chip-blue">{roleLabel}</span></div>
       </section>
       <ProfileDetailsForm profile={{ name, email: user?.email ?? "Not available", dateOfBirth: user?.dateOfBirth, city: user?.city, phone: user?.phone }} />
     </div>

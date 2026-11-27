@@ -11,7 +11,7 @@ export default async function NotificationsPage() {
   const name = user?.name ?? "User";
   const role = session.role === "student" ? "student" : session.role === "it_admin" ? "it_admin" : "advisor";
   return <PortalLayout role={role} name={name} initials={initialsOf(name)} active="Notifications">
-    <div className="portal-heading"><div><h1>Notifications</h1><p>Updates about applications, documents, calls and payments.</p></div></div>
+    <div className="portal-heading"><h1>Notifications</h1></div>
     {notifications.length ? <NotificationList role={role} initialNotifications={notifications.map(({ id, title, message, read, relatedType, createdAt }) => ({ id, title, message, read, relatedType, createdAt }))} /> : <EmptyStateCard icon="bell" title="No notifications yet" description="Updates about applications, documents, appointments and payments will appear here." />}
   </PortalLayout>;
 }

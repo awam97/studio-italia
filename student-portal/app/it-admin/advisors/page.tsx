@@ -14,7 +14,7 @@ export default async function ItAdminAdvisorsPage() {
   const [user, advisors] = await Promise.all([getLocalUser(session.userId), getItAdminAdvisors()]);
   const name = user?.name ?? "IT Administrator";
   return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Advisors">
-    <div className="portal-heading"><div><h1>Advisors</h1><p>{advisors.length} advisor account{advisors.length === 1 ? "" : "s"}.</p></div><div className="page-actions"><AdvisorForm /></div></div>
+    <div className="portal-heading"><h1>Advisors</h1><div className="page-actions"><AdvisorForm /></div></div>
     {advisors.length ? <section className="portal-card table-card">
       <table className="data-table admin-advisor-table">
         <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Students</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>

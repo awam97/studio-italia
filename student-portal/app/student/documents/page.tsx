@@ -16,7 +16,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   const advisorName = overview?.advisor?.name ?? "Your advisor";
   const done = documents.filter((document) => document.status === "APPROVED" || document.status === "PENDING_REVIEW").length;
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Documents" counts={{ Documents: actionNeeded }} applications={overview?.applications} applicationId={overview?.application?.id}>
-    <div className="portal-heading"><div><h1>Documents</h1><p>{documents.length ? `${done} of ${documents.length} requested documents done.` : "Upload clear, current files. Your advisor reviews each one."}</p></div></div>
+    <div className="portal-heading"><h1>Documents{documents.length ? <span className="heading-count">{done} of {documents.length} done</span> : null}</h1></div>
     {overview?.application ? <DocumentList applicationId={overview.application.id} advisorName={advisorName} documents={documents.map((document) => ({ id: document.id, name: document.name, status: document.status, advisorNote: document.advisorNote ?? undefined, canDelete: document.uploadedById === session.userId && (document.status === "PENDING_REVIEW" || document.status === "REJECTED") }))} />
       : <EmptyStateCard icon="documents" title="You have no application yet" description="Start an application first, then upload the documents your advisor asks for." actionHref="/student/applications/new" actionLabel="Start an application" />}
   </PortalLayout>;

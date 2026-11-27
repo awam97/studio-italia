@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { regions, type StudyRegion } from "./study-destinations";
 import { ITALIAN_UNIVERSITIES, universitySlug } from "../../lib/italian-universities";
 import Icon from "./portal-icon";
+import InfoTip from "./info-tip";
 import { ITALY_MAP_HEIGHT, ITALY_MAP_WIDTH, ITALY_REGION_PATHS, projectToMap } from "../../lib/italy-map-data";
 
 const pins = regions.map((region) => ({ region, ...projectToMap(region.lat, region.lng) }));
@@ -23,7 +24,7 @@ export default function InteractiveStudyDestinations({ advisor = false, summarie
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | "PUBLIC" | "PRIVATE" | "ONLINE">("ALL");
-  const [showAllRegions, setShowAllRegions] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const regionIds = Object.keys(ITALY_REGION_PATHS);
   const select = (id: string) => { const region = regions.find((item) => item.id === id); if (region) setSelected(region); };
   const hoverRegion = (id: string | null) => {
@@ -50,8 +51,8 @@ export default function InteractiveStudyDestinations({ advisor = false, summarie
       <div className="filter-chips" role="group" aria-label="University type">{(["ALL", "PUBLIC", "PRIVATE", "ONLINE"] as const).map((type) => <button type="button" key={type} className={typeFilter === type ? "active" : ""} aria-pressed={typeFilter === type} onClick={() => setTypeFilter(type)}>{type === "ALL" ? "All" : type === "PUBLIC" ? "Public" : type === "PRIVATE" ? "Private" : "Online"}</button>)}</div>
     </div>
     <div className="destinations-workspace">
-      <section className="portal-card destinations-map-card">
-        <div className="card-heading"><h2>Choose a region</h2><span className="chip chip-green">{ITALIAN_UNIVERSITIES.filter((university) => typeOk(university.type)).length} universities</span></div>
+      <section className={`portal-card destinations-map-card ${showMap ? "map-open" : ""}`}>
+        <div className="card-heading"><h2>Regions</h2><button type="button" className="text-button show-mobile-inline" aria-expanded={showMap} onClick={() => setShowMap((value) => !value)}>{showMap ? "Hide map" : "Show map"}</button></div>
         <div className="italy-map interactive-italy-map" style={{ aspectRatio: `${ITALY_MAP_WIDTH} / ${ITALY_MAP_HEIGHT}` }}>
           <svg viewBox={`0 0 ${ITALY_MAP_WIDTH} ${ITALY_MAP_HEIGHT}`} role="group" aria-label="Interactive map of Italy by region" onMouseLeave={() => hoverRegion(null)}>
             <g className="italy-regions">{regionIds.map((id) => <path key={id} d={ITALY_REGION_PATHS[id]} className={`italy-region ${selected.id === id ? "active" : ""} ${hovered === id ? "hovered" : ""}`} onMouseEnter={() => hoverRegion(id)} onClick={() => select(id)} />)}</g>
@@ -60,20 +61,17 @@ export default function InteractiveStudyDestinations({ advisor = false, summarie
           </svg>
           {tooltip && <div className="italy-map-tooltip" style={{ left: `${(tooltip.x / ITALY_MAP_WIDTH) * 100}%`, top: `${(tooltip.y / ITALY_MAP_HEIGHT) * 100}%` }}><strong>{tooltip.title}</strong><span>{tooltip.detail}</span></div>}
         </div>
-        <div className={`region-list ${showAllRegions ? "is-expanded" : ""}`} aria-label="Italian regions">{[...regions].sort((a, b) => b.universities.length - a.universities.length).map((region) => <button className={selected.id === region.id ? "active" : ""} type="button" key={region.id} onClick={() => { setSelected(region); setQuery(""); }} onMouseEnter={() => hoverRegion(region.id)} onMouseLeave={() => hoverRegion(null)}><span>{region.name}</span><b>{regionCount(region)}</b></button>)}</div>
-        <button type="button" className="text-link region-list-toggle" onClick={() => setShowAllRegions((value) => !value)}>{showAllRegions ? "Show fewer regions" : `Show all ${regions.length} regions`}</button>
+        <div className="region-chips swipe-row" aria-label="Italian regions">{[...regions].sort((a, b) => b.universities.length - a.universities.length).map((region) => <button className={selected.id === region.id ? "active" : ""} type="button" key={region.id} onClick={() => { setSelected(region); setQuery(""); }} onMouseEnter={() => hoverRegion(region.id)} onMouseLeave={() => hoverRegion(null)}><span>{region.name}</span><b>{regionCount(region)}</b></button>)}</div>
       </section>
       {query.trim() ? <section className="portal-card destination-detail" aria-live="polite">
         <div className="destination-detail-head"><div><span className="eyebrow">Search</span><h2>{filteredMatches.length} {filteredMatches.length === 1 ? "match" : "matches"} for “{query.trim()}”</h2></div><button type="button" className="secondary-button" onClick={() => setQuery("")}>Clear</button></div>
         <div className="destination-list">{filteredMatches.length ? filteredMatches.map((university) => { const region = regions.find((item) => item.murName === university.region)!; return <Link className="destination-university" key={university.name} href={profileHref(university.name)}><div><strong>{university.name}</strong><small>{university.city} · {region.name} · {programmeLabel(summaries[university.name])}</small></div>{typeChip(university.type)}<Icon name="chevronRight" size={16} /></Link>; }) : <p className="muted-line">No universities match. Try a city or region, or change the filter.</p>}</div>
       </section> : <section className="portal-card destination-detail">
         <div className="destination-detail-head">
-          <div><span className="eyebrow">{selected.city} · {selected.name}</span><h2>{selected.name}</h2><p className="muted-line small">{universityCount(visibleCount)} in {visibleCities.length} {visibleCities.length === 1 ? "city" : "cities"}</p></div>
-          <div className="scholarship-box"><small>Scholarship authority</small><strong>{selected.scholarship}</strong><a href="https://www.universitaly.it/it/borse-studio/enti-diritto-studio" target="_blank" rel="noreferrer">Official scholarship information <Icon name="external" size={12} /></a></div>
+          <h2>{selected.name}<span className="heading-count">{visibleCount}</span></h2>
+          <span className="scholarship-inline">Scholarships: <strong>{selected.scholarship}</strong><InfoTip label="About scholarships and sources" align="right"><p>{selected.note} <a href="https://www.universitaly.it/it/borse-studio/enti-diritto-studio" target="_blank" rel="noreferrer">Official scholarship information</a></p><p>University list: MUR, <a href="https://ustat.mur.gov.it/dati/didattica/italia/atenei" target="_blank" rel="noreferrer">USTAT “tutti gli atenei”</a>. Online universities are shown at their legal seat but teach across Italy.</p></InfoTip></span>
         </div>
-        {visibleCities.length > 1 ? <div className="city-chips">{visibleCities.map((city) => <a className="chip chip-grey" href={`#city-${universitySlug(city.name)}`} key={city.name}>{city.name} {city.universities.length}</a>)}</div> : null}
-        <div className="destination-list">{visibleCities.length ? visibleCities.map((city) => <div className="destination-city" id={`city-${universitySlug(city.name)}`} key={city.name}><h3>{city.name} <span className="chip chip-grey">{city.universities.length}</span></h3>{city.universities.map((university) => <Link className="destination-university" key={university.name} href={profileHref(university.name)}><div><strong>{university.name}</strong><small>{programmeLabel(summaries[university.name])}</small></div>{typeChip(university.type)}<Icon name="chevronRight" size={16} /></Link>)}</div>) : <p className="muted-line">No universities of this type in {selected.name}.</p>}</div>
-        <p className="destinations-source">{selected.note} University list: MUR, <a href="https://ustat.mur.gov.it/dati/didattica/italia/atenei" target="_blank" rel="noreferrer">USTAT “tutti gli atenei”</a>. Online universities are shown at their legal seat but teach across Italy.</p>
+        <div className="destination-list">{visibleCities.length ? visibleCities.map((city, index) => <details className="destination-city disclosure-plain" id={`city-${universitySlug(city.name)}`} key={`${selected.id}-${city.name}`} open={index === 0 || visibleCities.length <= 2}><summary><h3>{city.name} <span className="chip chip-grey">{city.universities.length}</span></h3></summary>{city.universities.map((university) => <Link className="destination-university" key={university.name} href={profileHref(university.name)}><div><strong>{university.name}</strong><small>{programmeLabel(summaries[university.name])}</small></div>{typeChip(university.type)}<Icon name="chevronRight" size={16} /></Link>)}</details>) : <p className="muted-line">No universities of this type in {selected.name}.</p>}</div>
       </section>}
     </div>
   </div>;

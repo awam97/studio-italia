@@ -19,12 +19,9 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
   const appHref = (path: string) => application ? `${path}?applicationId=${encodeURIComponent(application.id)}` : path;
 
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="My journey" applications={overview?.applications} applicationId={application?.id}>
-    <div className="portal-heading"><div><h1>My journey</h1><p>{application ? `${application.title}${application.university ? ` · ${application.university}` : ""}` : "Everything you need to study in Italy, in one clear path."}</p></div></div>
+    <div className="portal-heading"><h1>My journey{application && phases.length ? <span className="heading-count">{completed} of {phases.length} · {progress}%</span> : null}</h1></div>
     {application && phases.length ? <>
-      <section className="portal-card journey-progress-card">
-        <div className="journey-progress-heading"><strong>{application.title}</strong><span><strong>{completed} of {phases.length}</strong> phases complete · {progress}%</span></div>
-        <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Journey progress"><i style={{ width: `${progress}%` }} /></div>
-      </section>
+      <div className="progress-bar journey-heading-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Journey progress"><i style={{ width: `${progress}%` }} /></div>
       <ol className="journey-timeline">
         {phases.map((phase, index) => {
           const isCompleted = phase.status === "COMPLETED";
@@ -37,7 +34,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
             <div className="portal-card journey-step-card">
               <div className="journey-step-text">
                 <div className="journey-step-title"><strong>{phase.name}</strong><span className={`chip ${isCompleted ? "chip-green" : isCurrent ? "chip-orange" : "chip-grey"}`}>{isCompleted ? "Completed" : isCurrent ? "In progress" : "Locked"}</span></div>
-                <small>{isCompleted ? "Completed with your advisor." : isCurrent ? payment === "unpaid" ? "Pay for this phase so your advisor can start." : payment === "processing" ? "Your payment is being confirmed." : documentsToDo ? `${documentsToDo} document${documentsToDo === 1 ? "" : "s"} to upload.` : "Your advisor is working on this phase." : `Unlocks when ${previous?.name ?? "the previous phase"} is complete.`}</small>
+                {isCompleted ? null : <small>{isCurrent ? payment === "unpaid" ? "Pay for this phase so your advisor can start." : payment === "processing" ? "Your payment is being confirmed." : documentsToDo ? `${documentsToDo} document${documentsToDo === 1 ? "" : "s"} to upload.` : "Your advisor is working on this phase." : `Unlocks after ${previous?.name ?? "the previous phase"}.`}</small>}
               </div>
               <span className="journey-step-price">{phasePriceLine(phase, paymentData.payments)}</span>
               {action ? <a className={payment === "unpaid" ? "accent-button" : "primary-button"} href={action.href}>{action.label}</a> : null}

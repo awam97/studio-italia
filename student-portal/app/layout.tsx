@@ -4,6 +4,7 @@ import ToastProvider from "./components/toast-provider";
 import "./globals.css";
 import "./design.css";
 import "./pages.css";
+import "./calm.css";
 
 const poppins = Poppins({
   subsets: ["latin"],

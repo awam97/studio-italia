@@ -1,3 +1,4 @@
+import InfoTip from "../../components/info-tip";
 import PortalLayout from "../../components/portal-layout";
 import { getLocalUser } from "../../../lib/local-repository";
 import { initialsOf } from "../../../lib/phase-display";
@@ -15,16 +16,15 @@ export default async function ItAdminSettingsPage({ searchParams }: { searchPara
   const name = user?.name ?? "IT Administrator";
   const publicSmtp = toPublicSmtpSettings(smtp);
   return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Settings">
-    <div className="portal-heading"><div><h1>Settings</h1><p>Settings that apply across the student and advisor portal.</p></div></div>
-    <div className="settings-layout">
-      <nav className="settings-nav" aria-label="Settings sections">
+    <div className="portal-heading"><h1>Settings</h1></div>
+    <div className="settings-layout is-tabbed">
+      <nav className="portal-tabs" aria-label="Settings sections">
         <a className={tab === "general" ? "active" : ""} aria-current={tab === "general" ? "page" : undefined} href="/it-admin/settings">General</a>
         <a className={tab === "email" ? "active" : ""} aria-current={tab === "email" ? "page" : undefined} href="/it-admin/settings?tab=email">Outgoing email{publicSmtp.configured ? null : <i className="messages-unread-dot" aria-label="Not configured" />}</a>
       </nav>
       <div className="settings-content">
         {tab === "general" ? <section className="portal-card">
-          <h2>General</h2>
-          <p className="muted-line">These values come from the deployment configuration and can&apos;t be changed here yet.</p>
+          <h2 className="heading-with-tip">General<InfoTip label="Why these are read only"><p>These values come from the deployment configuration and can&apos;t be changed here yet.</p></InfoTip></h2>
           <div className="form-grid">
             <label>Portal name<input type="text" value="Studio in Italia" readOnly disabled /></label>
             <label>Support email<input type="email" value="support@studio-italia.local" readOnly disabled /></label>

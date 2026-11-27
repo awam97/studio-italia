@@ -65,7 +65,7 @@ export default async function AdvisorActivityPage({ searchParams }: { searchPara
   const applicationOf = (entry: ActivityEntry) => workspace.students.find((item) => item.student.id === entry.actorId)?.application.title;
 
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Activity" counts={{ Documents: workspace.pendingDocuments.length }}>
-    <div className="portal-heading"><div><h1>Recent activity</h1><p>What happened on your students&apos; applications.</p></div></div>
+    <div className="portal-heading"><h1>Recent activity</h1></div>
     <ActivityFilters students={students} student={student} type={type} types={types.map(({ value, label }) => ({ value, label }))} />
     {groups.size ? <section className="portal-card activity-card">
       {[...groups.entries()].map(([key, items]) => <div className="activity-group" key={key}>

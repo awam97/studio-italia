@@ -87,12 +87,12 @@ export default function AdvisorCalendar({ appointments }: { appointments: Adviso
         return <button type="button" className={`advisor-calendar-day${key === selectedDay ? " selected" : ""}${count ? " has-appointments" : ""}${key === todayKey ? " today" : ""}`} key={key} onClick={() => setSelectedDay(key)} aria-pressed={key === selectedDay} aria-label={`${dayHeading(key)}, ${count} call${count === 1 ? "" : "s"}`}><b>{day}</b>{count ? <i aria-hidden="true">{count > 1 ? count : ""}</i> : null}</button>;
       })}</div>
       <div className="advisor-day-panel">
-        <div className="card-heading"><h3>{dayHeading(selectedDay)}</h3><small>{selectedAppointments.length ? `${selectedAppointments.length} call${selectedAppointments.length === 1 ? "" : "s"} · Europe/Rome` : "No calls"}</small></div>
-        {selectedAppointments.length ? <ul className="advisor-call-list">{selectedAppointments.map(row)}</ul> : <p className="muted-line">No appointments booked for this day.</p>}
+        <div className="card-heading"><h3>{dayHeading(selectedDay)}</h3><small>{selectedAppointments.length ? `${selectedAppointments.length} call${selectedAppointments.length === 1 ? "" : "s"}` : "No calls"}</small></div>
+        {selectedAppointments.length ? <ul className="advisor-call-list">{selectedAppointments.map(row)}</ul> : null}
       </div>
     </section>
     <section className="portal-card advisor-upcoming-card" aria-labelledby="upcoming-calls-title">
-      <div className="card-heading"><h2 id="upcoming-calls-title">Upcoming calls</h2><small>{appointments.length} booked · Europe/Rome</small></div>
+      <div className="card-heading"><h2 id="upcoming-calls-title">Upcoming</h2></div>
       {groups.length ? groups.map(([key, items]) => <div className="advisor-call-group" key={key}>
         <h3>{dayHeading(key)}</h3>
         <ul className="advisor-call-list">{items.map(row)}</ul>

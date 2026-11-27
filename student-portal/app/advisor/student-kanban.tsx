@@ -111,7 +111,6 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
   }
 
   return <div className="student-kanban-wrap">
-    <p className="kanban-hint">Drag a card to another phase, or focus it and use the left and right arrow keys. Earlier phases are completed automatically.</p>
     <div className="kanban-mobile-tabs portal-tabs" role="tablist" aria-label="Phases">
       <button type="button" role="tab" aria-selected={mobileTab === "new"} onClick={() => setMobileTab("new")}>Not started<span className="count">{notStartedCount}</span></button>
       {columns.map((column) => <button type="button" role="tab" aria-selected={mobileTab === column.order} key={column.order} onClick={() => setMobileTab(column.order)}>{column.name}<span className="count">{items.filter((item) => getCurrentPhase(item.phases)?.order === column.order).length}</span></button>)}
