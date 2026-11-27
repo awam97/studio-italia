@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "./portal-icon";
+import CategoryIcon from "./programme-category";
 import InfoTip from "./info-tip";
 import { useToast } from "./toast-provider";
 import type { Programme } from "../../lib/university-profiles";
@@ -72,7 +73,7 @@ export default function ProgrammeExplorer({ programmes, universityType, universi
         <tbody>{shown.map((programme) => {
           const route = admissionRoute(programme, universityType);
           return <tr key={programme.id} className={open === programme.id ? "is-open" : ""} onClick={() => setOpen(programme.id)}>
-            <td><button type="button" className="programme-name" onClick={(event) => { event.stopPropagation(); setOpen(programme.id); }} aria-haspopup="dialog"><strong>{programme.name}</strong>{programme.nameEn && programme.nameEn !== programme.name ? <small>{programme.nameEn}</small> : null}<small className="programme-meta">{LEVEL_SHORT[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></button></td>
+            <td><button type="button" className="programme-name" onClick={(event) => { event.stopPropagation(); setOpen(programme.id); }} aria-haspopup="dialog"><CategoryIcon classCode={programme.classCode} /><span className="programme-text"><strong>{programme.name}</strong>{programme.nameEn && programme.nameEn !== programme.name ? <small>{programme.nameEn}</small> : null}<small className="programme-meta">{LEVEL_SHORT[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></span></button></td>
             <td className="programme-level">{LEVEL_SHORT[programme.level]} · {programme.years} yrs</td>
             <td>{programme.language === "IT" ? <span className="muted-line">Italian</span> : <span className="chip chip-blue">{programme.language === "EN" ? "English" : "IT + EN"}</span>}</td>
             <td><span className={`chip ${programme.access === "OPEN" ? "chip-green" : "chip-orange"}`}>{route?.label ?? ACCESS_LABELS[programme.access]}</span></td>
@@ -94,7 +95,7 @@ export default function ProgrammeExplorer({ programmes, universityType, universi
       <div className="side-panel-backdrop" onClick={() => setOpen(null)} aria-hidden="true" />
       <aside className="side-panel programme-panel" role="dialog" aria-modal="true" aria-labelledby="programme-panel-title">
         <span className="sheet-handle" aria-hidden="true" />
-        <div className="side-panel-header"><div><span className="eyebrow">{LEVEL_LABELS[openProgramme.level]} · {openProgramme.years} years · {openProgramme.classCode}</span><h2 id="programme-panel-title">{openProgramme.name}</h2>{openProgramme.nameEn && openProgramme.nameEn !== openProgramme.name ? <p className="muted-line small">{openProgramme.nameEn}</p> : null}<p className="muted-line small">{universityName}</p></div><button className="icon-button" type="button" aria-label="Close" onClick={() => setOpen(null)} autoFocus><Icon name="close" /></button></div>
+        <div className="side-panel-header"><CategoryIcon classCode={openProgramme.classCode} size={44} /><div className="programme-panel-title"><span className="eyebrow">{LEVEL_LABELS[openProgramme.level]} · {openProgramme.years} years · {openProgramme.classCode}</span><h2 id="programme-panel-title">{openProgramme.name}</h2>{openProgramme.nameEn && openProgramme.nameEn !== openProgramme.name ? <p className="muted-line small">{openProgramme.nameEn}</p> : null}<p className="muted-line small">{universityName}</p></div><button className="icon-button" type="button" aria-label="Close" onClick={() => setOpen(null)} autoFocus><Icon name="close" /></button></div>
         <div className="side-panel-body programme-detail">
           <dl>
             <div><dt>Language</dt><dd>{LANGUAGE_LABELS[openProgramme.language]}</dd></div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Icon from "./portal-icon";
+import CategoryIcon from "./programme-category";
 import InfoTip from "./info-tip";
 import { ModalButton } from "./compact-ui";
 import type { ProgrammeFilters, ProgrammeMatch } from "../../lib/university-profiles";
@@ -72,7 +73,7 @@ export default function ProgrammeFinder({ base, filters, result, regionOptions }
         <table className="data-table programme-table finder-table">
           <thead><tr><th scope="col">Programme · University</th><th scope="col">City</th><th scope="col">Level</th><th scope="col">Language</th><th scope="col">Admission</th><th scope="col"><span className="visually-hidden">Open</span></th></tr></thead>
           <tbody>{result.items.map(({ programme, university, slug }) => <tr key={`${slug}-${programme.id}`}>
-            <td><Link className="programme-name" href={`${base}/${slug}?programme=${encodeURIComponent(programme.id)}`}><strong>{programme.name}</strong><small>{university}</small><small className="programme-meta">{LEVELS[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></Link></td>
+            <td><Link className="programme-name" href={`${base}/${slug}?programme=${encodeURIComponent(programme.id)}`}><CategoryIcon classCode={programme.classCode} /><span className="programme-text"><strong>{programme.name}</strong><small>{university}</small><small className="programme-meta">{LEVELS[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></span></Link></td>
             <td className="programme-city">{programme.online ? "Online" : programme.cities.join(", ")}</td>
             <td className="programme-level">{LEVELS[programme.level]} · {programme.years} yrs</td>
             <td>{programme.language === "IT" ? <span className="muted-line">Italian</span> : <span className="chip chip-blue">{programme.language === "EN" ? "English" : "IT + EN"}</span>}</td>
