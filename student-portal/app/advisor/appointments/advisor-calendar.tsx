@@ -71,7 +71,7 @@ export default function AdvisorCalendar({ appointments, canAddMeet = false }: { 
     <span className="advisor-call-time"><strong>{formatTime(appointment.startsAt)}</strong><small>30 min</small></span>
     <p><strong>{appointment.studentName}</strong><small>{appointment.applicationTitle}</small></p>
     <MeetLinkAction appointmentId={appointment.id} meetingUrl={appointment.meetingUrl} canAdd={canAddMeet} />
-    <AppointmentActions appointmentId={appointment.id} />
+    <AppointmentActions appointmentId={appointment.id} studentName={appointment.studentName} when={`${dayHeading(dateKey(dateParts(appointment.startsAt).year, dateParts(appointment.startsAt).month, dateParts(appointment.startsAt).day))} at ${formatTime(appointment.startsAt)}`} />
   </li>;
 
   return <div className="advisor-calendar-layout">

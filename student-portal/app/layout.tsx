@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import ToastProvider from "./components/toast-provider";
+import ConfirmProvider from "./components/confirm-provider";
 import "./globals.css";
 import "./design.css";
 import "./pages.css";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={poppins.variable}><ToastProvider>{children}</ToastProvider></body>
+      <body className={poppins.variable}><ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider></body>
     </html>
   );
 }
