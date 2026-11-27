@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "./i18n-provider";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 type ToastKind = "success" | "error" | "info";
@@ -15,6 +16,7 @@ export function useToast() {
 }
 
 export default function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
@@ -37,5 +39,5 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
     timers.current.clear();
   }, []);
 
-  return <ToastContext.Provider value={{ showToast }}><>{children}</><div className="portal-toast-region" aria-live="polite" aria-atomic="false">{toasts.map((toast) => <div className={`portal-toast portal-toast-${toast.kind}`} key={toast.id} role={toast.kind === "error" ? "alert" : "status"}><span className="portal-toast-icon" aria-hidden="true">{toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "i"}</span><span>{toast.message}</span><button type="button" aria-label="Dismiss notification" onClick={() => removeToast(toast.id)}>×</button></div>)}</div></ToastContext.Provider>;
+  return <ToastContext.Provider value={{ showToast }}><>{children}</><div className="portal-toast-region" aria-live="polite" aria-atomic="false">{toasts.map((toast) => <div className={`portal-toast portal-toast-${toast.kind}`} key={toast.id} role={toast.kind === "error" ? "alert" : "status"}><span className="portal-toast-icon" aria-hidden="true">{toast.kind === "success" ? "✓" : toast.kind === "error" ? "!" : "i"}</span><span>{toast.message}</span><button type="button" aria-label={t("Dismiss notification")} onClick={() => removeToast(toast.id)}>×</button></div>)}</div></ToastContext.Provider>;
 }

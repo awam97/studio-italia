@@ -6,5 +6,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: absoluteUrl(page.path),
     changeFrequency: page.changeFrequency,
     priority: page.priority,
+    ...("languages" in page ? { alternates: { languages: Object.fromEntries(Object.entries(page.languages).map(([lang, path]) => [lang, absoluteUrl(path)])) } } : {}),
   }));
 }

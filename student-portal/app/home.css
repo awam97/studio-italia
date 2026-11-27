@@ -19,7 +19,7 @@
 .home-logo-white img { filter: none; height: 26px; }
 
 .home-nav { align-items: center; display: flex; gap: 36px; min-height: 84px; padding: 0 var(--home-gutter); }
-.home-nav .home-logo { margin-right: auto; }
+.home-nav .home-logo { margin-inline-end: auto; }
 .home-nav-links { display: flex; gap: 32px; }
 .home-nav-links a { color: #4a5a6e; font-size: 15px; text-decoration: none; }
 .home-nav-links a:hover, .home-nav-signin:hover { color: var(--navy); }
@@ -35,14 +35,14 @@
 .home-signin-line a { color: #1f4f86; font-weight: 600; }
 
 .home-hero-visual { min-height: 600px; position: relative; }
-.home-hero-photo { border-radius: 28px; display: block; height: 560px; object-fit: cover; position: absolute; right: 0; top: 0; width: 90%; }
-.home-call-chip { align-items: center; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(16,43,69,.16); display: flex; gap: 12px; padding: 12px 16px 12px 12px; position: absolute; right: 28px; top: 28px; }
+.home-hero-photo { border-radius: 28px; display: block; height: 560px; object-fit: cover; position: absolute; inset-inline-end: 0; top: 0; width: 90%; }
+.home-call-chip { align-items: center; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(16,43,69,.16); display: flex; gap: 12px; padding: 12px 16px 12px 12px; position: absolute; inset-inline-end: 28px; top: 28px; }
 .home-call-chip > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .home-call-chip strong { font-size: 14px; }
 .home-call-chip small { color: var(--muted); font-size: 12px; }
 .home-call-icon { background: #e6eef8; border-radius: 10px; color: #1f4f86; display: grid; height: 40px; place-items: center; width: 40px; }
 
-.home-journey-card { background: #fff; border-radius: 20px; bottom: 0; box-shadow: 0 24px 60px rgba(16,43,69,.18); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; left: 0; padding: 22px; position: absolute; width: 340px; }
+.home-journey-card { background: #fff; border-radius: 20px; bottom: 0; box-shadow: 0 24px 60px rgba(16,43,69,.18); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; inset-inline-start: 0; padding: 22px; position: absolute; width: 340px; }
 .home-journey-top { align-items: baseline; display: flex; justify-content: space-between; }
 .home-journey-top span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .home-journey-top b { color: #9a4a12; font-size: 13px; }
@@ -60,8 +60,8 @@
 .home-journey-card li.current > i { background: var(--orange); border-color: var(--orange); color: #fff; }
 
 .home-numbers { border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 var(--home-gutter); padding: 36px 0; }
-.home-numbers > div { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; padding: 0 32px; }
-.home-numbers > div:first-child { border-left: 0; padding-left: 0; }
+.home-numbers > div { border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; padding: 0 32px; }
+.home-numbers > div:first-child { border-inline-start: 0; padding-inline-start: 0; }
 .home-numbers strong { color: var(--navy); font-family: var(--font-display); font-size: 46px; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; line-height: 1; }
 .home-numbers span { color: var(--muted); font-size: 14px; }
 .home-numbers-source { color: var(--muted); font-size: 12px; margin: 12px var(--home-gutter) 0 !important; }
@@ -71,7 +71,7 @@
 .home-section h2, .home-explore h2, .home-closing h2 { font-size: clamp(32px, 3.4vw, 44px); letter-spacing: -.02em; line-height: 1.1; }
 
 .home-steps { display: grid; gap: 32px; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; position: relative; }
-.home-steps::before { border-top: 1.5px dashed #e0b897; content: ""; left: 22px; position: absolute; right: 22px; top: 22px; }
+.home-steps::before { border-top: 1.5px dashed #e0b897; content: ""; inset-inline-start: 22px; position: absolute; inset-inline-end: 22px; top: 22px; }
 .home-steps li { display: flex; flex-direction: column; gap: 12px; position: relative; }
 .home-steps b { background: #fff; border: 1.5px solid var(--orange); border-radius: 50%; color: #9a4a12; display: grid; font-size: 15px; height: 44px; place-items: center; width: 44px; }
 .home-steps h3 { color: var(--ink); font-size: 18px; font-weight: 600; margin: 6px 0 0; }
@@ -142,18 +142,18 @@
   .home-hero-visual { min-height: 420px; }
   .home-hero-photo { height: 300px; width: 100%; border-radius: 22px; }
   .home-call-chip { display: none; }
-  .home-journey-card { left: 16px; right: 16px; width: auto; padding: 16px; gap: 10px; }
+  .home-journey-card { inset-inline-start: 16px; inset-inline-end: 16px; width: auto; padding: 16px; gap: 10px; }
   .home-journey-card li:first-child { display: none; }
   .home-journey-card li { font-size: 13px; }
   .home-numbers { column-gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 36px; padding: 0; }
-  .home-numbers > div { border-left: 0; padding: 18px 0; }
+  .home-numbers > div { border-inline-start: 0; padding: 18px 0; }
   .home-numbers > div:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
   .home-numbers strong { font-size: 34px; }
   .home-numbers span { font-size: 13px; }
   .home-section { gap: 28px; padding-top: 56px; }
   .home-section h2, .home-explore h2, .home-closing h2 { font-size: 32px; }
   .home-steps { gap: 26px; grid-template-columns: 1fr; }
-  .home-steps::before { display: block; border-left: 1.5px dashed #e0b897; border-top: 0; bottom: 40px; left: 20px; right: auto; top: 20px; }
+  .home-steps::before { display: block; border-inline-start: 1.5px dashed #e0b897; border-top: 0; bottom: 40px; inset-inline-start: 20px; inset-inline-end: auto; top: 20px; }
   .home-steps li { display: grid; gap: 4px 14px; grid-template-columns: 40px 1fr; }
   .home-steps b { grid-row: span 2; height: 40px; width: 40px; font-size: 14px; }
   .home-steps h3 { font-size: 16px; margin-top: 8px; }

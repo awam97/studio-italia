@@ -1,0 +1,64 @@
+/* Arabic (right-to-left) pages. Layout already mirrors because the stylesheets use logical properties
+   (margin-inline-start, inset-inline-end, text-align: start...). This file covers what those can't:
+   the Arabic typeface, letter spacing, sliding switches and icons that point along the reading direction. */
+
+/* IBM Plex Sans Arabic for titles and text. It has Latin letters too, so university and programme names stay in one family. */
+[dir="rtl"] body {
+  --font-display: var(--font-plex-arabic), var(--font-inter), Tahoma, sans-serif;
+  --font-text: var(--font-plex-arabic), var(--font-inter), Tahoma, sans-serif;
+  font-family: var(--font-text);
+  font-feature-settings: normal;
+}
+[dir="rtl"] h1, [dir="rtl"] h2 { font-weight: 700; line-height: 1.35; }
+[dir="rtl"] input, [dir="rtl"] select, [dir="rtl"] textarea, [dir="rtl"] button { font-family: inherit; }
+
+/* Spacing between letters breaks the joins in Arabic script, and Arabic has no capitals to space out. */
+[dir="rtl"] *, [dir="rtl"] *::before, [dir="rtl"] *::after { letter-spacing: 0 !important; }
+[dir="rtl"] body { line-height: 1.6; }
+
+/* Arrows, chevrons, the send and sign-out icons point the other way. */
+[dir="rtl"] .icon-directional, [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+/* Toggle switches slide towards the start of the line. */
+[dir="rtl"] .phase-state-switch[aria-checked="true"] i::after,
+[dir="rtl"] .switch-row input:checked + .switch::after { transform: translateX(-16px); }
+
+/* Side panels open from the left, so their shadow falls to the right. */
+[dir="rtl"] .side-panel { box-shadow: 20px 0 50px rgba(16, 43, 69, .18); }
+
+/* Asymmetric paddings written as four values. */
+[dir="rtl"] .home-call-chip { padding: 12px 12px 12px 16px; }
+[dir="rtl"] .portal-toast { padding: 12px 16px 12px 14px; }
+[dir="rtl"] .portal-account-trigger { padding: 2px 2px 2px 6px; }
+[dir="rtl"] .destination-strip { padding: 14px 18px 14px 16px; }
+[dir="rtl"] .save-bar { padding: 14px 20px 14px 16px; }
+
+/* Email addresses, passwords and links stay left-to-right inside Arabic text. */
+[dir="rtl"] input[type="email"], [dir="rtl"] input[type="url"], [dir="rtl"] input[type="tel"] { direction: ltr; text-align: end; }
+[dir="rtl"] .ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* The map of Italy is a picture, not text: it never mirrors. */
+[dir="rtl"] .interactive-italy-map, [dir="rtl"] .italy-map, [dir="rtl"] .home-map svg { direction: ltr; }
+
+/* Language switch: one button offering the other language, in the home page header and footer, on the sign-in
+   pages, in the account menu, the sidebar footer and the phone "More" sheet. */
+.language-switch, .home-language, .home-footer-language, .auth-language, .portal-language, .portal-footer-language, .portal-sheet-language {
+  align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: 6px; padding: 0;
+}
+.home-language { border-radius: 10px; color: var(--ink); font-size: 15px; font-weight: 600; padding: 10px 12px; }
+.home-language:hover { color: var(--navy); }
+.home-footer-language { color: #aebdca; font-size: 14px; justify-self: start; }
+.home-footer-language:hover { color: #f2b58c; }
+.auth-content { position: relative; }
+.auth-language { border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); font-size: 13px; inset-inline-end: 24px; padding: 6px 12px; position: absolute; top: 20px; }
+.auth-language:hover { border-color: var(--navy); color: var(--navy); }
+.portal-footer { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
+.portal-footer-language { color: #c3d1de; font-size: 12px; }
+.portal-footer-language:hover { color: #fff; }
+.portal-sheet-language { border-bottom: 1px solid var(--soft); color: var(--ink); font-size: 15px; gap: 14px; min-height: 52px; padding: 0 4px; width: 100%; }
+.portal-sheet-language svg { color: var(--muted-2); }
+@media (max-width: 900px) { .home-language span { font-size: 14px; } }
+@media (max-width: 620px) { .auth-language { inset-inline-end: 16px; top: 14px; } }
+
+/* Arabic letters need taller lines than the tight English display titles. */
+[dir="rtl"] .home-hero h1, [dir="rtl"] .home-section-head h2, [dir="rtl"] .home-explore h2, [dir="rtl"] .home-closing h2, [dir="rtl"] .auth-brand h2 { line-height: 1.3; }
