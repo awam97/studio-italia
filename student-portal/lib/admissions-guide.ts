@@ -44,3 +44,15 @@ export function admissionRoute(programme: { classCode: string; language: string;
   if (programme.access === "LIMITED") return { label: "Limited places", detail: "The university sets the number of places and runs its own selection (often a CISIA TOLC test or a CV and interview for master's courses). Dates are in the course's admission call.", source: { label: "Universitaly course catalogue", url: "https://www.universitaly.it/it/cerca-corsi" } };
   return { label: "Entrance test", detail: "Applicants sit a test before enrolling, often a CISIA TOLC (TOLC-I for engineering, TOLC-E for economics). At many state universities a low score only adds catch-up coursework (OFA); at others the test is selective. The course's admission call says which.", source: { label: "Universitaly course catalogue", url: "https://www.universitaly.it/it/cerca-corsi" } };
 }
+
+/** Three short reminders for the programme panel, taken from ENTRY_REQUIREMENTS above. */
+export function beforeYouApply(language: string): { text: string; source: GuideSource }[] {
+  const languageLine = language === "EN" ? "Usually B2 English (IELTS, TOEFL or similar); the admission call sets it"
+    : language === "IT" ? "Usually B1–B2 Italian; the admission call sets it"
+    : "Italian and English level set by the admission call (usually B1–B2)";
+  return [
+    { text: "Pre-enrolment on Universitaly if you need a study visa", source: UNIVERSITALY_INTERNATIONAL },
+    { text: languageLine, source: UNIVERSITALY_INTERNATIONAL },
+    { text: "Visa application at the embassy by 30 November 2026", source: UNIVERSITALY_INTERNATIONAL },
+  ];
+}

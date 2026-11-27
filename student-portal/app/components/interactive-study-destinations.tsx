@@ -2,77 +2,120 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { regions, type StudyRegion } from "./study-destinations";
-import { ITALIAN_UNIVERSITIES, universitySlug } from "../../lib/italian-universities";
+import { ITALIAN_UNIVERSITIES, universitySlug, type ItalianUniversity } from "../../lib/italian-universities";
 import Icon from "./portal-icon";
 import InfoTip from "./info-tip";
+import { Modal } from "./compact-ui";
 import { ITALY_MAP_HEIGHT, ITALY_MAP_WIDTH, ITALY_REGION_PATHS, projectToMap } from "../../lib/italy-map-data";
 
 const pins = regions.map((region) => ({ region, ...projectToMap(region.lat, region.lng) }));
 const cityPins = regions.flatMap((region) => region.cities.map((city) => ({ region, city, ...projectToMap(city.lat, city.lng) })));
+const regionByMurName = new Map<string, StudyRegion>(regions.map((region) => [region.murName, region]));
 const universityCount = (count: number) => `${count} ${count === 1 ? "university" : "universities"}`;
 const normalize = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 type Tooltip = { x: number; y: number; title: string; detail: string };
-
+type TypeFilter = "ALL" | "PUBLIC" | "PRIVATE" | "ONLINE";
 type ProgrammeSummaries = Record<string, { total: number; english: number }>;
-const programmeLabel = (summary?: { total: number; english: number }) => summary?.total ? `${summary.total} programmes${summary.english ? ` · ${summary.english} in English` : ""}` : "PhD and advanced programmes";
 
-export default function InteractiveStudyDestinations({ advisor = false, summaries = {} }: { advisor?: boolean; summaries?: ProgrammeSummaries }) {
-  const profileHref = (name: string) => `/${advisor ? "advisor" : "student"}/destinations/${universitySlug(name)}`;
-  const [selected, setSelected] = useState<StudyRegion>(regions[0]);
+const TYPE_LABELS = { ALL: "All", PUBLIC: "Public", PRIVATE: "Private", ONLINE: "Online" } as const;
+const typeChip = (type: string) => <span className={`chip ${type === "PUBLIC" ? "chip-blue" : type === "ONLINE" ? "chip-orange" : "chip-grey"}`}>{TYPE_LABELS[type as TypeFilter] ?? type}</span>;
+
+function RegionMap({ selectedId, onSelect, regionCount }: { selectedId: string | null; onSelect: (id: string) => void; regionCount: (region: StudyRegion) => number }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
-  const [query, setQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<"ALL" | "PUBLIC" | "PRIVATE" | "ONLINE">("ALL");
-  const [showMap, setShowMap] = useState(false);
-  const regionIds = Object.keys(ITALY_REGION_PATHS);
-  const select = (id: string) => { const region = regions.find((item) => item.id === id); if (region) setSelected(region); };
   const hoverRegion = (id: string | null) => {
     setHovered(id);
     const pin = pins.find((item) => item.region.id === id);
-    setTooltip(pin ? { x: pin.x, y: pin.y, title: pin.region.name, detail: `${pin.region.city} · ${universityCount(pin.region.universities.length)}` } : null);
+    setTooltip(pin ? { x: pin.x, y: pin.y, title: pin.region.name, detail: `${pin.region.city} · ${universityCount(regionCount(pin.region))}` } : null);
   };
-  const matches = useMemo(() => {
-    const term = normalize(query.trim());
-    if (!term) return [];
-    return ITALIAN_UNIVERSITIES.filter((university) => normalize(`${university.name} ${university.city} ${university.region}`).includes(term));
-  }, [query]);
+  return <div className="italy-map interactive-italy-map" style={{ aspectRatio: `${ITALY_MAP_WIDTH} / ${ITALY_MAP_HEIGHT}` }}>
+    <svg viewBox={`0 0 ${ITALY_MAP_WIDTH} ${ITALY_MAP_HEIGHT}`} role="group" aria-label="Interactive map of Italy by region" onMouseLeave={() => hoverRegion(null)}>
+      <g className="italy-regions">{Object.keys(ITALY_REGION_PATHS).map((id) => <path key={id} d={ITALY_REGION_PATHS[id]} className={`italy-region ${selectedId === id ? "active" : ""} ${hovered === id ? "hovered" : ""}`} onMouseEnter={() => hoverRegion(id)} onClick={() => onSelect(id)} />)}</g>
+      <g className="italy-city-pins">{cityPins.filter((pin) => pin.region.id === selectedId).map(({ city, x, y }) => <circle key={city.name} className="italy-city-pin" cx={x.toFixed(1)} cy={y.toFixed(1)} r={2.5 + Math.min(city.universities.length, 10) * 0.35} onMouseEnter={() => setTooltip({ x, y, title: city.name, detail: universityCount(city.universities.length) })} onMouseLeave={() => setTooltip(null)}><title>{`${city.name}: ${universityCount(city.universities.length)}`}</title></circle>)}</g>
+      <g className="italy-pins">{pins.map(({ region, x, y }) => <g key={region.id} className={`italy-pin ${selectedId === region.id ? "active" : ""}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} role="button" tabIndex={0} aria-label={`${region.name}, ${universityCount(regionCount(region))}`} aria-pressed={selectedId === region.id} onMouseEnter={() => hoverRegion(region.id)} onFocus={() => hoverRegion(region.id)} onBlur={() => hoverRegion(null)} onClick={() => onSelect(region.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(region.id); } }}><circle r="9" /><text dy="3.2">{regionCount(region)}</text></g>)}</g>
+    </svg>
+    {tooltip && <div className="italy-map-tooltip" style={{ left: `${(tooltip.x / ITALY_MAP_WIDTH) * 100}%`, top: `${(tooltip.y / ITALY_MAP_HEIGHT) * 100}%` }}><strong>{tooltip.title}</strong><span>{tooltip.detail}</span></div>}
+  </div>;
+}
+
+export default function InteractiveStudyDestinations({ advisor = false, summaries = {}, initialRegion }: { advisor?: boolean; summaries?: ProgrammeSummaries; initialRegion?: string }) {
+  const profileHref = (name: string) => `/${advisor ? "advisor" : "student"}/destinations/${universitySlug(name)}`;
+  const [selectedId, setSelectedId] = useState<string | null>(initialRegion ?? null);
+  const [city, setCity] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
+  const [mapOpen, setMapOpen] = useState(false);
+  const selected = regions.find((region) => region.id === selectedId) ?? null;
 
   const typeOk = (type: string) => typeFilter === "ALL" || type === typeFilter;
-  const visibleCities = selected.cities.map((city) => ({ ...city, universities: city.universities.filter((university) => typeOk(university.type)) })).filter((city) => city.universities.length);
-  const visibleCount = visibleCities.reduce((total, city) => total + city.universities.length, 0);
   const regionCount = (region: StudyRegion) => region.universities.filter((university) => typeOk(university.type)).length;
-  const filteredMatches = matches.filter((university) => typeOk(university.type));
-  const typeChip = (type: string) => <span className={`chip ${type === "PUBLIC" ? "chip-blue" : "chip-grey"}`}>{type === "PUBLIC" ? "Public" : type === "PRIVATE" ? "Private" : "Online"}</span>;
+  const select = (id: string | null) => { setSelectedId(id); setCity(null); setQuery(""); setMapOpen(false); };
+  const byProgrammes = (a: ItalianUniversity, b: ItalianUniversity) => (summaries[b.name]?.total ?? 0) - (summaries[a.name]?.total ?? 0) || a.name.localeCompare(b.name, "it");
+
+  const term = normalize(query.trim());
+  const matches = useMemo(() => term ? ITALIAN_UNIVERSITIES.filter((university) => normalize(`${university.name} ${university.city} ${university.region} ${regionByMurName.get(university.region)?.name ?? ""}`).includes(term)) : [], [term]);
+  const scope = term ? matches : selected ? selected.universities : ITALIAN_UNIVERSITIES;
+  const typed = scope.filter((university) => typeOk(university.type));
+  const cities = selected && !term ? selected.cities.map((item) => ({ name: item.name, count: item.universities.filter((university) => typeOk(university.type)).length })).filter((item) => item.count) : [];
+  const visible = (city && !term ? typed.filter((university) => university.city === city) : typed).slice().sort(byProgrammes);
+  const totalForType = ITALIAN_UNIVERSITIES.filter((university) => typeOk(university.type)).length;
+
+  const regionSelect = (id: string) => <label className="region-select"><span className="visually-hidden">Region</span>
+    <select id={id} value={selectedId ?? ""} onChange={(event) => select(event.target.value || null)}>
+      <option value="">All of Italy ({totalForType})</option>
+      {[...regions].sort((a, b) => b.universities.length - a.universities.length || a.name.localeCompare(b.name)).map((region) => <option key={region.id} value={region.id}>{region.name} ({regionCount(region)})</option>)}
+    </select><Icon name="chevronDown" size={16} /></label>;
 
   return <div className="destinations">
     <div className="destinations-toolbar">
       <label className="destinations-search"><Icon name="search" size={18} /><span className="visually-hidden">Search universities, cities or regions</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search universities, cities or regions" /></label>
-      <div className="filter-chips" role="group" aria-label="University type">{(["ALL", "PUBLIC", "PRIVATE", "ONLINE"] as const).map((type) => <button type="button" key={type} className={typeFilter === type ? "active" : ""} aria-pressed={typeFilter === type} onClick={() => setTypeFilter(type)}>{type === "ALL" ? "All" : type === "PUBLIC" ? "Public" : type === "PRIVATE" ? "Private" : "Online"}</button>)}</div>
+      <div className="segmented type-filter swipe-row" role="group" aria-label="University type">{(Object.keys(TYPE_LABELS) as TypeFilter[]).map((type) => <button type="button" key={type} aria-pressed={typeFilter === type} onClick={() => { setTypeFilter(type); setCity(null); }}>{TYPE_LABELS[type]}</button>)}</div>
+      <div className="destinations-mobile-controls">{regionSelect("region-mobile")}<button type="button" className="secondary-button" onClick={() => setMapOpen(true)} aria-haspopup="dialog"><Icon name="destinations" size={16} />Map</button></div>
     </div>
     <div className="destinations-workspace">
-      <section className={`portal-card destinations-map-card ${showMap ? "map-open" : ""}`}>
-        <div className="card-heading"><h2>Regions</h2><button type="button" className="text-button show-mobile-inline" aria-expanded={showMap} onClick={() => setShowMap((value) => !value)}>{showMap ? "Hide map" : "Show map"}</button></div>
-        <div className="italy-map interactive-italy-map" style={{ aspectRatio: `${ITALY_MAP_WIDTH} / ${ITALY_MAP_HEIGHT}` }}>
-          <svg viewBox={`0 0 ${ITALY_MAP_WIDTH} ${ITALY_MAP_HEIGHT}`} role="group" aria-label="Interactive map of Italy by region" onMouseLeave={() => hoverRegion(null)}>
-            <g className="italy-regions">{regionIds.map((id) => <path key={id} d={ITALY_REGION_PATHS[id]} className={`italy-region ${selected.id === id ? "active" : ""} ${hovered === id ? "hovered" : ""}`} onMouseEnter={() => hoverRegion(id)} onClick={() => select(id)} />)}</g>
-            <g className="italy-city-pins">{cityPins.filter((pin) => pin.region.id === selected.id).map(({ city, x, y }) => <circle key={city.name} className="italy-city-pin" cx={x.toFixed(1)} cy={y.toFixed(1)} r={2.5 + Math.min(city.universities.length, 10) * 0.35} onMouseEnter={() => setTooltip({ x, y, title: city.name, detail: universityCount(city.universities.length) })} onMouseLeave={() => setTooltip(null)}><title>{`${city.name}: ${universityCount(city.universities.length)}`}</title></circle>)}</g>
-            <g className="italy-pins">{pins.map(({ region, x, y }) => <g key={region.id} className={`italy-pin ${selected.id === region.id ? "active" : ""}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`} role="button" tabIndex={0} aria-label={`${region.name}, ${universityCount(regionCount(region))}`} aria-pressed={selected.id === region.id} onMouseEnter={() => hoverRegion(region.id)} onFocus={() => hoverRegion(region.id)} onBlur={() => hoverRegion(null)} onClick={() => { setSelected(region); setQuery(""); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(region); setQuery(""); } }}><circle r="9" /><text dy="3.2">{regionCount(region)}</text></g>)}</g>
-          </svg>
-          {tooltip && <div className="italy-map-tooltip" style={{ left: `${(tooltip.x / ITALY_MAP_WIDTH) * 100}%`, top: `${(tooltip.y / ITALY_MAP_HEIGHT) * 100}%` }}><strong>{tooltip.title}</strong><span>{tooltip.detail}</span></div>}
-        </div>
-        <div className="region-chips swipe-row" aria-label="Italian regions">{[...regions].sort((a, b) => b.universities.length - a.universities.length).map((region) => <button className={selected.id === region.id ? "active" : ""} type="button" key={region.id} onClick={() => { setSelected(region); setQuery(""); }} onMouseEnter={() => hoverRegion(region.id)} onMouseLeave={() => hoverRegion(null)}><span>{region.name}</span><b>{regionCount(region)}</b></button>)}</div>
+      <section className="portal-card destinations-map-card">
+        <div className="card-heading"><h2>Regions</h2>{regionSelect("region-desktop")}</div>
+        <RegionMap selectedId={selectedId} onSelect={(id) => select(id)} regionCount={regionCount} />
       </section>
-      {query.trim() ? <section className="portal-card destination-detail" aria-live="polite">
-        <div className="destination-detail-head"><div><span className="eyebrow">Search</span><h2>{filteredMatches.length} {filteredMatches.length === 1 ? "match" : "matches"} for “{query.trim()}”</h2></div><button type="button" className="secondary-button" onClick={() => setQuery("")}>Clear</button></div>
-        <div className="destination-list">{filteredMatches.length ? filteredMatches.map((university) => { const region = regions.find((item) => item.murName === university.region)!; return <Link className="destination-university" key={university.name} href={profileHref(university.name)}><div><strong>{university.name}</strong><small>{university.city} · {region.name} · {programmeLabel(summaries[university.name])}</small></div>{typeChip(university.type)}<Icon name="chevronRight" size={16} /></Link>; }) : <p className="muted-line">No universities match. Try a city or region, or change the filter.</p>}</div>
-      </section> : <section className="portal-card destination-detail">
+      <section className="portal-card destination-detail" aria-live="polite">
         <div className="destination-detail-head">
-          <h2>{selected.name}<span className="heading-count">{visibleCount}</span></h2>
-          <span className="scholarship-inline">Scholarships: <strong>{selected.scholarship}</strong><InfoTip label="About scholarships and sources" align="right"><p>{selected.note} <a href="https://www.universitaly.it/it/borse-studio/enti-diritto-studio" target="_blank" rel="noreferrer">Official scholarship information</a></p><p>University list: MUR, <a href="https://ustat.mur.gov.it/dati/didattica/italia/atenei" target="_blank" rel="noreferrer">USTAT “tutti gli atenei”</a>. Online universities are shown at their legal seat but teach across Italy.</p></InfoTip></span>
+          {term ? <h2>{visible.length} {visible.length === 1 ? "match" : "matches"} for “{query.trim()}”</h2>
+            : <nav className="destination-crumbs" aria-label="Region">{selected ? <><button type="button" className="crumb-link" onClick={() => select(null)}>Italy</button><Icon name="chevronRight" size={14} /></> : null}<h2>{selected?.name ?? "All of Italy"}<span className="heading-count">{visible.length}</span></h2></nav>}
+          {term ? <button type="button" className="secondary-button" onClick={() => setQuery("")}>Clear</button>
+            : selected ? <span className="scholarship-inline">Scholarships: <strong>{selected.scholarship}</strong><InfoTip label="About scholarships and sources" align="right"><p>{selected.note} <a href="https://www.universitaly.it/it/borse-studio/enti-diritto-studio" target="_blank" rel="noreferrer">Official scholarship information</a></p><p>University list: MUR, <a href="https://ustat.mur.gov.it/dati/didattica/italia/atenei" target="_blank" rel="noreferrer">USTAT “tutti gli atenei”</a>. Online universities are shown at their legal seat but teach across Italy.</p></InfoTip></span>
+            : <InfoTip label="About this list" align="right"><p>All universities recognised by MUR, from <a href="https://ustat.mur.gov.it/dati/didattica/italia/atenei" target="_blank" rel="noreferrer">USTAT “tutti gli atenei”</a>. Pick a region to see its scholarship agency. Online universities are shown at their legal seat but teach across Italy.</p></InfoTip>}
         </div>
-        <div className="destination-list">{visibleCities.length ? visibleCities.map((city, index) => <details className="destination-city disclosure-plain" id={`city-${universitySlug(city.name)}`} key={`${selected.id}-${city.name}`} open={index === 0 || visibleCities.length <= 2}><summary><h3>{city.name} <span className="chip chip-grey">{city.universities.length}</span></h3></summary>{city.universities.map((university) => <Link className="destination-university" key={university.name} href={profileHref(university.name)}><div><strong>{university.name}</strong><small>{programmeLabel(summaries[university.name])}</small></div>{typeChip(university.type)}<Icon name="chevronRight" size={16} /></Link>)}</details>) : <p className="muted-line">No universities of this type in {selected.name}.</p>}</div>
-      </section>}
+        {cities.length > 1 ? <div className="city-chips swipe-row" role="group" aria-label="City">
+          <button type="button" aria-pressed={city === null} onClick={() => setCity(null)}>All cities <b>{typed.length}</b></button>
+          {cities.map((item) => <button type="button" key={item.name} aria-pressed={city === item.name} onClick={() => setCity(item.name)}>{item.name} <b>{item.count}</b></button>)}
+        </div> : null}
+        <div className="uni-list" role="list">
+          <div className="uni-list-head" aria-hidden="true"><span>University</span><span>City</span><span>Programmes</span><span>In English</span><span>Type</span><span /></div>
+          {visible.length ? visible.map((university) => {
+            const summary = summaries[university.name];
+            const regionName = regionByMurName.get(university.region)?.name ?? university.region;
+            const showRegion = !selected || Boolean(term);
+            return <Link role="listitem" className="uni-row" key={university.name} href={profileHref(university.name)}>
+              <span className="uni-name"><strong>{university.name}</strong><small className="uni-meta">{university.city}{showRegion ? ` · ${regionName}` : ""} · {summary?.total ? `${summary.total} programmes${summary.english ? ` · ${summary.english} in English` : ""}` : "PhD and advanced programmes"}</small></span>
+              <span className="uni-city">{university.city}{showRegion ? <small>{regionName}</small> : null}</span>
+              <span className="uni-num">{summary?.total ? summary.total : <small>PhD only</small>}</span>
+              <span className="uni-num">{summary?.total ? summary.english : "–"}</span>
+              <span className="uni-type">{typeChip(university.type)}</span>
+              <Icon name="chevronRight" size={16} />
+            </Link>;
+          }) : <p className="muted-line">{term ? "No universities match. Try a city or region, or change the filter." : `No ${TYPE_LABELS[typeFilter].toLowerCase()} universities here.`}</p>}
+        </div>
+      </section>
     </div>
+    <Modal open={mapOpen} onClose={() => setMapOpen(false)} title="Choose a region">
+      <div className="region-sheet">
+        <RegionMap selectedId={selectedId} onSelect={(id) => select(id)} regionCount={regionCount} />
+        <div className="region-sheet-list">
+          <button type="button" aria-pressed={selectedId === null} onClick={() => select(null)}><span>All of Italy</span><b>{totalForType}</b></button>
+          {[...regions].sort((a, b) => b.universities.length - a.universities.length || a.name.localeCompare(b.name)).map((region) => <button type="button" key={region.id} aria-pressed={selectedId === region.id} onClick={() => select(region.id)}><span>{region.name}</span><b>{regionCount(region)}</b></button>)}
+        </div>
+      </div>
+    </Modal>
   </div>;
 }

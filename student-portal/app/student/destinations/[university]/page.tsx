@@ -11,5 +11,5 @@ export default async function StudentUniversityPage({ params, searchParams }: { 
   const profile = getUniversityProfile(university);
   if (!profile) notFound();
   const name = user?.name ?? "Student";
-  return <PortalLayout role="student" name={name} initials={name.slice(0, 2).toUpperCase()} active="Study destinations"><UniversityProfileView profile={profile} backHref="/student/destinations" applyHref={`/student/applications/new?university=${encodeURIComponent(profile.university.name)}`} initialProgrammeId={typeof query.programme === "string" ? query.programme : undefined} /></PortalLayout>;
+  return <PortalLayout role="student" name={name} initials={name.slice(0, 2).toUpperCase()} active="Study destinations"><UniversityProfileView profile={profile} backHref="/student/destinations" applyHref={`/student/applications/new?university=${encodeURIComponent(profile.university.name)}`} applyBase="/student/applications/new" initialProgrammeId={typeof query.programme === "string" ? query.programme : undefined} /></PortalLayout>;
 }

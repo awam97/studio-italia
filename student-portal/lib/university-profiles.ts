@@ -90,3 +90,33 @@ export function searchProgrammes(query: string, limit: number) {
   }
   return matches;
 }
+
+export type ProgrammeFilters = { q?: string; level?: string; language?: string; access?: string; region?: string; type?: string };
+export type ProgrammeMatch = { programme: Programme; university: string; universityType: ItalianUniversity["type"]; slug: string };
+
+export const PROGRAMME_TOTAL = Object.values(programmes).reduce((sum, list) => sum + list.length, 0);
+
+/**
+ * The programme finder on Study destinations: every programme at every university, filtered on the server
+ * so the browser only receives one page of results. `region` is the MUR region name.
+ */
+export function findProgrammes(filters: ProgrammeFilters, page: number, pageSize = 20) {
+  const term = normaliseSearch((filters.q ?? "").trim());
+  const matches: ProgrammeMatch[] = [];
+  for (const university of ITALIAN_UNIVERSITIES) {
+    if (filters.region && university.region !== filters.region) continue;
+    if (filters.type && university.type !== filters.type) continue;
+    for (const programme of programmes[university.name] ?? []) {
+      if (filters.level && programme.level !== filters.level) continue;
+      if (filters.language === "EN" && programme.language === "IT") continue;
+      if (filters.language === "IT" && programme.language !== "IT") continue;
+      if (filters.access && programme.access !== filters.access) continue;
+      if (term && !normaliseSearch(`${programme.name} ${programme.nameEn ?? ""} ${programme.field} ${programme.classCode} ${programme.cities.join(" ")} ${university.name}`).includes(term)) continue;
+      matches.push({ programme, university: university.name, universityType: university.type, slug: universitySlug(university.name) });
+    }
+  }
+  matches.sort((a, b) => a.programme.name.localeCompare(b.programme.name, "it") || a.university.localeCompare(b.university, "it"));
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const current = Math.min(Math.max(1, page), pages);
+  return { total: matches.length, page: current, pages, pageSize, items: matches.slice((current - 1) * pageSize, current * pageSize) };
+}
