@@ -1,0 +1,94 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import Icon from "./portal-icon";
+import InfoTip from "./info-tip";
+import { ModalButton } from "./compact-ui";
+import type { ProgrammeFilters, ProgrammeMatch } from "../../lib/university-profiles";
+
+const LEVELS = { BACHELOR: "Bachelor's", MASTER: "Master's", SINGLE_CYCLE: "Single-cycle" } as const;
+const LANGUAGES = { EN: "Taught in English", IT: "Italian only" } as const;
+const ACCESS = { OPEN: "Open access", TEST: "Entrance test", LIMITED: "Limited places" } as const;
+const TYPES = { PUBLIC: "Public", PRIVATE: "Private", ONLINE: "Online" } as const;
+type Key = Exclude<keyof ProgrammeFilters, "q">;
+
+type Result = { total: number; page: number; pages: number; pageSize: number; items: ProgrammeMatch[] };
+
+export default function ProgrammeFinder({ base, filters, result, regionOptions }: { base: string; filters: ProgrammeFilters; result: Result; regionOptions: { value: string; label: string }[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+  const [query, setQuery] = useState(filters.q ?? "");
+  const first = useRef(true);
+
+  const hrefFor = (next: ProgrammeFilters, page = 1) => {
+    const params = new URLSearchParams({ view: "programmes" });
+    for (const [key, value] of Object.entries(next)) if (value) params.set(key, value);
+    if (page > 1) params.set("page", String(page));
+    return `${pathname}?${params.toString()}`;
+  };
+  const go = (next: ProgrammeFilters) => startTransition(() => router.replace(hrefFor(next), { scroll: false }));
+  const set = (key: Key, value: string) => go({ ...filters, q: query.trim() || undefined, [key]: value || undefined });
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const timer = window.setTimeout(() => go({ ...filters, q: query.trim() || undefined }), 300);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  const options: Record<Key, { label: string; values: Record<string, string> }> = {
+    level: { label: "Level", values: LEVELS },
+    language: { label: "Language", values: LANGUAGES },
+    access: { label: "Admission", values: ACCESS },
+    region: { label: "Region", values: Object.fromEntries(regionOptions.map((option) => [option.value, option.label])) },
+    type: { label: "Type", values: TYPES },
+  };
+  const selects = (idPrefix: string) => (Object.keys(options) as Key[]).map((key) => <label key={key} className={`finder-select ${filters[key] ? "is-set" : ""}`}>
+    <span className="visually-hidden">{options[key].label}</span>
+    <select id={`${idPrefix}-${key}`} value={filters[key] ?? ""} onChange={(event) => set(key, event.target.value)}>
+      <option value="">{key === "language" ? "Any language" : key === "access" ? "Any admission" : key === "level" ? "All levels" : key === "region" ? "All regions" : "All types"}</option>
+      {Object.entries(options[key].values).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    </select><Icon name="chevronDown" size={16} />
+  </label>);
+  const active = (Object.keys(options) as Key[]).filter((key) => filters[key] && options[key].values[filters[key]!]);
+  const from = result.total ? (result.page - 1) * result.pageSize + 1 : 0;
+  const to = Math.min(result.page * result.pageSize, result.total);
+
+  return <div className={`programme-finder ${pending ? "is-loading" : ""}`}>
+    <div className="finder-toolbar">
+      <label className="destinations-search"><Icon name="search" size={18} /><span className="visually-hidden">Search programmes</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Programme, subject, university or city" /></label>
+      <div className="finder-filters">{selects("finder")}</div>
+      <span className="finder-filters-button"><ModalButton label={<>Filters{active.length ? <span className="count">{active.length}</span> : null}</>} title="Filter programmes" icon="filter"><div className="finder-sheet">{selects("finder-sheet")}</div></ModalButton></span>
+    </div>
+    {active.length ? <div className="finder-active swipe-row">{active.map((key) => <button type="button" key={key} onClick={() => set(key, "")} aria-label={`Remove filter ${options[key].values[filters[key]!]}`}>{options[key].values[filters[key]!]}<Icon name="close" size={14} /></button>)}<button type="button" className="text-button" onClick={() => { setQuery(""); go({}); }}>Clear all</button></div> : null}
+    <section className="portal-card finder-results">
+      <div className="finder-results-head">
+        <p><strong>{result.total.toLocaleString("en-GB")} {result.total === 1 ? "programme" : "programmes"}</strong>{filters.q ? <span className="muted-line"> for “{filters.q}”</span> : null}</p>
+        <InfoTip label="About this data" align="right"><p>Bachelor&apos;s, master&apos;s and single-cycle degrees from the Universitaly course catalogue (MUR), 2026/27 offer. Open a programme to see its admission route.</p></InfoTip>
+      </div>
+      {result.items.length ? <div className="programme-table-wrap">
+        <table className="data-table programme-table finder-table">
+          <thead><tr><th scope="col">Programme · University</th><th scope="col">City</th><th scope="col">Level</th><th scope="col">Language</th><th scope="col">Admission</th><th scope="col"><span className="visually-hidden">Open</span></th></tr></thead>
+          <tbody>{result.items.map(({ programme, university, slug }) => <tr key={`${slug}-${programme.id}`}>
+            <td><Link className="programme-name" href={`${base}/${slug}?programme=${encodeURIComponent(programme.id)}`}><strong>{programme.name}</strong><small>{university}</small><small className="programme-meta">{LEVELS[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></Link></td>
+            <td className="programme-city">{programme.online ? "Online" : programme.cities.join(", ")}</td>
+            <td className="programme-level">{LEVELS[programme.level]} · {programme.years} yrs</td>
+            <td>{programme.language === "IT" ? <span className="muted-line">Italian</span> : <span className="chip chip-blue">{programme.language === "EN" ? "English" : "IT + EN"}</span>}</td>
+            <td><span className={`chip ${programme.access === "OPEN" ? "chip-green" : "chip-orange"}`}>{ACCESS[programme.access]}</span></td>
+            <td><Icon name="chevronRight" size={16} /></td>
+          </tr>)}</tbody>
+        </table>
+      </div> : <p className="profile-empty">No programmes match. Try fewer words or remove a filter.</p>}
+      {result.pages > 1 ? <nav className="pager" aria-label="Pages">
+        <span>{from}–{to} of {result.total.toLocaleString("en-GB")}</span>
+        <span className="pager-links">
+          {result.page > 1 ? <Link href={hrefFor({ ...filters }, result.page - 1)} scroll={false} aria-label="Previous page"><Icon name="chevronLeft" size={16} /></Link> : <span aria-hidden="true"><Icon name="chevronLeft" size={16} /></span>}
+          <span className="pager-current">Page {result.page} of {result.pages}</span>
+          {result.page < result.pages ? <Link href={hrefFor({ ...filters }, result.page + 1)} scroll={false} aria-label="Next page"><Icon name="chevronRight" size={16} /></Link> : <span aria-hidden="true"><Icon name="chevronRight" size={16} /></span>}
+        </span>
+      </nav> : null}
+    </section>
+  </div>;
+}

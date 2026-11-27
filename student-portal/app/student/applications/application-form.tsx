@@ -12,15 +12,15 @@ function romeDateToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
 }
 
-export default function ApplicationForm({ application, onCancel, initialUniversity }: { application?: ApplicationDetails; onCancel?: () => void; initialUniversity?: string }) {
+export default function ApplicationForm({ application, onCancel, initialUniversity, initialStudyType, initialTitle }: { application?: ApplicationDetails; onCancel?: () => void; initialUniversity?: string; initialStudyType?: StudyType; initialTitle?: string }) {
   const router = useRouter();
   const { showToast } = useToast();
   const editing = Boolean(application?.id);
-  const [customTitle, setCustomTitle] = useState<string | null>(null);
+  const [customTitle, setCustomTitle] = useState<string | null>(initialTitle ?? null);
   const [country, setCountry] = useState(application?.country ?? STUDY_CATALOG[0]?.country ?? "");
   const [university, setUniversity] = useState(application?.university ?? initialUniversity ?? "");
   const [applicationDate, setApplicationDate] = useState(application?.applicationDate?.slice(0, 10) ?? romeDateToday());
-  const [studyType, setStudyType] = useState(application?.studyType ?? "");
+  const [studyType, setStudyType] = useState(application?.studyType ?? initialStudyType ?? "");
   const [busy, setBusy] = useState(false);
   const typeLabel = STUDY_TYPES.find((type) => type.value === studyType)?.label;
   const suggestedTitle = typeLabel && university ? `${typeLabel} at ${university}` : typeLabel ? `${typeLabel} in Italy` : "Italy study application";
@@ -55,7 +55,7 @@ export default function ApplicationForm({ application, onCancel, initialUniversi
 
   return <form className="application-details-form" onSubmit={submit}>
     <StudyDetailsFields country={country} university={university} applicationDate={applicationDate} studyType={studyType} disabled={busy} idPrefix={editing ? `application-${application!.id}` : "new-application"} onCountryChange={setCountry} onUniversityChange={setUniversity} onApplicationDateChange={setApplicationDate} onStudyTypeChange={(value: StudyType) => setStudyType(value)}>
-      {editing ? null : <label className="field-label"><span>Application name</span><input type="text" value={title} onChange={(event) => setCustomTitle(event.target.value)} maxLength={120} disabled={busy} required /><small className="field-hint">{customTitle === null ? "Filled in for you. Change it if you like." : "Your own name for this application."}</small></label>}
+      {editing ? null : <label className="field-label"><span>Application name</span><input type="text" value={title} onChange={(event) => setCustomTitle(event.target.value)} maxLength={120} disabled={busy} required /><small className="field-hint">{customTitle === null || customTitle === initialTitle ? "Filled in for you. Change it if you like." : "Your own name for this application."}</small></label>}
     </StudyDetailsFields>
     <div className="application-details-actions">
       <button className="primary-button" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save" : "Create application"}</button>

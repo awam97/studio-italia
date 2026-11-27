@@ -5,6 +5,7 @@ import "./globals.css";
 import "./design.css";
 import "./pages.css";
 import "./calm.css";
+import "./destinations.css";
 
 const poppins = Poppins({
   subsets: ["latin"],

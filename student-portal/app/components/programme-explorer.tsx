@@ -1,19 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "./portal-icon";
+import InfoTip from "./info-tip";
+import { useToast } from "./toast-provider";
 import type { Programme } from "../../lib/university-profiles";
-import { admissionRoute } from "../../lib/admissions-guide";
+import { admissionRoute, beforeYouApply } from "../../lib/admissions-guide";
 
 const LEVEL_LABELS = { BACHELOR: "Bachelor's", MASTER: "Master's", SINGLE_CYCLE: "Single-cycle master's" } as const;
-const LEVEL_SHORT = { BACHELOR: "Bachelor", MASTER: "Master", SINGLE_CYCLE: "Single-cycle" } as const;
+const LEVEL_SHORT = { BACHELOR: "Bachelor's", MASTER: "Master's", SINGLE_CYCLE: "Single-cycle" } as const;
 const LANGUAGE_LABELS = { IT: "Italian", EN: "English", "IT/EN": "Italian and English" } as const;
 const ACCESS_LABELS = { OPEN: "Open access", TEST: "Entrance test", LIMITED: "Limited places" } as const;
+const STUDY_TYPE_FOR_LEVEL = { BACHELOR: "BACHELOR", MASTER: "MASTER", SINGLE_CYCLE: "MASTER" } as const;
+const PAGE_SIZE = 20;
 const normalize = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-type Filters = { query: string; level: string; language: string; access: string };
+type Filters = { query: string; level: string; english: boolean; access: string };
 
-export default function ProgrammeExplorer({ programmes, universityType, initialProgrammeId }: { programmes: Programme[]; universityType: string; initialProgrammeId?: string }) {
-  const [filters, setFilters] = useState<Filters>({ query: "", level: "", language: "", access: "" });
+export default function ProgrammeExplorer({ programmes, universityType, universityName, initialProgrammeId, applyBase }: { programmes: Programme[]; universityType: string; universityName: string; initialProgrammeId?: string; applyBase?: string }) {
+  const { showToast } = useToast();
+  const [filters, setFilters] = useState<Filters>({ query: "", level: "", english: false, access: "" });
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(initialProgrammeId && programmes.some((programme) => programme.id === initialProgrammeId) ? initialProgrammeId : null);
   useEffect(() => {
     if (!open) return;
@@ -21,59 +27,98 @@ export default function ProgrammeExplorer({ programmes, universityType, initialP
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  const set = (key: keyof Filters) => (event: { target: { value: string } }) => setFilters((current) => ({ ...current, [key]: event.target.value }));
+  const update = (next: Partial<Filters>) => { setFilters((current) => ({ ...current, ...next })); setPage(1); };
   const visible = useMemo(() => {
     const term = normalize(filters.query.trim());
     return programmes.filter((programme) =>
       (!filters.level || programme.level === filters.level)
-      && (!filters.language || (filters.language === "EN" ? programme.language !== "IT" : programme.language === "IT"))
+      && (!filters.english || programme.language !== "IT")
       && (!filters.access || programme.access === filters.access)
       && (!term || normalize(`${programme.name} ${programme.nameEn ?? ""} ${programme.field} ${programme.classCode} ${programme.cities.join(" ")}`).includes(term)));
   }, [programmes, filters]);
+  const levelCount = (level: string) => programmes.filter((programme) => programme.level === level).length;
+  const english = programmes.filter((programme) => programme.language !== "IT").length;
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const shown = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
+  const openIndex = visible.findIndex((programme) => programme.id === open);
   const openProgramme = programmes.find((programme) => programme.id === open);
   const openRoute = openProgramme ? admissionRoute(openProgramme, universityType) : undefined;
+  const step = (delta: number) => { const next = visible[openIndex + delta]; if (next) { setOpen(next.id); setPage(Math.floor((openIndex + delta) / PAGE_SIZE) + 1); } };
+  const copyLink = async (programme: Programme) => {
+    const url = `${window.location.origin}${window.location.pathname}?programme=${encodeURIComponent(programme.id)}`;
+    try { await navigator.clipboard.writeText(url); showToast("Link copied."); } catch { showToast("Could not copy the link.", "error"); }
+  };
+  const applyHref = (programme: Programme) => applyBase ? `${applyBase}?${new URLSearchParams({ university: universityName, studyType: STUDY_TYPE_FOR_LEVEL[programme.level], title: `${programme.name} at ${universityName}`.slice(0, 120) }).toString()}` : null;
 
   if (!programmes.length) return <p className="profile-empty">This school runs PhD and advanced programmes only, so it has no bachelor&apos;s or master&apos;s degrees on Universitaly.</p>;
 
   return <div className="programme-explorer">
-    <div className="programme-filters">
-      <label className="programme-search"><span>Search programmes</span><input type="search" value={filters.query} onChange={set("query")} placeholder="Name, subject, class or city…" /></label>
-      <label><span>Level</span><select value={filters.level} onChange={set("level")}><option value="">All levels</option>{Object.entries(LEVEL_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label><span>Language</span><select value={filters.language} onChange={set("language")}><option value="">Any language</option><option value="EN">Taught in English</option><option value="IT">Italian only</option></select></label>
-      <label><span>Admission</span><select value={filters.access} onChange={set("access")}><option value="">Any admission</option>{Object.entries(ACCESS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+    <div className="programme-toolbar">
+      <label className="programme-search"><Icon name="search" size={16} /><span className="visually-hidden">Search programmes</span><input type="search" value={filters.query} onChange={(event) => update({ query: event.target.value })} placeholder="Name, subject, class or city" /></label>
+      <div className="segmented level-filter swipe-row" role="group" aria-label="Level">
+        <button type="button" aria-pressed={!filters.level} onClick={() => update({ level: "" })}>All <small>{programmes.length}</small></button>
+        {(Object.keys(LEVEL_SHORT) as (keyof typeof LEVEL_SHORT)[]).filter((level) => levelCount(level)).map((level) => <button type="button" key={level} aria-pressed={filters.level === level} onClick={() => update({ level })}>{LEVEL_SHORT[level]} <small>{levelCount(level)}</small></button>)}
+      </div>
+      {english ? <button type="button" className="toggle-chip" aria-pressed={filters.english} onClick={() => update({ english: !filters.english })}><Icon name="globe" size={14} />Taught in English</button> : null}
+      <label className="finder-select"><span className="visually-hidden">Admission</span><select value={filters.access} onChange={(event) => update({ access: event.target.value })}><option value="">Any admission</option>{Object.entries(ACCESS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><Icon name="chevronDown" size={16} /></label>
+      <InfoTip label="About this data" align="right"><p>Source: Universitaly course catalogue (MUR), 2026/27 offer. Campus towns: MUR USTAT course offer 2025/26.</p></InfoTip>
     </div>
     <p className="programme-count" aria-live="polite">{visible.length === programmes.length ? `${programmes.length} programmes` : `${visible.length} of ${programmes.length} programmes`}</p>
-    <div className="programme-table-wrap">
+    {visible.length ? <div className="programme-table-wrap">
       <table className="data-table programme-table">
-        <thead><tr><th scope="col">Programme</th><th scope="col">Level</th><th scope="col">Language</th><th scope="col">Admission route</th><th scope="col">City</th><th scope="col"><span className="visually-hidden">Open</span></th></tr></thead>
-        <tbody>{visible.map((programme) => {
+        <thead><tr><th scope="col">Programme</th><th scope="col">Level</th><th scope="col">Language</th><th scope="col">Admission</th><th scope="col">City</th><th scope="col"><span className="visually-hidden">Open</span></th></tr></thead>
+        <tbody>{shown.map((programme) => {
           const route = admissionRoute(programme, universityType);
           return <tr key={programme.id} className={open === programme.id ? "is-open" : ""} onClick={() => setOpen(programme.id)}>
-            <td><button type="button" className="programme-name" onClick={(event) => { event.stopPropagation(); setOpen(programme.id); }} aria-haspopup="dialog"><strong>{programme.name}</strong>{programme.nameEn && programme.nameEn !== programme.name ? <small>{programme.nameEn}</small> : null}</button></td>
-            <td><span className="chip chip-grey">{LEVEL_SHORT[programme.level]} · {programme.years} yrs</span></td>
-            <td>{programme.language === "IT" ? "Italian" : <span className="chip chip-blue">{programme.language === "EN" ? "English" : "IT + EN"}</span>}</td>
-            <td>{route?.label ?? ACCESS_LABELS[programme.access]}</td>
-            <td>{programme.online ? "Online" : programme.cities.join(", ")}</td>
+            <td><button type="button" className="programme-name" onClick={(event) => { event.stopPropagation(); setOpen(programme.id); }} aria-haspopup="dialog"><strong>{programme.name}</strong>{programme.nameEn && programme.nameEn !== programme.name ? <small>{programme.nameEn}</small> : null}<small className="programme-meta">{LEVEL_SHORT[programme.level]} · {programme.years} yrs · {programme.online ? "Online" : programme.cities.join(", ")}</small></button></td>
+            <td className="programme-level">{LEVEL_SHORT[programme.level]} · {programme.years} yrs</td>
+            <td>{programme.language === "IT" ? <span className="muted-line">Italian</span> : <span className="chip chip-blue">{programme.language === "EN" ? "English" : "IT + EN"}</span>}</td>
+            <td><span className={`chip ${programme.access === "OPEN" ? "chip-green" : "chip-orange"}`}>{route?.label ?? ACCESS_LABELS[programme.access]}</span></td>
+            <td className="programme-city">{programme.online ? "Online" : programme.cities.join(", ")}</td>
             <td><Icon name="chevronRight" size={16} /></td>
           </tr>;
         })}</tbody>
       </table>
-    </div>
-    {!visible.length && <p className="profile-empty">No programmes match these filters.</p>}
+    </div> : <p className="profile-empty">No programmes match these filters.</p>}
+    {pages > 1 ? <nav className="pager" aria-label="Pages">
+      <span>{(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, visible.length)} of {visible.length}</span>
+      <span className="pager-links">
+        <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)} aria-label="Previous page"><Icon name="chevronLeft" size={16} /></button>
+        <span className="pager-current">Page {current} of {pages}</span>
+        <button type="button" disabled={current === pages} onClick={() => setPage(current + 1)} aria-label="Next page"><Icon name="chevronRight" size={16} /></button>
+      </span>
+    </nav> : null}
     {openProgramme ? <>
       <div className="side-panel-backdrop" onClick={() => setOpen(null)} aria-hidden="true" />
-      <aside className="side-panel" role="dialog" aria-modal="true" aria-labelledby="programme-panel-title">
-        <div className="side-panel-header"><div><span className="eyebrow">{LEVEL_LABELS[openProgramme.level]} · {openProgramme.years} years</span><h2 id="programme-panel-title">{openProgramme.name}</h2>{openProgramme.nameEn && openProgramme.nameEn !== openProgramme.name ? <p className="muted-line small">{openProgramme.nameEn}</p> : null}</div><button className="icon-button" type="button" aria-label="Close" onClick={() => setOpen(null)} autoFocus><Icon name="close" /></button></div>
+      <aside className="side-panel programme-panel" role="dialog" aria-modal="true" aria-labelledby="programme-panel-title">
+        <span className="sheet-handle" aria-hidden="true" />
+        <div className="side-panel-header"><div><span className="eyebrow">{LEVEL_LABELS[openProgramme.level]} · {openProgramme.years} years · {openProgramme.classCode}</span><h2 id="programme-panel-title">{openProgramme.name}</h2>{openProgramme.nameEn && openProgramme.nameEn !== openProgramme.name ? <p className="muted-line small">{openProgramme.nameEn}</p> : null}<p className="muted-line small">{universityName}</p></div><button className="icon-button" type="button" aria-label="Close" onClick={() => setOpen(null)} autoFocus><Icon name="close" /></button></div>
         <div className="side-panel-body programme-detail">
           <dl>
             <div><dt>Language</dt><dd>{LANGUAGE_LABELS[openProgramme.language]}</dd></div>
             <div><dt>Where</dt><dd>{openProgramme.online ? "Online" : openProgramme.cities.join(", ")}</dd></div>
+            <div><dt>Length</dt><dd>{openProgramme.years} years · {openProgramme.years * 60} ECTS</dd></div>
             <div><dt>Degree class</dt><dd>{openProgramme.classCode} · {openProgramme.field}</dd></div>
-            <div><dt>Admission</dt><dd>{ACCESS_LABELS[openProgramme.access]}</dd></div>
           </dl>
-          {openRoute && <div className="programme-route"><strong>{openRoute.label}</strong><p>{openRoute.detail}</p><a href={openRoute.source.url} target="_blank" rel="noreferrer">{openRoute.source.label} <Icon name="external" size={12} /></a></div>}
-          {openProgramme.url && <a className="secondary-button" href={openProgramme.url} target="_blank" rel="noreferrer">Course website <Icon name="external" size={14} /></a>}
+          <div className="programme-route">
+            <div className="programme-route-head"><span className={`chip ${openProgramme.access === "OPEN" ? "chip-green" : "chip-orange"}`}>{openRoute?.label ?? ACCESS_LABELS[openProgramme.access]}</span><strong>How to get in</strong></div>
+            <p>{openRoute?.detail ?? "No selective entrance test. The course's admission call lists the entry requirements and deadlines."}</p>
+            {openRoute ? <a href={openRoute.source.url} target="_blank" rel="noreferrer">{openRoute.source.label} <Icon name="external" size={12} /></a> : null}
+          </div>
+          <div className="before-apply">
+            <span className="lab">Before you apply</span>
+            <ul>{beforeYouApply(openProgramme.language).map((item) => <li key={item.text}><Icon name="check" size={16} strokeWidth={2} />{item.text}</li>)}</ul>
+          </div>
+        </div>
+        <div className="side-panel-footer programme-actions">
+          {applyHref(openProgramme) ? <a className="primary-button" href={applyHref(openProgramme)!}><Icon name="plus" size={16} />Apply to this programme</a> : null}
+          <div className="programme-actions-row">
+            {openProgramme.url ? <a className="secondary-button" href={openProgramme.url} target="_blank" rel="noreferrer">Course website <Icon name="external" size={14} /></a> : null}
+            <button type="button" className="secondary-button" onClick={() => copyLink(openProgramme)}><Icon name="link" size={16} />Copy link</button>
+          </div>
+          {openIndex >= 0 ? <div className="programme-step"><button type="button" className="text-button" disabled={openIndex === 0} onClick={() => step(-1)}><Icon name="chevronLeft" size={14} />Previous</button><span>{openIndex + 1} of {visible.length}</span><button type="button" className="text-button" disabled={openIndex === visible.length - 1} onClick={() => step(1)}>Next<Icon name="chevronRight" size={14} /></button></div> : null}
         </div>
       </aside>
     </> : null}
