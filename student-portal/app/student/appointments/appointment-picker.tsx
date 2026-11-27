@@ -4,6 +4,7 @@ import { useState } from "react";
 import { buildConsultationCalendar, type BookedConsultation, type CalendarDay, type ConsultationSlot } from "../../../lib/appointments";
 import { useToast } from "../../components/toast-provider";
 import Icon from "../../components/portal-icon";
+import { useT } from "../../components/i18n-provider";
 
 function monthStart(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1, 12));
@@ -11,6 +12,7 @@ function monthStart(date: Date) {
 
 export default function AppointmentPicker({ initialDate, bookedAppointments, applicationId }: { initialDate: string; bookedAppointments: BookedConsultation[]; applicationId: string }) {
   const { showToast } = useToast();
+  const t = useT();
   const firstDate = new Date(initialDate);
   const firstMonth = monthStart(firstDate);
   const firstCalendar = buildConsultationCalendar(firstDate, bookedAppointments, firstMonth);
@@ -22,7 +24,8 @@ export default function AppointmentPicker({ initialDate, bookedAppointments, app
   const slots = calendar.slotsByDate[selectedDateKey] ?? [];
   const selected = slots[selectedIndex];
   const selectedDate = new Date(`${selectedDateKey}T12:00:00Z`);
-  const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" }).format(selectedDate);
+  const dateLabel = t.date(selectedDate, { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" });
+  const monthLabel = t.date(viewMonth, { timeZone: "Europe/Rome", month: "long", year: "numeric" });
   const isFirstMonth = viewMonth.getUTCFullYear() === firstMonth.getUTCFullYear() && viewMonth.getUTCMonth() === firstMonth.getUTCMonth();
 
   async function confirmAppointment() {
@@ -33,15 +36,15 @@ export default function AppointmentPicker({ initialDate, bookedAppointments, app
       const payload = (await response.json()) as { error?: string };
       if (!response.ok) {
         setState("error");
-        showToast(payload.error ?? "That time is no longer available. Choose another slot.", "error");
+        showToast(payload.error ? t.dynamic(payload.error) : t("That time is no longer available. Choose another slot."), "error");
         return;
       }
       setState("done");
-      showToast("Appointment confirmed. Refreshing your schedule…");
+      showToast(t("Appointment confirmed. Refreshing your schedule…"));
       window.setTimeout(() => window.location.reload(), 650);
     } catch {
       setState("error");
-      showToast("Unable to confirm the appointment. Check your connection and try again.", "error");
+      showToast(t("Unable to confirm the appointment. Check your connection and try again."), "error");
     }
   }
 
@@ -62,19 +65,20 @@ export default function AppointmentPicker({ initialDate, bookedAppointments, app
     setState("idle");
   }
 
-  const confirmLabel = selected ? `Confirm ${new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short" }).format(selectedDate)}, ${selected.label.split(" ")[0]}` : "Choose a time";
+  const confirmLabel = selected ? t("Confirm {date}, {time}", { date: t.date(selectedDate, { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short" }), time: selected.label.split(" ")[0] }) : t("Choose a time");
+  const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => t.date(new Date(Date.UTC(2024, 0, day, 12)), { weekday: "narrow", timeZone: "UTC" }));
 
   return <div className="booking-layout">
     <article className="portal-card booking-calendar">
-      <div className="booking-calendar-header"><div><strong>{calendar.monthLabel}</strong><small>Europe/Rome · 30-minute slots</small></div><div className="booking-month-nav"><button type="button" className="icon-button" onClick={() => changeMonth(-1)} disabled={isFirstMonth} aria-label="Previous month"><Icon name="chevronLeft" /></button><button type="button" className="icon-button" onClick={() => changeMonth(1)} aria-label="Next month"><Icon name="chevronRight" /></button></div></div>
-      <div className="booking-weekdays" aria-hidden="true">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <small key={`${day}-${index}`}>{day}</small>)}</div>
-      <div className="booking-days">{calendar.calendarDays.map((day, index) => day ? <button type="button" key={day.dateKey} className={`${day.dateKey === selectedDateKey ? "is-selected" : ""} ${day.available ? "is-available" : ""}`} onClick={() => selectDate(day)} disabled={!day.available || state === "loading"} aria-pressed={day.dateKey === selectedDateKey} aria-label={`${day.dateKey}${day.available ? " available" : " unavailable"}`}>{day.dayNumber}</button> : <span key={`empty-${index}`} aria-hidden="true" />)}</div>
+      <div className="booking-calendar-header"><div><strong>{monthLabel}</strong><small>{t("Europe/Rome · 30-minute slots")}</small></div><div className="booking-month-nav"><button type="button" className="icon-button" onClick={() => changeMonth(-1)} disabled={isFirstMonth} aria-label={t("Previous month")}><Icon name="chevronLeft" /></button><button type="button" className="icon-button" onClick={() => changeMonth(1)} aria-label={t("Next month")}><Icon name="chevronRight" /></button></div></div>
+      <div className="booking-weekdays" aria-hidden="true">{weekdays.map((day, index) => <small key={`${day}-${index}`}>{day}</small>)}</div>
+      <div className="booking-days">{calendar.calendarDays.map((day, index) => day ? <button type="button" key={day.dateKey} className={`${day.dateKey === selectedDateKey ? "is-selected" : ""} ${day.available ? "is-available" : ""}`} onClick={() => selectDate(day)} disabled={!day.available || state === "loading"} aria-pressed={day.dateKey === selectedDateKey} aria-label={day.available ? t("{date} available", { date: day.dateKey }) : t("{date} unavailable", { date: day.dateKey })}>{day.dayNumber}</button> : <span key={`empty-${index}`} aria-hidden="true" />)}</div>
     </article>
     <article className="portal-card booking-slots">
       <h2>{dateLabel}</h2>
-      {slots.length ? <div className="slot-grid" role="radiogroup" aria-label="Available times">{slots.map((slot: ConsultationSlot, index) => <button type="button" role="radio" aria-checked={index === selectedIndex} className={index === selectedIndex ? "is-selected" : ""} key={slot.startsAt} onClick={() => { setSelectedIndex(index); setState("idle"); }} disabled={state === "loading"} title={slot.label}>{slot.label.split(" ")[0]}</button>)}</div> : <p className="muted-line">No free slots on this date. Choose another day or the next month.</p>}
-      <button type="button" className="primary-button booking-confirm" onClick={confirmAppointment} disabled={!selected || state === "loading" || state === "done"}>{state === "loading" ? "Confirming…" : state === "done" ? "Confirmed" : confirmLabel}</button>
-      <small className="muted-line small">Free cancellation up to 24 hours before the call.</small>
+      {slots.length ? <div className="slot-grid" role="radiogroup" aria-label={t("Available times")}>{slots.map((slot: ConsultationSlot, index) => <button type="button" role="radio" aria-checked={index === selectedIndex} className={index === selectedIndex ? "is-selected" : ""} key={slot.startsAt} onClick={() => { setSelectedIndex(index); setState("idle"); }} disabled={state === "loading"} title={slot.label}>{slot.label.split(" ")[0]}</button>)}</div> : <p className="muted-line">{t("No free slots on this date. Choose another day or the next month.")}</p>}
+      <button type="button" className="primary-button booking-confirm" onClick={confirmAppointment} disabled={!selected || state === "loading" || state === "done"}>{state === "loading" ? t("Confirming…") : state === "done" ? t("Confirmed") : confirmLabel}</button>
+      <small className="muted-line small">{t("Free cancellation up to 24 hours before the call.")}</small>
     </article>
   </div>;
 }

@@ -1,8 +1,12 @@
 // Display helpers shared by the student overview, journey, payments and the advisor board.
+// Labels are English; pass the page's translator (t) to get them in the visitor's language.
+import { createTranslator, type Translate } from "./i18n/translate";
+
+const english = createTranslator("en");
 type PhaseLike = { id: string; name: string; order: number; status: string; priceCents: number };
 type PaymentLike = { id: string; phaseId?: string | null; status: string; amountCents: number; createdAt?: string };
 
-export const formatEuro = (cents: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
+export const formatEuro = (cents: number, t?: Translate) => t && t.locale !== "en" ? t.number(cents / 100, { style: "currency", currency: "EUR" }) : new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
 
 export type PhasePaymentState = "paid" | "processing" | "unpaid" | "unpriced";
 
@@ -14,13 +18,13 @@ export function phasePaymentState(phase: PhaseLike, payments: PaymentLike[]): Ph
   return "unpaid";
 }
 
-export function phasePriceLine(phase: PhaseLike, payments: PaymentLike[]) {
+export function phasePriceLine(phase: PhaseLike, payments: PaymentLike[], t: Translate = english) {
   const state = phasePaymentState(phase, payments);
-  if (state === "unpriced") return phase.status === "COMPLETED" ? "Included" : "Not priced yet";
-  const price = formatEuro(payments.find((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED")?.amountCents ?? phase.priceCents);
-  if (state === "paid") return `${price} · Paid`;
-  if (state === "processing") return `${price} · Processing`;
-  return phase.status === "LOCKED" ? price : `${price} · Not paid`;
+  if (state === "unpriced") return phase.status === "COMPLETED" ? t("Included") : t("Not priced yet");
+  const price = formatEuro(payments.find((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED")?.amountCents ?? phase.priceCents, t);
+  if (state === "paid") return `${price} · ${t("Paid")}`;
+  if (state === "processing") return `${price} · ${t("Processing")}`;
+  return phase.status === "LOCKED" ? price : `${price} · ${t("Not paid")}`;
 }
 
 export function phaseStatusChip(status: string): { label: string; tone: "green" | "orange" | "grey" } {
@@ -48,7 +52,7 @@ export function initialsOf(name: string) {
   return name.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
-export function greeting(date = new Date()) {
+export function greeting(date = new Date(), t: Translate = english) {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/Rome" }).format(date));
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return hour < 12 ? t("Good morning") : hour < 18 ? t("Good afternoon") : t("Good evening");
 }
