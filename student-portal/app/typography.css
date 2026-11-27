@@ -1,0 +1,35 @@
+/* Typography: Fraunces for titles and headline numbers, Inter for body and UI text.
+   Loaded last so it can retune spacing that was set for the previous font.
+   Tokens live on body because next/font defines its font variables there. */
+body {
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-text: var(--font-inter), Arial, sans-serif;
+}
+
+body { font-feature-settings: "cv11"; -webkit-font-smoothing: antialiased; }
+
+h1, h2,
+.landing-feature h3,
+.stat-strip-item strong,
+.status-ring-value {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+}
+
+/* Serif titles need far less negative tracking than the old geometric sans. */
+h1, h2, .landing-feature h3 { letter-spacing: -.01em; }
+
+/* Small in-card titles (board columns, calendar days) read better in the text face. */
+h3 { font-family: var(--font-text); }
+.portal-heading h1, .profile-header h1 { letter-spacing: -.015em; }
+.landing-hero h1 { letter-spacing: -.025em; line-height: 1.02; }
+.landing-intro h2, .landing-bottom h2, .landing-history h2 { letter-spacing: -.02em; }
+.stat-strip-item strong { letter-spacing: -.01em; }
+
+/* Small inline counts inside a title stay in the text face. */
+.portal-heading h1 .heading-count,
+.destination-detail-head h2 .heading-count { font-family: var(--font-text); }
+
+/* Numbers line up in tables and counters. */
+table, .stat-strip-item strong, .status-ring-value { font-variant-numeric: tabular-nums lining-nums; }

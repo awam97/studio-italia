@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import ToastProvider from "./components/toast-provider";
 import ConfirmProvider from "./components/confirm-provider";
 import "./globals.css";
@@ -7,12 +7,20 @@ import "./design.css";
 import "./pages.css";
 import "./calm.css";
 import "./destinations.css";
+import "./typography.css";
 
-const poppins = Poppins({
+// Fraunces for titles, Inter for everything else. Both are variable fonts, so one file each covers every weight.
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  axes: ["opsz"],
   display: "swap",
-  variable: "--font-poppins",
+  variable: "--font-fraunces",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +31,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={poppins.variable}><ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider></body>
+      <body className={`${inter.variable} ${fraunces.variable}`}><ToastProvider><ConfirmProvider>{children}</ConfirmProvider></ToastProvider></body>
     </html>
   );
 }
