@@ -288,3 +288,19 @@
   .month-bars-wide { display: none; }
   .month-bars-narrow { display: block; }
 }
+
+/* Google Meet links on calls */
+.meet-join { gap: 6px; padding-bottom: 7px; padding-top: 7px; white-space: nowrap; }
+.meet-pending { white-space: nowrap; }
+.meet-connect { display: grid; gap: 14px; }
+.meet-connect p { font-size: 14px; line-height: 1.55; margin: 0; }
+.meet-connect-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.meet-notice { border-radius: 8px; padding: 10px 12px; }
+.meet-notice.is-ok { background: #e4f3ec; color: var(--green); }
+.meet-notice.is-error { background: #fbe9e9; color: var(--red); }
+@media (max-width: 640px) {
+  .compact-list-row { flex-wrap: wrap; }
+  .compact-list-row .meet-join, .compact-list-row .meet-pending { order: 3; }
+}
+.advisor-upcoming-card .meet-join { padding-left: 10px; padding-right: 10px; }
+.advisor-upcoming-card .meet-join span { display: none; }

@@ -26,6 +26,13 @@ function kindOf(item: NotificationItem): Kind | undefined {
   return undefined;
 }
 
+// Turns a Google Meet link inside a notification into a link that opens the call.
+function MessageText({ text }: { text: string }) {
+  const match = text.match(/https:\/\/meet\.google\.com\/[a-z0-9-]+/i);
+  if (!match || match.index === undefined) return <>{text}</>;
+  return <>{text.slice(0, match.index)}<a href={match[0]} target="_blank" rel="noopener noreferrer">{match[0]}</a>{text.slice(match.index + match[0].length)}</>;
+}
+
 export default function NotificationList({ initialNotifications, role }: { initialNotifications: NotificationItem[]; role: "student" | "advisor" | "it_admin" }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -65,7 +72,7 @@ export default function NotificationList({ initialNotifications, role }: { initi
           <span className={`today-icon ${notification.read ? "tone-grey" : "tone-blue"}`}><Icon name={kind?.icon ?? "bell"} size={18} /></span>
           <div className="notification-copy">
             <strong>{notification.title}</strong>
-            <p>{notification.message}</p>
+            <p><MessageText text={notification.message} /></p>
             <div className="notification-actions">
               {kind ? <a className="text-link" href={kind.href[role]} onClick={() => { if (!notification.read) void markRead([notification.id]); }}>{kind.label}</a> : null}
               {!notification.read ? <button className="text-action" type="button" disabled={busy} onClick={() => markRead([notification.id])}>Mark as read</button> : null}

@@ -4,9 +4,9 @@ import { useState } from "react";
 import Icon from "../../components/portal-icon";
 import { useToast } from "../../components/toast-provider";
 
-type Appointment = { id: string; startsAt: string; endsAt: string; status: string };
+type Appointment = { id: string; startsAt: string; endsAt: string; status: string; meetingUrl?: string };
 
-export default function AppointmentList({ initialAppointments, advisorName }: { initialAppointments: Appointment[]; advisorName?: string }) {
+export default function AppointmentList({ initialAppointments, advisorName, meetEnabled = false }: { initialAppointments: Appointment[]; advisorName?: string; meetEnabled?: boolean }) {
   const { showToast } = useToast();
   const [appointments, setAppointments] = useState(initialAppointments);
 
@@ -32,6 +32,7 @@ export default function AppointmentList({ initialAppointments, advisorName }: { 
     {appointments.map((appointment) => <div className="compact-list-row" key={appointment.id}>
       <span className="calendar-icon"><small>{monthFormatter.format(new Date(appointment.startsAt))}</small><b>{dayFormatter.format(new Date(appointment.startsAt))}</b></span>
       <p><strong>{romeDateFormatter.format(new Date(appointment.startsAt))}</strong><small>{romeTimeFormatter.format(new Date(appointment.startsAt))}–{romeTimeFormatter.format(new Date(appointment.endsAt))}</small></p>
+      {appointment.meetingUrl ? <a className="secondary-button meet-join" href={appointment.meetingUrl} target="_blank" rel="noopener noreferrer"><Icon name="video" size={16} />Join Google Meet</a> : meetEnabled ? <small className="muted-line small meet-pending">Video link not added yet</small> : null}
       <button className="text-button danger" type="button" onClick={() => cancel(appointment.id)} aria-label={`Cancel call on ${romeDateFormatter.format(new Date(appointment.startsAt))}`}>Cancel</button>
     </div>)}
   </section>;
