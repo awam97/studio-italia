@@ -50,6 +50,7 @@ export function parseStudyDetails(body: Record<string, unknown>) {
     university: normalizeUniversityName(typeof body.university === "string" ? body.university.trim() : ""),
     applicationDate: typeof body.applicationDate === "string" ? body.applicationDate.trim() : "",
     studyType: (typeof body.studyType === "string" ? body.studyType : "") as StudyType,
+    programme: typeof body.programme === "string" && body.programme.trim() ? body.programme.trim().slice(0, 200) : undefined,
   };
   return isValidStudyDetails(details) ? details : null;
 }

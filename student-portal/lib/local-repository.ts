@@ -38,7 +38,7 @@ export type PortalMessage = {
 
 export type LocalData = {
   users: Array<PortalUser & { passwordHash?: string; mustChangePassword?: boolean }>;
-  applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number }>;
+  applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
   appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
@@ -67,9 +67,9 @@ function mapAssignedStudent(user: LocalData["users"][number]) {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
-export type ApplicationStudyDetails = { country: string; university: string; applicationDate: string; studyType: StudyType };
+export type ApplicationStudyDetails = { country: string; university: string; programme?: string; applicationDate: string; studyType: StudyType };
 
-export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; applicationDate?: string; studyType?: string; progress: number; currentPhase?: string };
+export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number; currentPhase?: string };
 
 function getApplicationTitle(application: { title?: string; destination: string }) {
   return application.title?.trim() || `${application.destination} study application`;
@@ -149,7 +149,7 @@ export async function getStudentOverview(studentId: string, requestedApplication
     const applications = await prisma.application.findMany({ where: { studentId }, include: { student: true, advisor: true, documents: true, phases: true }, orderBy: { updatedAt: "desc" } });
     const application = (requestedApplicationId ? applications.find((item) => item.id === requestedApplicationId) : undefined) ?? applications[0];
     if (!application) return null;
-    const toSummary = (item: typeof applications[number]): PortalApplication => ({ id: item.id, studentId: item.studentId, advisorId: item.advisorId ?? "", title: item.title, status: item.status, destination: item.destination, country: item.country ?? undefined, university: item.university ?? undefined, applicationDate: formatDateOfBirth(item.applicationDate), studyType: item.studyType ?? undefined, progress: item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : 0, currentPhase: item.phases.find((phase) => phase.status === "CURRENT") ? getStandardApplicationPhaseName(item.phases.find((phase) => phase.status === "CURRENT")!.order) ?? item.phases.find((phase) => phase.status === "CURRENT")!.name : undefined });
+    const toSummary = (item: typeof applications[number]): PortalApplication => ({ id: item.id, studentId: item.studentId, advisorId: item.advisorId ?? "", title: item.title, status: item.status, destination: item.destination, country: item.country ?? undefined, university: item.university ?? undefined, programme: item.programme ?? undefined, applicationDate: formatDateOfBirth(item.applicationDate), studyType: item.studyType ?? undefined, progress: item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : 0, currentPhase: item.phases.find((phase) => phase.status === "CURRENT") ? getStandardApplicationPhaseName(item.phases.find((phase) => phase.status === "CURRENT")!.order) ?? item.phases.find((phase) => phase.status === "CURRENT")!.name : undefined });
     return { student: { id: application.student.id, name: application.student.name, email: application.student.email, role: application.student.role === "STUDENT" ? "student" as const : "advisor_admin" as const, dateOfBirth: formatDateOfBirth(application.student.dateOfBirth), city: application.student.city ?? undefined, phone: application.student.phone ?? undefined, avatarStorageKey: application.student.avatarStorageKey ?? undefined, avatarMimeType: application.student.avatarMimeType ?? undefined }, advisor: application.advisor ? { id: application.advisor.id, name: application.advisor.name, email: application.advisor.email, avatarStorageKey: application.advisor.avatarStorageKey ?? undefined } : null, application: toSummary(application), applications: applications.map(toSummary), phases: application.phases.slice().sort((left, right) => left.order - right.order).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: getStandardApplicationPhaseName(phase.order) ?? phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })), documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), notifications: await getUserNotifications(studentId) };
   }
   const data = await readLocalData();
@@ -589,6 +589,7 @@ export async function createStudentApplication(studentId: string, title: string,
           destination: details.country,
           country: details.country,
           university: details.university,
+          programme: details.programme ?? null,
           applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`),
           studyType: details.studyType,
           phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ ...phase, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: priceFor(phase.order) })) },
@@ -606,7 +607,7 @@ export async function createStudentApplication(studentId: string, title: string,
   const student = data.users.find((user) => user.id === studentId && user.role === "student");
   if (!student) return { error: "STUDENT_NOT_FOUND" as const };
   const applicationId = `application-${randomUUID()}`;
-  data.applications.push({ id: applicationId, studentId, advisorId: advisorId ?? "", status: "DRAFT", title, destination: details.country, country: details.country, university: details.university, applicationDate: details.applicationDate, studyType: details.studyType, progress: 0 });
+  data.applications.push({ id: applicationId, studentId, advisorId: advisorId ?? "", status: "DRAFT", title, destination: details.country, country: details.country, university: details.university, programme: details.programme, applicationDate: details.applicationDate, studyType: details.studyType, progress: 0 });
   STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: priceFor(phase.order) }));
   if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application", message: `${student.name} started ${title}. It uses the standard phase prices.`, read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
@@ -621,12 +622,12 @@ export async function updateStudentApplicationDetails(applicationId: string, stu
     if (!existing) return { error: "NOT_FOUND" as const };
     if (existing.status === "COMPLETED") return { error: "LOCKED" as const };
     const updated = await prisma.$transaction(async (tx) => {
-      const application = await tx.application.update({ where: { id: applicationId }, data: { destination: details.country, country: details.country, university: details.university, applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`), studyType: details.studyType } });
+      const application = await tx.application.update({ where: { id: applicationId }, data: { destination: details.country, country: details.country, university: details.university, programme: details.programme ?? null, applicationDate: new Date(`${details.applicationDate}T00:00:00.000Z`), studyType: details.studyType } });
       if (application.advisorId) await tx.notification.create({ data: { userId: application.advisorId, title: "Study destination updated", message: `${existing.student.name} updated the study destination for ${application.title}.` } });
       await tx.auditLog.create({ data: { actorId: studentId, action: "APPLICATION_DETAILS_UPDATED", entity: "Application", entityId: application.id } });
       return application;
     });
-    return { application: { id: updated.id, country: updated.country ?? "", university: updated.university ?? "", applicationDate: formatDateOfBirth(updated.applicationDate) ?? "", studyType: updated.studyType ?? "" } };
+    return { application: { id: updated.id, country: updated.country ?? "", university: updated.university ?? "", programme: updated.programme ?? undefined, applicationDate: formatDateOfBirth(updated.applicationDate) ?? "", studyType: updated.studyType ?? "" } };
   }
   const data = await readLocalData();
   const application = data.applications.find((item) => item.id === applicationId && item.studentId === studentId);
@@ -636,12 +637,13 @@ export async function updateStudentApplicationDetails(applicationId: string, stu
   application.destination = details.country;
   application.country = details.country;
   application.university = details.university;
+  application.programme = details.programme;
   application.applicationDate = details.applicationDate;
   application.studyType = details.studyType;
   if (application.advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: application.advisorId, title: "Study destination updated", message: `${student?.name ?? "Your student"} updated the study destination for ${getApplicationTitle(application)}.`, read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_DETAILS_UPDATED", entity: "Application", entityId: application.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
-  return { application: { id: application.id, country: application.country, university: application.university, applicationDate: application.applicationDate, studyType: application.studyType } };
+  return { application: { id: application.id, country: application.country, university: application.university, programme: application.programme, applicationDate: application.applicationDate, studyType: application.studyType } };
 }
 
 export type ActivityEntry = { id: string; actorId: string; actorName: string; actorRole: string; action: string; entity: string; entityId: string; createdAt: string };
@@ -670,7 +672,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
     ]);
     const students = users.flatMap((student) => student.applications.map((application) => ({
       student: { id: student.id, name: student.name, email: student.email, role: "student" as const },
-      application: { id: application.id, studentId: student.id, advisorId: application.advisorId ?? "", title: application.title, status: application.status, destination: application.destination, country: application.country ?? undefined, university: application.university ?? undefined, applicationDate: formatDateOfBirth(application.applicationDate), studyType: application.studyType ?? undefined, progress: application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0 },
+      application: { id: application.id, studentId: student.id, advisorId: application.advisorId ?? "", title: application.title, status: application.status, destination: application.destination, country: application.country ?? undefined, university: application.university ?? undefined, programme: application.programme ?? undefined, applicationDate: formatDateOfBirth(application.applicationDate), studyType: application.studyType ?? undefined, progress: application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0 },
       phases: application.phases.slice().sort((left, right) => left.order - right.order).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: getStandardApplicationPhaseName(phase.order) ?? phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })),
       documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })),
       payments: application.payments.map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, providerRef: payment.providerRef ?? undefined, advisorNote: payment.advisorNote ?? undefined, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })),
