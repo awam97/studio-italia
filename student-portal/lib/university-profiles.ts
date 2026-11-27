@@ -125,6 +125,8 @@ export type ProgrammeFilters = { q?: string; level?: string; language?: string; 
 export type ProgrammeMatch = { programme: Programme; university: string; universityType: ItalianUniversity["type"]; slug: string };
 
 export const PROGRAMME_TOTAL = Object.values(programmes).reduce((sum, list) => sum + list.length, 0);
+/** Programmes taught fully or partly in English (Universitaly language EN or IT/EN). */
+export const PROGRAMMES_WITH_ENGLISH = Object.values(programmes).reduce((sum, list) => sum + list.filter((programme) => programme.language !== "IT").length, 0);
 
 /**
  * The programme finder on Study destinations: every programme at every university, filtered on the server

@@ -871,10 +871,3 @@
 .profile-photo-controls { left: 0; position: absolute; top: 80px; width: 220px; }
 @media (max-width: 620px) { .form-grid-spacer { display: none; } }
 
-/* Landing */
-.landing-hero h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; }
-.landing-history + .landing-history { margin-top: 24px; }
-.landing-phase-list strong { color: #e6edf4; }
-.landing-feature h3 { margin-top: 18px; }
-.landing-feature p { font-size: 14px; }
-.landing-feature > span { align-items: center; background: #fdeee3; border-radius: 50%; display: inline-flex; font-size: 13px; height: 28px; justify-content: center; width: 28px; }
