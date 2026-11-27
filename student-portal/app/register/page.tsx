@@ -2,7 +2,8 @@ import RegisterForm from "./register-form";
 import GoogleAuthButton from "../components/google-auth-button";
 import AuthBrand from "../components/auth-brand";
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
+  const params = await searchParams;
   return (
     <main className="auth-page">
       <section className="auth-card">
@@ -11,8 +12,7 @@ export default function RegisterPage() {
         <h1>Create your account</h1>
         <p>Open a student account to start your study application.</p>
         <RegisterForm />
-        <div className="auth-divider"><span>or</span></div>
-        <GoogleAuthButton mode="register" />
+        <GoogleAuthButton mode="register" status={typeof params.google === "string" ? params.google : undefined} />
         <p className="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
         <p className="auth-note">What happens next: tell us where you want to study, and your advisor sets up your first phase.</p>
         </div>

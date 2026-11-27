@@ -37,24 +37,34 @@ function signState(value: string) {
   return createHmac("sha256", getSessionSecret()).update(`google-oauth:${value}`).digest("base64url");
 }
 
-export function createOAuthState(userId: string) {
+/** Signs any small payload into an OAuth state value plus a nonce for a cookie. */
+export function createSignedState(data: Record<string, unknown>) {
   const nonce = randomBytes(18).toString("base64url");
-  const payload = Buffer.from(JSON.stringify({ userId, nonce, expiresAt: Date.now() + 10 * 60 * 1000 })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ ...data, nonce, expiresAt: Date.now() + 10 * 60 * 1000 })).toString("base64url");
   return { state: `${payload}.${signState(payload)}`, nonce };
 }
 
-export function verifyOAuthState(state: string | null, cookieNonce: string | undefined, userId: string) {
-  if (!state || !cookieNonce) return false;
+/** Returns the payload when the state is genuine, unexpired and matches the cookie nonce. */
+export function readSignedState(state: string | null, cookieNonce: string | undefined): Record<string, unknown> | null {
+  if (!state || !cookieNonce) return null;
   const [payload, signature] = state.split(".");
-  if (!payload || !signature) return false;
+  if (!payload || !signature) return null;
   const expected = signState(payload);
-  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return false;
+  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { userId?: string; nonce?: string; expiresAt?: number };
-    return parsed.userId === userId && parsed.nonce === cookieNonce && typeof parsed.expiresAt === "number" && parsed.expiresAt > Date.now();
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Record<string, unknown>;
+    return parsed.nonce === cookieNonce && typeof parsed.expiresAt === "number" && parsed.expiresAt > Date.now() ? parsed : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function createOAuthState(userId: string) {
+  return createSignedState({ userId });
+}
+
+export function verifyOAuthState(state: string | null, cookieNonce: string | undefined, userId: string) {
+  return readSignedState(state, cookieNonce)?.userId === userId;
 }
 
 export function buildGoogleAuthUrl(state: string, loginHint?: string) {
