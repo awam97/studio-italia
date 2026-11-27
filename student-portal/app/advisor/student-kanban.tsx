@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "../components/toast-provider";
+import { useConfirm } from "../components/confirm-provider";
 import Icon from "../components/portal-icon";
 
 type PhaseStatus = "LOCKED" | "CURRENT" | "COMPLETED";
@@ -40,6 +41,7 @@ function paymentChip(item: BoardStudent, phase?: BoardPhase) {
 
 export default function StudentKanban({ students, notStarted = [], prices = {} }: { students: BoardStudent[]; notStarted?: NotStartedStudent[]; prices?: Record<number, number> }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [items, setItems] = useState(students);
   const [draggingStudentId, setDraggingStudentId] = useState<string | null>(null);
   const [busyStudentId, setBusyStudentId] = useState<string | null>(null);
@@ -58,6 +60,15 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
     const student = items.find((item) => item.applicationId === studentId);
     const targetPhase = student?.phases.find((phase) => phase.order === targetOrder);
     if (!student || !targetPhase) return;
+    const current = getCurrentPhase(student.phases);
+    if (current?.order === targetOrder) return;
+    const backwards = current ? targetOrder < current.order : false;
+    const ok = await confirm({
+      title: `Move ${student.student.name} to ${targetPhase.name}?`,
+      message: backwards ? `Phases after ${targetPhase.name} go back to locked. Payments already made are kept.` : `Phases before ${targetPhase.name} are marked completed.`,
+      confirmLabel: "Move student", icon: "phases",
+    });
+    if (!ok) return;
     const previous = items;
     setItems(items.map((item) => item.applicationId !== studentId ? item : { ...item, phases: item.phases.map((phase) => ({ ...phase, status: phase.order < targetOrder ? "COMPLETED" as const : phase.order > targetOrder ? "LOCKED" as const : "CURRENT" as const })) }));
     setBusyStudentId(studentId);

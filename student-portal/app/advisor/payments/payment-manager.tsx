@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../../components/toast-provider";
+import { useConfirm } from "../../components/confirm-provider";
 import InfoTip from "../../components/info-tip";
 import Icon from "../../components/portal-icon";
 import { formatEuro, paymentStatusChip } from "../../../lib/phase-display";
@@ -16,16 +17,15 @@ const shortDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "nume
 export default function PaymentManager({ application }: { application: Application }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [payments, setPayments] = useState(() => application.payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   function edit(payment: Payment) {
     setEditingId(payment.id);
-    setConfirmDeleteId(null);
     setAmount((payment.amountCents / 100).toFixed(2));
     setNote(payment.advisorNote);
   }
@@ -55,13 +55,13 @@ export default function PaymentManager({ application }: { application: Applicati
     try {
       const response = await fetch(`/api/advisor/payments/${encodeURIComponent(payment.id)}`, { method: "DELETE" });
       const body = (await response.json()) as { error?: string };
-      if (!response.ok) { showToast(body.error ?? "Could not delete the payment.", "error"); router.refresh(); return; }
+      if (!response.ok) { showToast(body.error ?? "Could not delete the payment.", "error"); router.refresh(); return false; }
       setPayments((current) => current.filter((item) => item.id !== payment.id));
-      setConfirmDeleteId(null);
       showToast("Unpaid payment record deleted.");
       router.refresh();
     } catch {
       showToast("Could not delete the payment. Check your connection and try again.", "error");
+      return false;
     } finally {
       setBusyId(null);
     }
@@ -87,9 +87,8 @@ export default function PaymentManager({ application }: { application: Applicati
             <strong className="advisor-payment-amount">{formatEuro(payment?.amountCents ?? phase?.priceCents ?? 0)}</strong>
             <span className={`chip chip-${chip.tone}`}>{payment?.status === "REQUIRES_PAYMENT" ? "Unpaid" : chip.label}</span>
             <div className="advisor-payment-actions">
-              {payment?.canManage && !isEditing ? confirmDeleteId === payment.id
-                ? <><span className="muted-label">Delete this record?</span><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => setConfirmDeleteId(null)}>Keep</button><button className="danger-button" type="button" disabled={busyId !== null} onClick={() => remove(payment)}>{busyId === payment.id ? "Deleting…" : "Delete"}</button></>
-                : <><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}><Icon name="edit" size={14} />Edit</button><button className="icon-button danger" type="button" aria-label={`Delete unpaid record for ${name}`} disabled={busyId !== null} onClick={() => { setEditingId(null); setConfirmDeleteId(payment.id); }}><Icon name="trash" size={16} /></button></>
+              {payment?.canManage && !isEditing
+                ? <><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}><Icon name="edit" size={14} />Edit</button><button className="icon-button danger" type="button" aria-label={`Delete unpaid record for ${name}`} disabled={busyId !== null} onClick={() => { setEditingId(null); void confirm({ title: "Delete this payment record?", message: `The unpaid ${formatEuro(payment.amountCents)} record for ${name} is removed and ${application.studentName} is notified. This cannot be undone.`, confirmLabel: "Delete record", cancelLabel: "Keep record", busyLabel: "Deleting…", tone: "danger", icon: "trash", action: () => remove(payment) }); }}><Icon name="trash" size={16} /></button></>
                 : payment && !isEditing ? <span className="muted-label" title="Read only"><Icon name="lock" size={14} /><span className="sr-only">Read only</span></span> : null}
             </div>
           </div>

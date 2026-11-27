@@ -6,6 +6,7 @@ import Icon from "../../components/portal-icon";
 import { useToast } from "../../components/toast-provider";
 import DocumentUploadForm from "./upload-form";
 import { Modal } from "../../components/compact-ui";
+import { useConfirm } from "../../components/confirm-provider";
 
 type DocumentItem = { id: string; name: string; status: string; advisorNote?: string; canDelete: boolean };
 type Filter = "ALL" | "TODO" | "REVIEW" | "APPROVED";
@@ -21,6 +22,7 @@ const statusMeta: Record<string, { label: string; tone: string; icon: "documents
 export default function DocumentList({ documents, applicationId, advisorName }: { documents: DocumentItem[]; applicationId: string; advisorName: string }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [filter, setFilter] = useState<Filter>("ALL");
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -41,18 +43,22 @@ export default function DocumentList({ documents, applicationId, advisorName }: 
     setUploading(true);
   }
 
-  async function removeDocument(document: DocumentItem) {
-    if (!window.confirm(`Delete ${document.name}? This cannot be undone.`)) return;
+  function removeDocument(document: DocumentItem) {
+    void confirm({ title: `Delete ${document.name}?`, message: "The file is removed for you and your advisor. This cannot be undone.", confirmLabel: "Delete", busyLabel: "Deleting…", tone: "danger", icon: "trash", action: () => deleteDocument(document) });
+  }
+
+  async function deleteDocument(document: DocumentItem) {
     setDeletingId(document.id);
     try {
       const response = await fetch(`/api/student/documents/${encodeURIComponent(document.id)}`, { method: "DELETE" });
       const body = (await response.json()) as { error?: string };
-      if (!response.ok) { showToast(body.error ?? "Could not delete the document.", "error"); router.refresh(); return; }
+      if (!response.ok) { showToast(body.error ?? "Could not delete the document.", "error"); router.refresh(); return false; }
       setDeletedIds((current) => [...current, document.id]);
       showToast("Document deleted.");
       router.refresh();
     } catch {
       showToast("Could not delete the document. Check your connection and try again.", "error");
+      return false;
     } finally {
       setDeletingId(null);
     }

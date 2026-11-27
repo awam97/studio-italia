@@ -3,25 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
+import { useConfirm } from "../components/confirm-provider";
 import Icon from "../components/portal-icon";
 
-export default function AppointmentActions({ appointmentId }: { appointmentId: string }) {
+export default function AppointmentActions({ appointmentId, studentName, when }: { appointmentId: string; studentName?: string; when?: string }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const [state, setState] = useState<"idle" | "confirm" | "busy">("idle");
+  const confirm = useConfirm();
   async function cancel() {
-    setState("busy");
     try {
       const response = await fetch(`/api/advisor/appointments/${appointmentId}`, { method: "DELETE" });
-      if (response.ok) { showToast("Appointment cancelled. The student has been notified."); router.refresh(); }
-      else showToast("Could not cancel the appointment.", "error");
+      if (response.ok) { showToast("Appointment cancelled. The student has been notified."); router.refresh(); return; }
+      showToast("Could not cancel the appointment.", "error");
     } catch {
       showToast("Could not cancel the appointment. Check your connection and try again.", "error");
     }
-    setState("idle");
+    return false;
   }
-  if (state === "confirm" || state === "busy") return <div className="appointment-confirm"><span className="muted-label">Cancel this call?</span><button className="secondary-button" type="button" disabled={state === "busy"} onClick={() => setState("idle")}>Keep</button><button className="danger-button" type="button" disabled={state === "busy"} onClick={cancel}>{state === "busy" ? "Cancelling…" : "Cancel call"}</button></div>;
-  return <button className="text-action danger" type="button" onClick={() => setState("confirm")}>Cancel</button>;
+  return <button className="text-action danger" type="button" onClick={() => void confirm({
+    title: "Cancel this call?",
+    message: `${studentName ? `The call with ${studentName}` : "The call"}${when ? ` on ${when}` : ""} will be cancelled and the student will be told by email.`,
+    confirmLabel: "Cancel call", cancelLabel: "Keep call", busyLabel: "Cancelling…", tone: "danger", icon: "appointments", action: cancel,
+  })}>Cancel</button>;
 }
 
 /** "Join" for a call with a Google Meet link, or "Add Meet link" when Google is connected but the call has none. */

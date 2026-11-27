@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useToast } from "../../components/toast-provider";
+import { useConfirm } from "../../components/confirm-provider";
 import InfoTip from "../../components/info-tip";
 import Icon from "../../components/portal-icon";
 
@@ -14,6 +15,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 
 export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { initial: Phase[]; activeCounts?: Record<number, number> }) {
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [saved, setSaved] = useState(initial);
   const [drafts, setDrafts] = useState(() => initial.map(toDraft));
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,9 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
     setDrafts((items) => { const next = [...items]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; });
   }
   function add() { setDrafts((items) => [...items, { id: `new-${Date.now()}`, name: "New phase", price: "0.00", isActive: true, isNew: true }]); }
-  function discard() { setDrafts(saved.map(toDraft)); }
+  function discard() {
+    void confirm({ title: "Discard your changes?", message: `${plural(changes.count, "unsaved change")} (${changes.summary}) will be lost.`, confirmLabel: "Discard", cancelLabel: "Keep editing", tone: "danger", icon: "trash", action: () => setDrafts(saved.map(toDraft)) });
+  }
 
   async function save() {
     for (const draft of drafts) {
@@ -60,6 +64,8 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
       if (!Number.isFinite(cents) || cents < 0 || cents > 10_000_000) { showToast(`Enter a price for ${draft.name.trim()} between €0 and €100,000.`, "error"); return; }
     }
     if (!drafts.some((draft) => draft.isActive)) { showToast("Keep at least one phase active.", "error"); return; }
+    const ok = await confirm({ title: "Save the phase template?", message: `${changes.summary.charAt(0).toUpperCase()}${changes.summary.slice(1)}. New applications will use the new template; existing applications keep their history.`, confirmLabel: "Save template", icon: "phases" });
+    if (!ok) return;
     setBusy(true);
     try {
       const phases = drafts.map((draft, index) => ({ ...(draft.isNew ? {} : { id: draft.id }), order: index + 1, name: draft.name.trim(), priceCents: toCents(draft.price), isActive: draft.isActive }));
