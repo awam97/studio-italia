@@ -6,12 +6,14 @@ import { formatEuro, initialsOf } from "../../../../lib/phase-display";
 import { ITALIAN_UNIVERSITIES } from "../../../../lib/italian-universities";
 import { requireSession } from "../../../../lib/session";
 import { STUDY_TYPES } from "../../../../lib/study-catalog";
+import { getProgrammeOptions } from "../../../../lib/university-profiles";
 
-export default async function NewApplicationPage({ searchParams }: { searchParams: Promise<{ university?: string | string[]; studyType?: string | string[]; title?: string | string[] }> }) {
+export default async function NewApplicationPage({ searchParams }: { searchParams: Promise<{ university?: string | string[]; studyType?: string | string[]; title?: string | string[]; programmeId?: string | string[] }> }) {
   const session = await requireSession("student");
   const query = await searchParams;
   const initialUniversity = typeof query.university === "string" && ITALIAN_UNIVERSITIES.some((item) => item.name === query.university) ? query.university : undefined;
   const initialStudyType = STUDY_TYPES.find((type) => type.value === query.studyType)?.value;
+  const initialProgramme = initialUniversity && typeof query.programmeId === "string" ? getProgrammeOptions(initialUniversity).find((item) => item.id === query.programmeId) : undefined;
   const initialTitle = typeof query.title === "string" && query.title.trim().length >= 2 ? query.title.trim().slice(0, 120) : undefined;
   const [overview, profile, prices] = await Promise.all([getStudentOverview(session.userId), getLocalUser(session.userId), getStandardPhasePrices().catch(() => [])]);
   const name = overview?.student?.name ?? profile?.name ?? "Student";
@@ -21,7 +23,7 @@ export default async function NewApplicationPage({ searchParams }: { searchParam
     <a className="back-link" href="/student/applications"><Icon name="chevronLeft" size={16} />Applications</a>
     <div className="portal-heading"><h1>Start a study application</h1></div>
     <div className="form-with-aside">
-      <article className="portal-card application-details-card"><ApplicationForm initialUniversity={initialUniversity} initialStudyType={initialStudyType} initialTitle={initialTitle} /></article>
+      <article className="portal-card application-details-card"><ApplicationForm initialUniversity={initialUniversity} initialStudyType={initialStudyType} initialTitle={initialTitle} initialProgramme={initialProgramme?.label} /></article>
       <aside className="portal-card what-next-card">
         <h2>What happens next</h2>
         <ol className="numbered-steps">

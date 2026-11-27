@@ -87,6 +87,8 @@
 .university-options li.is-active { background: var(--soft); }
 .university-options strong { display: block; font-size: 14px; font-weight: 600; }
 .university-options small { color: var(--muted); display: block; font-size: 12px; font-weight: 400; }
+.programme-options li { justify-content: flex-start; }
+.programme-options li > span:last-child { flex: 1; min-width: 0; text-align: left; }
 .application-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .what-next-card { display: flex; flex-direction: column; gap: 16px; }
 .numbered-steps { display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }

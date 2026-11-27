@@ -56,6 +56,12 @@ for (const path of ["/student", "/student/applications", "/student/applications/
   const page = await request(path, { headers: { cookie: studentCookie } });
   assert(page.status === 200, `student page failed: ${path}`);
 }
+const bolognaProgrammes = await request(`/api/programmes?university=${encodeURIComponent("Università degli Studi di Bologna")}`, { headers: { cookie: studentCookie } });
+assert(bolognaProgrammes.status === 200, "programme picker list failed");
+const bolognaList = (await bolognaProgrammes.json()).programmes ?? [];
+assert(bolognaList.length > 100 && bolognaList.every((item) => item.label && item.level), "programme picker list is incomplete");
+const fakeProgramme = await request("/api/student/applications", { method: "POST", headers: { cookie: studentCookie, "Content-Type": "application/json", Origin: baseUrl }, body: JSON.stringify({ title: "Smoke programme check", country: "Italy", university: "Università degli Studi di Bologna", applicationDate: "2026-11-27", studyType: "MASTER", programme: "Not a real programme" }) });
+assert(fakeProgramme.status === 400, "application accepted a programme the university does not offer");
 const studentDocumentsPage = await request("/student/documents", { headers: { cookie: studentCookie } });
 const studentDocumentsHtml = await studentDocumentsPage.text();
 assert(studentDocumentsHtml.includes(">Upload<") && studentDocumentsHtml.includes("tabs-toolbar") && studentDocumentsHtml.includes("portal-toast-region"), "document upload or toast UI is missing");

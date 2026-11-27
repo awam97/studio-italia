@@ -1,19 +1,24 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { getStudyCountry, STUDY_CATALOG, STUDY_TYPES, type StudyType } from "../../lib/study-catalog";
+import type { ProgrammeOption } from "../../lib/university-profiles";
+import CategoryIcon from "./programme-category";
 
 type StudyDetailsFieldsProps = {
   country: string;
   university: string;
   applicationDate: string;
   studyType: string;
+  /** The programme label; leave out (with onProgrammeChange) to hide the programme picker. */
+  programme?: string;
   disabled?: boolean;
   idPrefix?: string;
   onCountryChange: (value: string) => void;
   onUniversityChange: (value: string) => void;
   onApplicationDateChange: (value: string) => void;
   onStudyTypeChange: (value: StudyType) => void;
+  onProgrammeChange?: (value: string, option?: ProgrammeOption) => void;
   /** Rendered between the university and date fields (the new application form puts the name there). */
   children?: React.ReactNode;
 };
@@ -66,9 +71,83 @@ function UniversityCombobox({ id, value, disabled, universities, onChange }: { i
   </div>;
 }
 
-export default function StudyDetailsFields({ country, university, applicationDate, studyType, disabled = false, idPrefix = "study", onCountryChange, onUniversityChange, onApplicationDateChange, onStudyTypeChange, children }: StudyDetailsFieldsProps) {
+const LEVEL_SHORT = { BACHELOR: "Bachelor's", MASTER: "Master's", SINGLE_CYCLE: "Single-cycle" } as const;
+/** Universitaly lists degree programmes only, so the picker shows for bachelor's and master's applications. */
+const LEVELS_FOR_TYPE: Partial<Record<string, ProgrammeOption["level"][]>> = { BACHELOR: ["BACHELOR"], MASTER: ["MASTER", "SINGLE_CYCLE"] };
+const programmeCache = new Map<string, Promise<ProgrammeOption[]>>();
+function loadProgrammes(university: string) {
+  if (!programmeCache.has(university)) {
+    programmeCache.set(university, fetch(`/api/programmes?university=${encodeURIComponent(university)}`).then((response) => response.ok ? response.json() : { programmes: [] }).then((body: { programmes?: ProgrammeOption[] }) => body.programmes ?? []).catch(() => { programmeCache.delete(university); return []; }));
+  }
+  return programmeCache.get(university)!;
+}
+
+function ProgrammeCombobox({ id, university, studyType, value, disabled, onChange }: { id: string; university: string; studyType: string; value: string; disabled: boolean; onChange: (value: string, option?: ProgrammeOption) => void }) {
+  const [loaded, setLoaded] = useState<{ university: string; list: ProgrammeOption[] } | null>(null);
+  const [query, setQuery] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+  const listId = `${id}-options`;
+  useEffect(() => {
+    let live = true;
+    if (university) loadProgrammes(university).then((list) => { if (live) setLoaded({ university, list }); });
+    return () => { live = false; };
+  }, [university]);
+  const all = loaded?.university === university ? loaded.list : null;
+  const levels = LEVELS_FOR_TYPE[studyType];
+  const forType = useMemo(() => all ? (levels ? all.filter((item) => levels.includes(item.level)) : all) : [], [all, levels]);
+  const text = query ?? value;
+  const matches = useMemo(() => {
+    const term = normalise(text.trim());
+    const list = term && text !== value ? forType.filter((item) => normalise(`${item.label} ${item.nameEn ?? ""} ${item.classCode} ${item.cities.join(" ")}`).includes(term)) : forType;
+    return list.slice(0, 60);
+  }, [forType, text, value]);
+  const choose = (item: ProgrammeOption) => { onChange(item.label, item); setQuery(null); setOpen(false); };
+  const loading = Boolean(university) && !all;
+  const kind = studyType === "BACHELOR" ? "bachelor's " : studyType === "MASTER" ? "master's " : "";
+  const hint = !university ? "Choose a university first." : loading ? "Loading programmes…" : forType.length ? `${forType.length} ${kind}programmes at this university on Universitaly. Optional.` : all?.length ? "No programmes of this type here. Pick another type of study, or leave this empty." : "This university lists no bachelor's or master's programmes on Universitaly.";
+
+  return <>
+    <div className="university-combobox">
+      <input
+        id={id}
+        type="search"
+        role="combobox"
+        aria-expanded={open && matches.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && matches[highlight] ? `${listId}-${highlight}` : undefined}
+        autoComplete="off"
+        value={text}
+        disabled={disabled || !university || !forType.length}
+        placeholder={forType.length ? "Search by name, subject or city" : "No programme to choose"}
+        onFocus={() => setOpen(true)}
+        onBlur={() => window.setTimeout(() => { setOpen(false); if (query !== null) { if (!query.trim()) onChange(""); setQuery(null); } }, 120)}
+        onChange={(event) => { setQuery(event.target.value); setOpen(true); setHighlight(0); }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); setHighlight((current) => Math.min(current + 1, matches.length - 1)); }
+          else if (event.key === "ArrowUp") { event.preventDefault(); setHighlight((current) => Math.max(current - 1, 0)); }
+          else if (event.key === "Enter" && open && matches[highlight]) { event.preventDefault(); choose(matches[highlight]); }
+          else if (event.key === "Escape") setOpen(false);
+        }}
+      />
+      {open && matches.length ? <ul className="university-options programme-options" id={listId} role="listbox">
+        {matches.map((item, index) => <li id={`${listId}-${index}`} role="option" aria-selected={item.label === value} className={index === highlight ? "is-active" : ""} key={item.id} onMouseDown={(event) => { event.preventDefault(); choose(item); }} onMouseEnter={() => setHighlight(index)}>
+          <CategoryIcon classCode={item.classCode} size={28} />
+          <span><strong>{item.label}</strong>{item.nameEn && item.nameEn !== item.name ? <small>{item.nameEn}</small> : null}<small>{LEVEL_SHORT[item.level]} · {item.years} yrs · {item.online ? "Online" : item.cities.join(", ")}{item.language !== "IT" ? ` · ${item.language === "EN" ? "English" : "IT + EN"}` : ""}</small></span>
+        </li>)}
+      </ul> : null}
+    </div>
+    <small className="field-hint">{hint}</small>
+  </>;
+}
+
+export default function StudyDetailsFields({ country, university, applicationDate, studyType, programme, disabled = false, idPrefix = "study", onCountryChange, onUniversityChange, onApplicationDateChange, onStudyTypeChange, onProgrammeChange, children }: StudyDetailsFieldsProps) {
   const universities = getStudyCountry(country)?.universities ?? [];
   const universityId = `${idPrefix}-universities`;
+  const programmeId = `${idPrefix}-programme`;
+  const exactUniversity = universities.some((item) => item.name === university) ? university : "";
+  const showProgramme = onProgrammeChange && programme !== undefined && studyType !== "COURSE" && studyType !== "PHD";
   const typeGroup = useId();
   const onlyCountry = STUDY_CATALOG.length === 1 ? STUDY_CATALOG[0].country : null;
 
@@ -84,6 +163,7 @@ export default function StudyDetailsFields({ country, university, applicationDat
         : <label className="field-label"><span>Country</span><select value={country} required disabled={disabled} onChange={(event) => { onCountryChange(event.target.value); onUniversityChange(""); }}><option value="">Choose a country…</option>{STUDY_CATALOG.map((item) => <option value={item.country} key={item.country}>{item.country}</option>)}</select></label>}
       <div className="field-label"><label htmlFor={universityId}>University</label><UniversityCombobox id={universityId} value={university} disabled={disabled || !country} universities={universities} onChange={onUniversityChange} /><small className="field-hint">All {universities.length} MUR universities in {country || "Italy"}: public, private and online.</small></div>
     </div>
+    {showProgramme ? <div className="field-label"><label htmlFor={programmeId}>Programme</label><ProgrammeCombobox id={programmeId} university={exactUniversity} studyType={studyType} value={programme ?? ""} disabled={disabled} onChange={onProgrammeChange!} /></div> : null}
     <div className="study-details-row">
       {children}
       <label className="field-label"><span>Date of application</span><input type="date" value={applicationDate} required disabled={disabled} onChange={(event) => onApplicationDateChange(event.target.value)} /></label>

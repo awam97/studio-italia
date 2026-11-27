@@ -75,6 +75,36 @@ export function getProgrammeSummaries() {
   })) as Record<string, { total: number; english: number }>;
 }
 
+/** One university's programmes, trimmed to what the application form's programme picker needs.
+ * `label` is what an application stores: the programme name, plus its town when the university runs two courses with that name at the same level
+ * (and its teaching language when that differs). */
+export type ProgrammeOption = { id: string; label: string; name: string; nameEn?: string; level: ProgrammeLevel; years: number; language: Programme["language"]; classCode: string; cities: string[]; online?: boolean };
+export function getProgrammeOptions(universityName: string): ProgrammeOption[] {
+  const list = programmes[universityName] ?? [];
+  // Universitaly repeats some courses (same name, level, town and language); the picker shows each once.
+  const named = new Map<string, Programme[]>();
+  for (const programme of list) named.set(`${programme.level}|${programme.name}`, [...(named.get(`${programme.level}|${programme.name}`) ?? []), programme]);
+  const labels = new Set<string>();
+  const options: ProgrammeOption[] = [];
+  for (const group of named.values()) {
+    const towns = new Set(group.map((programme) => programme.online ? "online" : programme.cities.join(", ")));
+    const languages = new Set(group.map((programme) => programme.language));
+    for (const { id, name, nameEn, level, years, language, classCode, cities, online } of group) {
+      const extra = [towns.size > 1 ? (online ? "online" : cities.join(", ")) : "", languages.size > 1 ? (language === "IT" ? "in Italian" : language === "EN" ? "in English" : "Italian and English") : ""].filter(Boolean).join(", ");
+      const label = extra ? `${name} (${extra})` : name;
+      if (labels.has(`${level}|${label}`)) continue;
+      labels.add(`${level}|${label}`);
+      options.push({ id, label, name, nameEn, level, years, language, classCode, cities, online });
+    }
+  }
+  return options.sort((left, right) => left.label.localeCompare(right.label, "it"));
+}
+
+/** True when the university lists a programme with this label on Universitaly. */
+export function isProgrammeAt(universityName: string, label: string) {
+  return getProgrammeOptions(universityName).some((programme) => programme.label === label);
+}
+
 const normaliseSearch = (value: string) => value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Programmes whose Italian or English name contains the (already normalised) query, for the top bar search. */

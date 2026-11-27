@@ -96,6 +96,7 @@ model Application {
   destination String            @default("Italy")
   country     String?
   university  String?
+  programme   String?
   applicationDate DateTime?     @db.Date
   studyType   StudyType?
   createdAt   DateTime          @default(now())

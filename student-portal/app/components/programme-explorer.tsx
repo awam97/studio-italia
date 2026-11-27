@@ -51,7 +51,7 @@ export default function ProgrammeExplorer({ programmes, universityType, universi
     const url = `${window.location.origin}${window.location.pathname}?programme=${encodeURIComponent(programme.id)}`;
     try { await navigator.clipboard.writeText(url); showToast("Link copied."); } catch { showToast("Could not copy the link.", "error"); }
   };
-  const applyHref = (programme: Programme) => applyBase ? `${applyBase}?${new URLSearchParams({ university: universityName, studyType: STUDY_TYPE_FOR_LEVEL[programme.level], title: `${programme.name} at ${universityName}`.slice(0, 120) }).toString()}` : null;
+  const applyHref = (programme: Programme) => applyBase ? `${applyBase}?${new URLSearchParams({ university: universityName, studyType: STUDY_TYPE_FOR_LEVEL[programme.level], programmeId: programme.id, title: `${programme.name} at ${universityName}`.slice(0, 120) }).toString()}` : null;
 
   if (!programmes.length) return <p className="profile-empty">This school runs PhD and advanced programmes only, so it has no bachelor&apos;s or master&apos;s degrees on Universitaly.</p>;
 
