@@ -1,7 +1,7 @@
 import ForgotPasswordForm from "./forgot-password-form";
 import AuthBrand from "../components/auth-brand";
 
-export const metadata = { title: "Forgot password · Studio Italia" };
+export const metadata = { title: "Forgot password" };
 
 export default function ForgotPasswordPage() {
   return (

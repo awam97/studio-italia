@@ -4,7 +4,7 @@ import ChangePasswordForm from "./change-password-form";
 import PortalLogout from "../portal-logout";
 import AuthBrand from "../components/auth-brand";
 
-export const metadata = { title: "Choose your password · Studio Italia" };
+export const metadata = { title: "Choose your password" };
 
 export default async function ChangePasswordPage() {
   const session = await requireSession(undefined, { allowPasswordChange: true });

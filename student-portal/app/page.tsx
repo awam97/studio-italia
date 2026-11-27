@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { STANDARD_APPLICATION_PHASES } from "../lib/application-phases";
 import { ITALIAN_UNIVERSITIES } from "../lib/italian-universities";
@@ -6,6 +7,47 @@ import { PROGRAMME_TOTAL, PROGRAMMES_WITH_ENGLISH, getProgrammeOptions } from ".
 import { isGoogleSignInConfigured } from "../lib/google-sign-in";
 import CategoryIcon from "./components/programme-category";
 import { regions } from "./components/study-destinations";
+import { BASE_OPEN_GRAPH, SITE_BRAND, SITE_NAME, SITE_URL, absoluteUrl } from "../lib/site";
+
+const homeTitle = "Study in Italy with a personal advisor";
+const homeDescription = `Apply to Italy's ${ITALIAN_UNIVERSITIES.length} universities with an advisor beside you. Compare ${new Intl.NumberFormat("en-GB").format(PROGRAMME_TOTAL)} bachelor and master programmes, ${new Intl.NumberFormat("en-GB").format(PROGRAMMES_WITH_ENGLISH)} of them taught in English, and manage documents, calls and your visa in one portal.`;
+
+// The home page title leads with what people search for, then the brand.
+export const metadata: Metadata = {
+  title: { absolute: `${homeTitle} | ${SITE_BRAND}` },
+  description: homeDescription,
+  alternates: { canonical: "/" },
+  openGraph: { ...BASE_OPEN_GRAPH, url: "/", title: `${SITE_BRAND}: ${homeTitle}`, description: homeDescription },
+  twitter: { card: "summary_large_image", title: `${SITE_BRAND}: ${homeTitle}`, description: homeDescription, images: ["/og-image.jpg"] },
+};
+
+// Structured data so search engines know who runs the site and what it offers.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_BRAND,
+      alternateName: SITE_NAME,
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/icon.png"),
+      image: absoluteUrl("/og-image.jpg"),
+      description: homeDescription,
+      areaServed: "Worldwide",
+      knowsAbout: ["Studying in Italy", "Italian university admissions", "Italian study visas"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_BRAND,
+      alternateName: SITE_NAME,
+      url: absoluteUrl("/"),
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 // The public home page. Every number on it comes from the MUR and Universitaly data in lib/data,
 // so it stays true when that data is refreshed.
@@ -59,8 +101,9 @@ export default function HomePage() {
   const mapLabel = `Map of Italy shaded by number of universities per region: ${topRegions.map((region) => `${region.name} ${region.count}`).join(", ")}`;
 
   return <main className="home-page">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <header className="home-nav">
-      <a className="home-logo" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a>
+      <a className="home-logo" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" width={720} height={200} /></a>
       <nav aria-label="Main" className="home-nav-links"><a href="#how-it-works">How it works</a><a href="#universities">Universities</a><a href="#portal">Your portal</a></nav>
       <div className="home-nav-actions"><a className="home-nav-signin" href="/login">Sign in</a><a className="home-button home-button-small" href="/register">Create account</a></div>
     </header>
@@ -77,7 +120,7 @@ export default function HomePage() {
         <span className="home-signin-line">Already have an account? <a href="/login">Sign in</a></span>
       </div>
       <div className="home-hero-visual">
-        <Image className="home-hero-photo" src="/historical-university-courtyard.png" alt="Arcaded courtyard of a historic Italian university" width={1536} height={1024} priority sizes="(max-width: 900px) 100vw, 540px" />
+        <Image className="home-hero-photo" src="/historical-university-courtyard.jpg" alt="Arcaded courtyard of a historic Italian university" width={1536} height={1024} priority sizes="(max-width: 900px) 100vw, 540px" />
         <div className="home-call-chip" aria-hidden="true">
           <span className="home-call-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" /></svg></span>
           <span><strong>Call with your advisor</strong><small>Tue 15:00 · Google Meet</small></span>
@@ -143,7 +186,7 @@ export default function HomePage() {
     </section>
 
     <section className="home-closing">
-      <Image className="home-closing-photo" src="/historical-university-courtyard.png" alt="" width={1536} height={1024} sizes="100vw" />
+      <Image className="home-closing-photo" src="/historical-university-courtyard.jpg" alt="" width={1536} height={1024} sizes="100vw" />
       <div>
         <h2>Your Italian chapter starts here.</h2>
         <p>Create your account in a minute. Your advisor takes it from there.</p>
@@ -152,7 +195,7 @@ export default function HomePage() {
     </section>
 
     <footer className="home-footer">
-      <div className="home-footer-brand"><a className="home-logo home-logo-white" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a><p>Guiding students toward their Italian study future.</p></div>
+      <div className="home-footer-brand"><a className="home-logo home-logo-white" href="/"><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" width={720} height={200} /></a><p>Guiding students toward their Italian study future.</p></div>
       <div className="home-footer-column"><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="#universities">Universities</a><a href="#portal">Your portal</a></div>
       <div className="home-footer-column"><strong>Account</strong><a href="/register">Create account</a><a href="/login">Sign in</a><a href="/forgot-password">Forgot password</a></div>
       <div className="home-footer-column"><strong>Legal</strong><a href="/privacy">Privacy policy</a><span>© {new Date().getFullYear()} Studio in Italia</span></div>

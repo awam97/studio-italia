@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+// Keeps sign-in, the portal and the API out of search results. The home page and /privacy are left indexable
+// (see app/robots.ts and app/sitemap.ts).
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
   const isApiRequest = request.nextUrl.pathname.startsWith("/api/");
@@ -15,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/student/:path*", "/advisor/:path*", "/notifications", "/login", "/register", "/forgot-password", "/reset-password", "/change-password", "/it-admin/:path*"],
+  matcher: ["/api/:path*", "/student/:path*", "/advisor/:path*", "/notifications", "/login", "/register", "/forgot-password", "/reset-password", "/change-password", "/profile", "/it-admin/:path*"],
 };

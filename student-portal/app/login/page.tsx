@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import LoginForm from "./login-form";
 import GoogleAuthButton from "../components/google-auth-button";
 import AuthBrand from "../components/auth-brand";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
   const params = await searchParams;

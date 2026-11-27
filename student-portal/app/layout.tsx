@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import ToastProvider from "./components/toast-provider";
 import ConfirmProvider from "./components/confirm-provider";
+import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/site";
 import "./globals.css";
 import "./design.css";
 import "./pages.css";
@@ -24,10 +25,19 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+// Shared by every page. Pages set their own title (it fills the template) and, if public, a description and canonical link.
+// The social preview image (public/og-image.jpg) is used wherever a page has no image of its own.
 export const metadata: Metadata = {
-  title: "Studio Italia Student Portal",
-  description: "Student application portal for studying in Italy.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME}: study in Italy with a personal advisor`, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: BASE_OPEN_GRAPH,
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
+  formatDetection: { telephone: false, email: false, address: false },
 };
+
+export const viewport: Viewport = { themeColor: "#102b45" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
