@@ -83,6 +83,7 @@ model User {
   sentMessages   Message[]      @relation("SentMessages")
   receivedMessages Message[]    @relation("ReceivedMessages")
   passwordResetTokens PasswordResetToken[]
+  googleCalendar GoogleCalendarConnection?
 
   @@index([assignedAdvisorId])
 }
@@ -185,6 +186,7 @@ model Appointment {
   endsAt        DateTime
   status        AppointmentStatus @default(BOOKED)
   meetingUrl    String?
+  googleEventId String?
   createdAt     DateTime          @default(now())
   application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   student       User              @relation("StudentAppointments", fields: [studentId], references: [id])
@@ -272,4 +274,17 @@ model PasswordResetToken {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// An advisor's own Google account, connected once so the portal can create a
+// Google Calendar event with a Meet link for each booked call. The refresh
+// token is encrypted at rest with a key derived from SESSION_SECRET.
+model GoogleCalendarConnection {
+  userId                String    @id
+  googleEmail           String
+  encryptedRefreshToken String
+  needsReconnect        Boolean   @default(false)
+  connectedAt           DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

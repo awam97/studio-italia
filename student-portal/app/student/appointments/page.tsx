@@ -1,6 +1,7 @@
 import PortalLayout from "../../components/portal-layout";
 import EmptyStateCard from "../../components/empty-state-card";
 import { getNextAvailableDate } from "../../../lib/appointments";
+import { isGoogleMeetConfigured } from "../../../lib/google-calendar";
 import { getAdvisorBookedAppointments, getLocalUser, getStudentAppointments, getStudentOverview } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 import { initialsOf } from "../../../lib/phase-display";
@@ -25,7 +26,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
         <h1>Calls{appointments.length ? <span className="heading-count">{appointments.length} booked</span> : null}</h1>
         <ModalButton className="primary-button" icon="plus" label="Book a call" title="Book a 30-minute call" wide><AppointmentPicker initialDate={initialDate.toISOString()} bookedAppointments={blockedAppointments} applicationId={overview.application.id} /></ModalButton>
       </div>
-      <AppointmentList initialAppointments={appointments} advisorName={advisorName} />
+      <AppointmentList initialAppointments={appointments} advisorName={advisorName} meetEnabled={isGoogleMeetConfigured()} />
     </> : <EmptyStateCard icon="appointments" title="Your advisor has not been assigned yet" description="Start an application to book a call with your advisor." actionHref="/student/applications/new" actionLabel="Start an application" />}
   </PortalLayout>;
 }

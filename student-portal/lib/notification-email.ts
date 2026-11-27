@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { findMeetLink } from "./appointment-meet";
 import { getAppUrl, renderEmail, sendEmail } from "./email";
 import { getSmtpSettings, isSmtpConfigured } from "./portal-settings";
 import { prisma } from "./prisma";
@@ -19,6 +20,7 @@ async function getRecipients(userIds: string[]): Promise<Map<string, Recipient>>
 
 function linkFor(recipient: Recipient, relatedType?: string) {
   const base = getAppUrl();
+  if (relatedType === "Appointment" && recipient.role !== "it_admin") return { label: "Open calls", url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/appointments` };
   if (relatedType === "Message" && recipient.role !== "it_admin") return { label: "Open messages", url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/messages` };
   return { label: "Open the portal", url: `${base}/notifications` };
 }
@@ -32,7 +34,10 @@ export async function sendNotificationEmails(items: NotificationEmail[]) {
     // Demo accounts use the reserved .local domain and cannot receive email.
     if (!recipient || recipient.email.endsWith(".local")) continue;
     const firstName = recipient.name.split(" ")[0] || recipient.name;
-    const { text, html } = renderEmail({ heading: item.title, paragraphs: [`Hi ${firstName},`, item.message], action: linkFor(recipient, item.relatedType) });
+    // A call with a Google Meet link gets a "Join Google Meet" button instead of the portal link.
+    const meetingUrl = findMeetLink(item.message);
+    const message = meetingUrl ? item.message.replace(/\s*Join on Google Meet: \S+/, "").trim() : item.message;
+    const { text, html } = renderEmail({ heading: item.title, paragraphs: [`Hi ${firstName},`, message], action: meetingUrl ? { label: "Join Google Meet", url: meetingUrl } : linkFor(recipient, item.relatedType) });
     await sendEmail({ to: recipient.email, subject: item.title.includes("Studio Italia") ? item.title : `${item.title} · Studio Italia`, text, html }, settings);
   }
 }

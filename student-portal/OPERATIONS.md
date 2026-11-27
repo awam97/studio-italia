@@ -61,6 +61,16 @@ Without Stripe, the application can run as an onboarding pilot for documents, ap
 
 Without SMTP, notifications stay in the portal only, and the forgot-password form cannot deliver links (in local development the link is printed in the server log instead).
 
+### Enable Google Meet links (free)
+
+Each advisor connects their own Google account on **Calls → Connect Google Meet**; every booked call is then added to their Google Calendar with a Meet link, shown to the student and advisor and included in the notification emails. Cancelling a call deletes the event.
+
+1. In Google Cloud (free, no billing): create a project, enable the **Google Calendar API**, set up the consent screen (External, scopes `openid`, `email`, `https://www.googleapis.com/auth/calendar.events`) and **publish it to In production**. In Testing, Google expires refresh tokens after 7 days. Until the app is verified, advisors see an "unverified app" warning (allowed for up to 100 accounts).
+2. Create a **Web application** OAuth client with the redirect URI `${APP_URL}/api/advisor/google/callback`.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel (Production) and redeploy.
+
+Refresh tokens are encrypted with a key derived from `SESSION_SECRET`; if it changes, advisors are asked to reconnect. Without the two variables the Google Meet button is hidden and calls work as before.
+
 Accounts created by an advisor (students) or by the IT admin (advisors) get a temporary password and must choose their own on first sign-in.
 
 ## Rollback

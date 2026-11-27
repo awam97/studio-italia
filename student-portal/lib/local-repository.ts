@@ -7,6 +7,7 @@ import { prisma } from "./prisma";
 import { getStandardApplicationPhaseName, STANDARD_APPLICATION_PHASES, type ApplicationPhaseStatus } from "./application-phases";
 import { getPaymentMode } from "./payments";
 import { isValidStudyDetails, STUDY_TYPES, type StudyType } from "./study-catalog";
+import { announceBookedCall, removeMeetEvent } from "./appointment-meet";
 
 export type LocalRole = "student" | "advisor_admin" | "it_admin";
 export type AdvisorPhaseTemplate = { id: string; advisorId: string; order: number; name: string; priceCents: number; isActive: boolean };
@@ -41,7 +42,7 @@ export type LocalData = {
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
-  appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED" }>;
+  appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED"; meetingUrl?: string; googleEventId?: string }>;
   phases: Array<{ id: string; applicationId: string; name: string; order: number; status: ApplicationPhaseStatus; priceCents: number }>;
   phasePrices?: Array<{ order: number; priceCents: number }>;
   standardPhases?: Array<{ order: number; name: string; priceCents: number }>;
@@ -50,6 +51,7 @@ export type LocalData = {
   auditLogs: Array<{ id: string; actorId: string; action: string; entity: string; entityId: string; createdAt: string }>;
   settings?: Record<string, string>;
   passwordResetTokens?: Array<{ id: string; userId: string; tokenHash: string; expiresAt: string; usedAt?: string; createdAt: string }>;
+  googleConnections?: Array<{ userId: string; googleEmail: string; encryptedRefreshToken: string; needsReconnect: boolean; connectedAt: string }>;
 };
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
@@ -666,7 +668,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
     const [users, pendingDocuments, upcomingAppointments, notifications, auditLogs] = await Promise.all([
       prisma.user.findMany({ where: { role: "STUDENT", applications: { some: { advisorId } } }, include: { applications: { where: { advisorId }, include: { documents: true, payments: true, phases: true } } } }),
       prisma.document.findMany({ where: { status: "PENDING_REVIEW", application: { advisorId } } }),
-      prisma.appointment.findMany({ where: { advisorId, status: "BOOKED", startsAt: { gte: new Date() } }, orderBy: { startsAt: "asc" } }),
+      prisma.appointment.findMany({ where: { advisorId, status: "BOOKED", endsAt: { gt: new Date() } }, orderBy: { startsAt: "asc" } }),
       prisma.notification.findMany({ where: { userId: advisorId }, orderBy: { createdAt: "desc" }, take: 5 }),
       prisma.auditLog.findMany({ where: { OR: [{ actorId: advisorId }, { actor: { applications: { some: { advisorId } } } }] }, orderBy: { createdAt: "desc" }, take: 8 }),
     ]);
@@ -677,7 +679,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
       documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })),
       payments: application.payments.map((payment) => ({ id: payment.id, applicationId: payment.applicationId, phaseId: payment.phaseId, amountCents: payment.amountCents, currency: payment.currency, status: payment.status, providerRef: payment.providerRef ?? undefined, advisorNote: payment.advisorNote ?? undefined, createdAt: payment.createdAt.toISOString(), paidAt: payment.paidAt?.toISOString() })),
     })));
-    return { students, pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
+    return { students, pendingDocuments: pendingDocuments.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })), upcomingAppointments: upcomingAppointments.map((appointment) => ({ id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status, meetingUrl: appointment.meetingUrl ?? undefined })), notifications: notifications.map((item) => ({ id: item.id, userId: item.userId, title: item.title, message: item.message, read: Boolean(item.readAt) })), auditLogs: auditLogs.map((log) => ({ id: log.id, actorId: log.actorId, action: log.action, entity: log.entity, entityId: log.entityId, createdAt: log.createdAt.toISOString() })) };
   }
   const data = await readLocalData();
   const assignedApplications = data.applications.filter((item) => item.advisorId === advisorId);
@@ -690,7 +692,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001") {
   return {
     students,
     pendingDocuments: data.documents.filter((document) => document.status === "PENDING_REVIEW" && assignedApplicationIds.has(document.applicationId)),
-    upcomingAppointments: data.appointments.filter((appointment) => appointment.advisorId === advisorId && appointment.status === "BOOKED" && new Date(appointment.startsAt).getTime() >= Date.now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    upcomingAppointments: data.appointments.filter((appointment) => appointment.advisorId === advisorId && appointment.status === "BOOKED" && new Date(appointment.endsAt).getTime() > Date.now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     notifications: data.notifications.filter((notification) => notification.userId === advisorId).slice(-5).reverse(),
     auditLogs: data.auditLogs.filter((log) => log.actorId === advisorId || assignedApplications.some((application) => application.studentId === log.actorId)).slice(-8).reverse(),
   };
@@ -897,7 +899,7 @@ export async function addDocument(document: LocalData["documents"][number]): Pro
 }
 
 export async function getStudentAppointments(studentId: string, applicationId?: string) {
-  if (process.env.NODE_ENV === "production") return prisma.appointment.findMany({ where: { studentId, status: "BOOKED", ...(applicationId ? { applicationId } : {}) }, orderBy: { startsAt: "asc" } }).then((items) => items.map((item) => ({ id: item.id, applicationId: item.applicationId, studentId: item.studentId, advisorId: item.advisorId, startsAt: item.startsAt.toISOString(), endsAt: item.endsAt.toISOString(), status: item.status })));
+  if (process.env.NODE_ENV === "production") return prisma.appointment.findMany({ where: { studentId, status: "BOOKED", ...(applicationId ? { applicationId } : {}) }, orderBy: { startsAt: "asc" } }).then((items) => items.map((item) => ({ id: item.id, applicationId: item.applicationId, studentId: item.studentId, advisorId: item.advisorId, startsAt: item.startsAt.toISOString(), endsAt: item.endsAt.toISOString(), status: item.status, meetingUrl: item.meetingUrl ?? undefined })));
   const data = await readLocalData();
   return data.appointments.filter((appointment) => appointment.studentId === studentId && appointment.status === "BOOKED" && (!applicationId || appointment.applicationId === applicationId));
 }
@@ -914,7 +916,8 @@ export async function cancelAppointment(appointmentId: string, studentId: string
     if (!appointment) return { error: "Appointment not found" as const };
     if (appointment.startsAt.getTime() - Date.now() < 24 * 60 * 60 * 1000) return { error: "Appointments can only be cancelled 24 hours in advance" as const };
     const updated = await prisma.appointment.update({ where: { id: appointment.id }, data: { status: "CANCELLED" } });
-    await prisma.notification.create({ data: { userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call." } });
+    await removeMeetEvent(appointment);
+    await prisma.notification.create({ data: { userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call.", relatedType: "Appointment", relatedId: appointment.id } });
     await prisma.auditLog.create({ data: { actorId: studentId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id } });
     return { appointment: { id: updated.id, applicationId: updated.applicationId, studentId: updated.studentId, advisorId: updated.advisorId, startsAt: updated.startsAt.toISOString(), endsAt: updated.endsAt.toISOString(), status: updated.status } };
   }
@@ -923,9 +926,10 @@ export async function cancelAppointment(appointmentId: string, studentId: string
   if (!appointment) return { error: "Appointment not found" as const };
   if (new Date(appointment.startsAt).getTime() - Date.now() < 24 * 60 * 60 * 1000) return { error: "Appointments can only be cancelled 24 hours in advance" as const };
   appointment.status = "CANCELLED";
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call.", read: false });
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.advisorId, title: "Appointment cancelled", message: "A student cancelled a consulting call.", read: false, relatedType: "Appointment", relatedId: appointment.id });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: studentId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
+  await removeMeetEvent(appointment);
   return { appointment };
 }
 
@@ -934,7 +938,8 @@ export async function cancelAdvisorAppointment(appointmentId: string, advisorId:
     const appointment = await prisma.appointment.findFirst({ where: { id: appointmentId, advisorId, status: "BOOKED" } });
     if (!appointment) return { error: "Appointment not found" as const };
     const updated = await prisma.appointment.update({ where: { id: appointment.id }, data: { status: "CANCELLED" } });
-    await prisma.notification.create({ data: { userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot." } });
+    await removeMeetEvent(appointment);
+    await prisma.notification.create({ data: { userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot.", relatedType: "Appointment", relatedId: appointment.id } });
     await prisma.auditLog.create({ data: { actorId: advisorId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id } });
     return { appointment: { id: updated.id, applicationId: updated.applicationId, studentId: updated.studentId, advisorId: updated.advisorId, startsAt: updated.startsAt.toISOString(), endsAt: updated.endsAt.toISOString(), status: updated.status } };
   }
@@ -942,13 +947,23 @@ export async function cancelAdvisorAppointment(appointmentId: string, advisorId:
   const appointment = data.appointments.find((item) => item.id === appointmentId && item.advisorId === advisorId && item.status === "BOOKED");
   if (!appointment) return { error: "Appointment not found" as const };
   appointment.status = "CANCELLED";
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot.", read: false });
+  data.notifications.push({ id: `notification-${Date.now()}`, userId: appointment.studentId, title: "Appointment cancelled", message: "Your advisor cancelled the consulting call. Please book another available slot.", read: false, relatedType: "Appointment", relatedId: appointment.id });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: advisorId, action: "APPOINTMENT_CANCELLED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
+  await removeMeetEvent(appointment);
   return { appointment };
 }
 
 export async function bookAppointment(input: { studentId: string; applicationId?: string; startsAt: string; endsAt: string }) {
+  const result = await insertAppointment(input);
+  if (!("appointment" in result) || !result.appointment) return result;
+  // After the booking is saved: add a Google Meet link when the advisor has
+  // connected Google, then notify the advisor and the student with it.
+  const meetingUrl = await announceBookedCall(result.appointment.id);
+  return { ...result, appointment: { ...result.appointment, meetingUrl: meetingUrl ?? undefined } };
+}
+
+async function insertAppointment(input: { studentId: string; applicationId?: string; startsAt: string; endsAt: string }) {
   if (process.env.NODE_ENV === "production") {
     try {
       return await prisma.$transaction(async (tx) => {
@@ -958,7 +973,6 @@ export async function bookAppointment(input: { studentId: string; applicationId?
         const conflict = await tx.appointment.findFirst({ where: { status: "BOOKED", OR: [{ advisorId }, { studentId: input.studentId }], startsAt: { lt: new Date(input.endsAt) }, endsAt: { gt: new Date(input.startsAt) } } });
         if (conflict) return { conflict: true as const };
         const appointment = await tx.appointment.create({ data: { applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt), status: "BOOKED" } });
-        await tx.notification.create({ data: { userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call." } });
         await tx.auditLog.create({ data: { actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id } });
         return { conflict: false as const, appointment: { id: appointment.id, applicationId: appointment.applicationId, studentId: appointment.studentId, advisorId: appointment.advisorId, startsAt: appointment.startsAt.toISOString(), endsAt: appointment.endsAt.toISOString(), status: appointment.status } };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
@@ -977,7 +991,6 @@ export async function bookAppointment(input: { studentId: string; applicationId?
   if (conflict) return { conflict: true as const };
   const appointment = { id: `appointment-${Date.now()}`, applicationId: application.id, studentId: input.studentId, advisorId: application.advisorId, startsAt: input.startsAt, endsAt: input.endsAt, status: "BOOKED" as const };
   data.appointments.push(appointment);
-  data.notifications.push({ id: `notification-${Date.now()}`, userId: application.advisorId, title: "Appointment booked", message: "A student booked a consulting call.", read: false });
   data.auditLogs.push({ id: `audit-${Date.now()}`, actorId: input.studentId, action: "APPOINTMENT_BOOKED", entity: "Appointment", entityId: appointment.id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { conflict: false as const, appointment };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import AppointmentActions from "../appointment-actions";
+import AppointmentActions, { MeetLinkAction } from "../appointment-actions";
 import Icon from "../../components/portal-icon";
 
 type AdvisorAppointment = {
@@ -10,6 +10,7 @@ type AdvisorAppointment = {
   endsAt: string;
   studentName: string;
   applicationTitle: string;
+  meetingUrl?: string;
 };
 
 const romeDateFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -41,7 +42,7 @@ function monthForAppointment(appointment?: AdvisorAppointment) {
   return new Date(Date.UTC(now.year, now.month - 1, 1));
 }
 
-export default function AdvisorCalendar({ appointments }: { appointments: AdvisorAppointment[] }) {
+export default function AdvisorCalendar({ appointments, canAddMeet = false }: { appointments: AdvisorAppointment[]; canAddMeet?: boolean }) {
   const [viewMonth, setViewMonth] = useState(() => monthForAppointment(appointments[0]));
   const [selectedDay, setSelectedDay] = useState(() => { const first = appointments[0] ? dateParts(appointments[0].startsAt) : dateParts(new Date()); return dateKey(first.year, first.month, first.day); });
   const year = viewMonth.getUTCFullYear();
@@ -69,7 +70,7 @@ export default function AdvisorCalendar({ appointments }: { appointments: Adviso
   const row = (appointment: AdvisorAppointment) => <li className="advisor-call-row" key={appointment.id}>
     <span className="advisor-call-time"><strong>{formatTime(appointment.startsAt)}</strong><small>30 min</small></span>
     <p><strong>{appointment.studentName}</strong><small>{appointment.applicationTitle}</small></p>
-    <span className="chip chip-green">Booked</span>
+    <MeetLinkAction appointmentId={appointment.id} meetingUrl={appointment.meetingUrl} canAdd={canAddMeet} />
     <AppointmentActions appointmentId={appointment.id} />
   </li>;
 
