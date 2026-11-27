@@ -8,6 +8,7 @@ import "./pages.css";
 import "./calm.css";
 import "./destinations.css";
 import "./typography.css";
+import "./home.css";
 
 // Fraunces for titles, Inter for everything else. Both are variable fonts, so one file each covers every weight.
 const fraunces = Fraunces({

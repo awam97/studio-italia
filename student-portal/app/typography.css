@@ -9,7 +9,6 @@ body {
 body { font-feature-settings: "cv11"; -webkit-font-smoothing: antialiased; }
 
 h1, h2,
-.landing-feature h3,
 .stat-strip-item strong,
 .status-ring-value {
   font-family: var(--font-display);
@@ -18,13 +17,11 @@ h1, h2,
 }
 
 /* Serif titles need far less negative tracking than the old geometric sans. */
-h1, h2, .landing-feature h3 { letter-spacing: -.01em; }
+h1, h2 { letter-spacing: -.01em; }
 
 /* Small in-card titles (board columns, calendar days) read better in the text face. */
 h3 { font-family: var(--font-text); }
 .portal-heading h1, .profile-header h1 { letter-spacing: -.015em; }
-.landing-hero h1 { letter-spacing: -.025em; line-height: 1.02; }
-.landing-intro h2, .landing-bottom h2, .landing-history h2 { letter-spacing: -.02em; }
 .stat-strip-item strong { letter-spacing: -.01em; }
 
 /* Small inline counts inside a title stay in the text face. */
