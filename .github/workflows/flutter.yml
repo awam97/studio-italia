@@ -1,0 +1,180 @@
+name: Flutter app
+
+# Builds the native Flutter app in flutter_app/: an Android APK and an iOS IPA.
+# Download them from the run's "Artifacts" section. Run it by hand from the Actions tab ("Run workflow"),
+# or it runs when flutter_app/ changes.
+#
+# Optional repository secrets (Settings > Secrets and variables > Actions):
+#   Android release signing: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   iOS signing:             IOS_CERTIFICATE_P12_BASE64, IOS_CERTIFICATE_PASSWORD, IOS_PROVISIONING_PROFILE_BASE64, IOS_TEAM_ID
+#                            (optional IOS_EXPORT_METHOD: release-testing (default, ad hoc), app-store-connect or debugging)
+# Without Android secrets the APK is signed with a throwaway debug key: it installs on any phone, but each new
+# build has to replace the previous one (uninstall first). Without iOS secrets the IPA is unsigned.
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base:
+        description: "Portal the app talks to"
+        required: false
+        default: "https://studioinitalia.net"
+  push:
+    branches: [main]
+    paths: ["flutter_app/**", ".github/workflows/flutter.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["flutter_app/**", ".github/workflows/flutter.yml"]
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+  API_BASE: ${{ inputs.api_base || 'https://studioinitalia.net' }}
+
+jobs:
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      # Screen images are compared on the machine that made them; CI checks that every screen renders.
+      - run: flutter test --exclude-tags golden
+
+  android:
+    name: Android APK
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Set up release signing
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          cat > android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/release.keystore
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          PROPS
+      - name: Build APK
+        run: |
+          flutter build apk --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/studio-italia.apk
+      - name: Build app bundle for Google Play
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        run: |
+          flutter build appbundle --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          cp build/app/outputs/bundle/release/app-release.aab dist/studio-italia.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-italia-flutter-android
+          path: flutter_app/dist/*
+          if-no-files-found: error
+
+  ios:
+    name: iOS IPA
+    needs: check
+    runs-on: macos-15
+    env:
+      HAS_SIGNING: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Build unsigned IPA
+        if: ${{ env.HAS_SIGNING != 'true' }}
+        run: |
+          flutter build ios --release --no-codesign --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          (cd dist && zip -qry studio-italia-unsigned.ipa Payload && rm -rf Payload)
+
+      - name: Build signed IPA
+        if: ${{ env.HAS_SIGNING == 'true' }}
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_EXPORT_METHOD: ${{ secrets.IOS_EXPORT_METHOD || 'release-testing' }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$IOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/app.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>$IOS_EXPORT_METHOD</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>net.studioinitalia.app</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+
+          flutter build ios --release --config-only --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/Runner.xcarchive \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" archive | tail -n 40
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportPath build/export -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          mkdir -p dist
+          cp build/export/*.ipa dist/studio-italia.ipa
+          security delete-keychain "$KEYCHAIN"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-italia-flutter-ios
+          path: flutter_app/dist/*.ipa
+          if-no-files-found: error
