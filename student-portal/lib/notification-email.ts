@@ -3,26 +3,30 @@ import { findMeetLink } from "./appointment-meet";
 import { getAppUrl, renderEmail, sendEmail } from "./email";
 import { getSmtpSettings, isSmtpConfigured } from "./portal-settings";
 import { prisma } from "./prisma";
+import { createTranslator, type Translate } from "./i18n/translate";
+import { translateNotificationMessage } from "./i18n/notification-text";
+import { toLocale } from "./user-locale";
+import type { Locale } from "./i18n/config";
 
 export type NotificationEmail = { userId: string; title: string; message: string; relatedType?: string };
 
-type Recipient = { email: string; name: string; role: "student" | "advisor_admin" | "it_admin" };
+type Recipient = { email: string; name: string; role: "student" | "advisor_admin" | "it_admin"; locale: Locale };
 
 async function getRecipients(userIds: string[]): Promise<Map<string, Recipient>> {
   if (process.env.NODE_ENV === "production") {
-    const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, email: true, name: true, role: true } });
-    return new Map(users.map((user) => [user.id, { email: user.email, name: user.name, role: user.role === "STUDENT" ? "student" : user.role === "IT_ADMIN" ? "it_admin" : "advisor_admin" }]));
+    const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, email: true, name: true, role: true, locale: true } });
+    return new Map(users.map((user) => [user.id, { email: user.email, name: user.name, role: user.role === "STUDENT" ? "student" : user.role === "IT_ADMIN" ? "it_admin" : "advisor_admin", locale: toLocale(user.locale) }]));
   }
   const { readLocalData } = await import("./local-repository");
   const data = await readLocalData();
-  return new Map(data.users.filter((user) => userIds.includes(user.id)).map((user) => [user.id, { email: user.email, name: user.name, role: user.role }]));
+  return new Map(data.users.filter((user) => userIds.includes(user.id)).map((user) => [user.id, { email: user.email, name: user.name, role: user.role, locale: toLocale(user.locale) }]));
 }
 
-function linkFor(recipient: Recipient, relatedType?: string) {
+function linkFor(t: Translate, recipient: Recipient, relatedType?: string) {
   const base = getAppUrl();
-  if (relatedType === "Appointment" && recipient.role !== "it_admin") return { label: "Open calls", url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/appointments` };
-  if (relatedType === "Message" && recipient.role !== "it_admin") return { label: "Open messages", url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/messages` };
-  return { label: "Open the portal", url: `${base}/notifications` };
+  if (relatedType === "Appointment" && recipient.role !== "it_admin") return { label: t("Open calls"), url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/appointments` };
+  if (relatedType === "Message" && recipient.role !== "it_admin") return { label: t("Open messages"), url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/messages` };
+  return { label: t("Open the portal"), url: `${base}/notifications` };
 }
 
 export async function sendNotificationEmails(items: NotificationEmail[]) {
@@ -35,10 +39,13 @@ export async function sendNotificationEmails(items: NotificationEmail[]) {
     if (!recipient || recipient.email.endsWith(".local")) continue;
     const firstName = recipient.name.split(" ")[0] || recipient.name;
     // A call with a Google Meet link gets a "Join Google Meet" button instead of the portal link.
+    // Each email is written in the language the recipient last chose in the portal.
+    const t = createTranslator(recipient.locale);
     const meetingUrl = findMeetLink(item.message);
-    const message = meetingUrl ? item.message.replace(/\s*Join on Google Meet: \S+/, "").trim() : item.message;
-    const { text, html } = renderEmail({ heading: item.title, paragraphs: [`Hi ${firstName},`, message], action: meetingUrl ? { label: "Join Google Meet", url: meetingUrl } : linkFor(recipient, item.relatedType) });
-    await sendEmail({ to: recipient.email, subject: item.title.includes("Studio Italia") ? item.title : `${item.title} · Studio Italia`, text, html }, settings);
+    const message = translateNotificationMessage(t, item.message, { withMeetLink: !meetingUrl });
+    const title = t.dynamic(item.title);
+    const { text, html } = renderEmail({ locale: recipient.locale, heading: title, paragraphs: [t("Hi {name},", { name: firstName }), message], action: meetingUrl ? { label: t("Join Google Meet"), url: meetingUrl } : linkFor(t, recipient, item.relatedType) });
+    await sendEmail({ to: recipient.email, subject: item.title.includes("Studio Italia") ? title : t("{title} · Studio Italia", { title }), text, html }, settings);
   }
 }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authenticate } from "../../../../lib/auth";
 import { createSession, sessionCookie } from "../../../../lib/session";
+import { rememberRequestLocale } from "../../../../lib/user-locale";
 import { getClientKey, isLoginRateLimited, isSameOrigin, validEmail } from "../../../../lib/security";
 
 export async function POST(request: Request) {
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   const user = await authenticate(body.email ?? "", body.password ?? "");
   if (!user) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 
+  await rememberRequestLocale(user.id);
   const response = NextResponse.json({ user: { id: user.id, name: user.name, role: user.role } });
   const remember = body.remember === true;
   response.cookies.set(sessionCookie.name, createSession(user.id, user.role, remember), remember ? sessionCookie.rememberedOptions : sessionCookie.options);

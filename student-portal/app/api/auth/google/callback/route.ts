@@ -5,6 +5,7 @@ import { readSignedState } from "../../../../../lib/google-calendar";
 import { exchangeSignInCode, findOrCreateGoogleUser, GOOGLE_SIGN_IN_COOKIE, isGoogleSignInConfigured } from "../../../../../lib/google-sign-in";
 import { getClientKey, isLoginRateLimited } from "../../../../../lib/security";
 import { createSession, getHomePath, sessionCookie } from "../../../../../lib/session";
+import { rememberRequestLocale } from "../../../../../lib/user-locale";
 
 // Google sends people back here after "Continue with Google".
 export async function GET(request: Request) {
@@ -27,5 +28,6 @@ export async function GET(request: Request) {
   const profile = await exchangeSignInCode(code);
   if (!profile) return finish(`/${mode}?google=failed`);
   const user = await findOrCreateGoogleUser(profile);
+  await rememberRequestLocale(user.id);
   return finish(getHomePath(user.role), { userId: user.id, role: user.role });
 }

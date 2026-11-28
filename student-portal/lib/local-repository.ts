@@ -38,7 +38,7 @@ export type PortalMessage = {
 };
 
 export type LocalData = {
-  users: Array<PortalUser & { passwordHash?: string; mustChangePassword?: boolean }>;
+  users: Array<PortalUser & { passwordHash?: string; mustChangePassword?: boolean; locale?: string }>;
   applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;

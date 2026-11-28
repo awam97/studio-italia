@@ -6,6 +6,8 @@ import { useT } from "./i18n-provider";
 /** Saves the visitor's language and reloads, so the whole page (direction, fonts, dates) switches at once. */
 export function switchLanguage(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+  // Signed-in people also get their emails in this language. keepalive lets the request finish during the reload.
+  void fetch("/api/profile/locale", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }), keepalive: true }).catch(() => undefined);
   // The Arabic home page has its own address; everywhere else the same address re-renders in the new language.
   const { pathname, search, hash } = window.location;
   if (pathname === "/ar" && locale === "en") window.location.assign(`/${search}${hash}`);

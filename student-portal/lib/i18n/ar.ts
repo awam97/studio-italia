@@ -5,10 +5,12 @@
 
 import { arStudent } from "./ar-student";
 import { arAdmin } from "./ar-admin";
+import { arNotifications } from "./ar-notifications";
 
 export const ar = {
   ...arStudent,
   ...arAdmin,
+  ...arNotifications,
   // Shared words
   "list separator": "، ",
   "or": "أو",
