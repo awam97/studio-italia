@@ -1,4 +1,8 @@
-# Studio Italia mobile apps
+# Studio Italia mobile apps (web wrapper)
+
+> The native app is being built in Flutter (`flutter_app/`). This wrapper keeps building until the Flutter app
+> covers every role; it uses the app id `net.studioinitalia.portal` so both can be installed side by side.
+> The iOS signing secrets below belong to the Flutter app (`net.studioinitalia.app`), so a signed wrapper IPA needs its own profile.
 
 Android and iOS apps for the portal, built with [Capacitor](https://capacitorjs.com). The apps are a native shell
 around https://studioinitalia.net: they open `/start`, which sends signed-in people to their portal and everyone
@@ -23,7 +27,7 @@ choose **Mobile apps**, then **Run workflow**. When the run finishes, download `
   so to install it you need an Apple Developer account (99 USD a year) and these secrets:
   - `IOS_CERTIFICATE_P12_BASE64`: an Apple Distribution certificate exported as .p12, base64 encoded
   - `IOS_CERTIFICATE_PASSWORD`: the .p12 password
-  - `IOS_PROVISIONING_PROFILE_BASE64`: an Ad Hoc (or App Store) profile for `net.studioinitalia.app`, base64 encoded
+  - `IOS_PROVISIONING_PROFILE_BASE64`: an Ad Hoc (or App Store) profile for `net.studioinitalia.portal`, base64 encoded
   - `IOS_TEAM_ID`: the 10-character team ID
   - `IOS_EXPORT_METHOD` (optional): `release-testing` for Ad Hoc (default) or `app-store-connect` for TestFlight
 

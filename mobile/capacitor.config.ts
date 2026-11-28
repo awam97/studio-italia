@@ -7,7 +7,7 @@ const startUrl = process.env.APP_START_URL || "https://studioinitalia.net/start"
 const startHost = new URL(startUrl).hostname;
 
 const config: CapacitorConfig = {
-  appId: "net.studioinitalia.app",
+  appId: "net.studioinitalia.portal",
   appName: "Studio Italia",
   webDir: "www",
   // The portal reads this marker (student-portal/lib/native-app.ts) to hide what does not work in an app, such as Google sign-in.

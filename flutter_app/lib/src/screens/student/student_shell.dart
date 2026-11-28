@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../i18n.dart';
+import '../../theme.dart';
+import '../../widgets.dart';
+import '../account_sheet.dart';
+import 'documents_tab.dart';
+import 'explore_tab.dart';
+import 'home_tab.dart';
+import 'journey_tab.dart';
+import 'messages_tab.dart';
+import 'student_store.dart';
+
+class StudentShell extends StatefulWidget {
+  const StudentShell({super.key});
+
+  @override
+  State<StudentShell> createState() => _StudentShellState();
+}
+
+class _StudentShellState extends State<StudentShell> with WidgetsBindingObserver {
+  final store = StudentStore();
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    store.load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    store.dispose();
+    super.dispose();
+  }
+
+  // Coming back from Stripe checkout or a Meet call: show the latest state.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) store.load();
+  }
+
+  void goTo(int tab) => setState(() => _tab = tab);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final toUpload = store.documentsToUpload.length;
+        Widget body;
+        if (store.overview == null) {
+          body = store.loading
+              ? const Center(child: CircularProgressIndicator(color: AppColors.orange))
+              : _LoadError(message: store.error == null ? t('Something went wrong. Please try again.') : errorText(context, store.error!), onRetry: store.load);
+        } else {
+          body = IndexedStack(index: _tab, children: [
+            HomeTab(store: store, goTo: goTo),
+            JourneyTab(store: store),
+            const ExploreTab(),
+            DocumentsTab(store: store),
+            MessagesTab(store: store),
+          ]);
+        }
+        return Scaffold(
+          body: body,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: goTo,
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: t('Home')),
+              NavigationDestination(icon: const Icon(Icons.route_outlined), selectedIcon: const Icon(Icons.route_rounded), label: t('Journey')),
+              NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map_rounded), label: t('Explore')),
+              NavigationDestination(
+                icon: Badge(isLabelVisible: toUpload > 0, label: Text('$toUpload'), backgroundColor: AppColors.orange, textColor: AppColors.navy, child: const Icon(Icons.description_outlined)),
+                selectedIcon: const Icon(Icons.description_rounded),
+                label: t('Documents'),
+              ),
+              NavigationDestination(icon: const Icon(Icons.chat_bubble_outline_rounded), selectedIcon: const Icon(Icons.chat_bubble_rounded), label: t('Messages')),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+            const SizedBox(height: 16),
+            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(160, 46)), onPressed: onRetry, child: Text(tr(context)('Try again'))),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => showAccountSheet(context), child: Text(tr(context)('Account'))),
+          ]),
+        ),
+      );
+}
+
+/// The top bar used by every student tab: title (or custom leading content), notifications and account.
+PreferredSizeWidget studentBar(BuildContext context, StudentStore store, {String? title, Widget? leading}) {
+  return AppBar(
+    titleSpacing: 16,
+    title: leading ?? Text(title ?? ''),
+    actions: [
+      BarButton(icon: Icons.notifications_none_rounded, dot: (store.overview?.unreadNotifications ?? 0) > 0, tooltip: tr(context)('Notifications'), onPressed: () => showNotificationsSheet(context)),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: GestureDetector(onTap: () => showAccountSheet(context), child: Avatar(store.overview?.student.initials ?? '', size: 34)),
+      ),
+    ],
+  );
+}

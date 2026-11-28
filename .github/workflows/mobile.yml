@@ -160,7 +160,7 @@ jobs:
             <key>method</key><string>$IOS_EXPORT_METHOD</string>
             <key>teamID</key><string>$IOS_TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
-            <key>provisioningProfiles</key><dict><key>net.studioinitalia.app</key><string>$PROFILE_NAME</string></dict>
+            <key>provisioningProfiles</key><dict><key>net.studioinitalia.portal</key><string>$PROFILE_NAME</string></dict>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
