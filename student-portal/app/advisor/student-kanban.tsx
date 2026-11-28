@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 import { useToast } from "../components/toast-provider";
 import { useConfirm } from "../components/confirm-provider";
 import Icon from "../components/portal-icon";
+import { useT } from "../components/i18n-provider";
+import type { Translate } from "../../lib/i18n/translate";
+import { localeDir } from "../../lib/i18n/config";
 
 type PhaseStatus = "LOCKED" | "CURRENT" | "COMPLETED";
 
@@ -20,7 +23,7 @@ type BoardStudent = {
 };
 type NotStartedStudent = { id: string; name: string; email: string };
 
-const euro = (cents: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+const euro = (t: Translate, cents: number) => t.number(cents / 100, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 function getCurrentPhase(phases: BoardPhase[]) {
   return phases.find((phase) => phase.status === "CURRENT") ?? phases.filter((phase) => phase.status !== "COMPLETED").sort((a, b) => a.order - b.order)[0] ?? phases.slice().sort((a, b) => b.order - a.order)[0];
@@ -30,18 +33,19 @@ function getInitials(name: string) {
   return name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
-function paymentChip(item: BoardStudent, phase?: BoardPhase) {
+function paymentChip(t: Translate, item: BoardStudent, phase?: BoardPhase) {
   if (!phase) return null;
   const payments = (item.payments ?? []).filter((payment) => payment.phaseId === phase.id);
-  if (payments.some((payment) => payment.status === "PAID")) return <span className="chip chip-green">Paid</span>;
-  if (payments.some((payment) => payment.status === "PROCESSING")) return <span className="chip chip-blue">Processing</span>;
-  if (phase.priceCents <= 0) return <span className="chip chip-grey">Not priced</span>;
-  return <span className="chip chip-orange">Not paid</span>;
+  if (payments.some((payment) => payment.status === "PAID")) return <span className="chip chip-green">{t("Paid")}</span>;
+  if (payments.some((payment) => payment.status === "PROCESSING")) return <span className="chip chip-blue">{t("Processing")}</span>;
+  if (phase.priceCents <= 0) return <span className="chip chip-grey">{t("Not priced")}</span>;
+  return <span className="chip chip-orange">{t("Not paid")}</span>;
 }
 
 export default function StudentKanban({ students, notStarted = [], prices = {} }: { students: BoardStudent[]; notStarted?: NotStartedStudent[]; prices?: Record<number, number> }) {
   const { showToast } = useToast();
   const confirm = useConfirm();
+  const t = useT();
   const [items, setItems] = useState(students);
   const [draggingStudentId, setDraggingStudentId] = useState<string | null>(null);
   const [busyStudentId, setBusyStudentId] = useState<string | null>(null);
@@ -64,9 +68,9 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
     if (current?.order === targetOrder) return;
     const backwards = current ? targetOrder < current.order : false;
     const ok = await confirm({
-      title: `Move ${student.student.name} to ${targetPhase.name}?`,
-      message: backwards ? `Phases after ${targetPhase.name} go back to locked. Payments already made are kept.` : `Phases before ${targetPhase.name} are marked completed.`,
-      confirmLabel: "Move student", icon: "phases",
+      title: t("Move {name} to {phase}?", { name: student.student.name, phase: t.dynamic(targetPhase.name) }),
+      message: backwards ? t("Phases after {phase} go back to locked. Payments already made are kept.", { phase: t.dynamic(targetPhase.name) }) : t("Phases before {phase} are marked completed.", { phase: t.dynamic(targetPhase.name) }),
+      confirmLabel: t("Move student"), icon: "phases",
     });
     if (!ok) return;
     const previous = items;
@@ -76,10 +80,10 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
     try {
       const response = await fetch(`/api/advisor/phases/${targetPhase.id}/move`, { method: "POST" });
       if (!response.ok) throw new Error("Phase move failed");
-      showToast(`${student.student.name} moved to ${targetPhase.name}.`);
+      showToast(t("{name} moved to {phase}.", { name: student.student.name, phase: t.dynamic(targetPhase.name) }));
     } catch {
       setItems(previous);
-      showToast(`Could not move ${student.student.name}. Please try again.`, "error");
+      showToast(t("Could not move {name}. Please try again.", { name: student.student.name }), "error");
     } finally {
       setBusyStudentId(null);
     }
@@ -91,10 +95,12 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
     const currentPhase = getCurrentPhase(item.phases);
     if (!currentPhase || busyStudentId) return;
     const currentIndex = columns.findIndex((column) => column.order === currentPhase.order);
-    const targetIndex = event.key === "ArrowLeft" ? currentIndex - 1 : event.key === "ArrowRight" ? currentIndex + 1 : event.key === "Home" ? 0 : columns.length - 1;
+    // On Arabic pages the columns run right to left, so the arrow keys swap meaning.
+    const key = localeDir(t.locale) === "rtl" && event.key.startsWith("Arrow") ? (event.key === "ArrowLeft" ? "ArrowRight" : "ArrowLeft") : event.key;
+    const targetIndex = key === "ArrowLeft" ? currentIndex - 1 : key === "ArrowRight" ? currentIndex + 1 : key === "Home" ? 0 : columns.length - 1;
     const target = columns[targetIndex];
     if (!target || target.order === currentPhase.order) {
-      setMessage(`${item.student.name} is already at the ${event.key === "ArrowLeft" || event.key === "Home" ? "first" : "last"} phase.`);
+      setMessage(key === "ArrowLeft" || key === "Home" ? t("{name} is already at the first phase.", { name: item.student.name }) : t("{name} is already at the last phase.", { name: item.student.name }));
       return;
     }
     void moveStudent(item.applicationId, target.order);
@@ -110,37 +116,37 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
   function renderCard(item: BoardStudent) {
     const currentPhase = getCurrentPhase(item.phases);
     const progress = item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : item.application?.progress ?? 0;
-    return <article key={item.applicationId} className={`kanban-student-card ${draggingStudentId === item.applicationId ? "dragging" : ""}`} draggable={Boolean(currentPhase) && !busyStudentId} tabIndex={currentPhase ? 0 : -1} aria-keyshortcuts="ArrowLeft ArrowRight Home End" aria-label={`${item.student.name}, ${item.application.title}, ${currentPhase ? `${currentPhase.name}. Use left and right arrow keys to move phases.` : "No active phase"}`} onKeyDown={(event) => handleCardKeyDown(event, item)} onDragStart={(event) => { event.dataTransfer.setData("text/plain", item.applicationId); event.dataTransfer.effectAllowed = "move"; setDraggingStudentId(item.applicationId); }} onDragEnd={() => setDraggingStudentId(null)}>
+    return <article key={item.applicationId} className={`kanban-student-card ${draggingStudentId === item.applicationId ? "dragging" : ""}`} draggable={Boolean(currentPhase) && !busyStudentId} tabIndex={currentPhase ? 0 : -1} aria-keyshortcuts="ArrowLeft ArrowRight Home End" aria-label={`${item.student.name}, ${item.application.title}, ${currentPhase ? t("{phase}. Use left and right arrow keys to move phases.", { phase: t.dynamic(currentPhase.name) }) : t("No active phase")}`} onKeyDown={(event) => handleCardKeyDown(event, item)} onDragStart={(event) => { event.dataTransfer.setData("text/plain", item.applicationId); event.dataTransfer.effectAllowed = "move"; setDraggingStudentId(item.applicationId); }} onDragEnd={() => setDraggingStudentId(null)}>
       <div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(item.student.name)}</span><div><strong>{item.student.name}</strong><small>{item.application.title}</small></div></div>
       <div className="kanban-chips">
-        {paymentChip(item, currentPhase)}
-        {item.documentsToReview ? <span className="chip chip-blue">{item.documentsToReview} to review</span> : item.documentsRequested ? <span className="chip chip-orange">{item.documentsRequested} doc{item.documentsRequested === 1 ? "" : "s"} requested</span> : null}
+        {paymentChip(t, item, currentPhase)}
+        {item.documentsToReview ? <span className="chip chip-blue">{t("To review: {count}", { count: item.documentsToReview })}</span> : item.documentsRequested ? <span className="chip chip-orange">{t("Requested: {count}", { count: item.documentsRequested })}</span> : null}
       </div>
-      <div className="kanban-progress"><div className="progress-bar"><i style={{ width: `${progress}%` }} /></div><small>{progress}%</small></div>
-      {currentPhase && columns.length > 1 ? <label className="kanban-move-to"><span>Move to</span><select value={currentPhase.order} disabled={Boolean(busyStudentId)} onChange={(event) => void moveStudent(item.applicationId, Number(event.target.value))}>{columns.map((column) => <option value={column.order} key={column.order}>{column.name}</option>)}</select></label> : null}
+      <div className="kanban-progress"><div className="progress-bar"><i style={{ width: `${progress}%` }} /></div><small>{t.number(progress / 100, { style: "percent" })}</small></div>
+      {currentPhase && columns.length > 1 ? <label className="kanban-move-to"><span>{t("Move to")}</span><select value={currentPhase.order} disabled={Boolean(busyStudentId)} onChange={(event) => void moveStudent(item.applicationId, Number(event.target.value))}>{columns.map((column) => <option value={column.order} key={column.order}>{t.dynamic(column.name)}</option>)}</select></label> : null}
     </article>;
   }
 
   return <div className="student-kanban-wrap">
-    <div className="kanban-mobile-tabs portal-tabs" role="tablist" aria-label="Phases">
-      <button type="button" role="tab" aria-selected={mobileTab === "new"} onClick={() => setMobileTab("new")}>Not started<span className="count">{notStartedCount}</span></button>
-      {columns.map((column) => <button type="button" role="tab" aria-selected={mobileTab === column.order} key={column.order} onClick={() => setMobileTab(column.order)}>{column.name}<span className="count">{items.filter((item) => getCurrentPhase(item.phases)?.order === column.order).length}</span></button>)}
+    <div className="kanban-mobile-tabs portal-tabs" role="tablist" aria-label={t("Phases")}>
+      <button type="button" role="tab" aria-selected={mobileTab === "new"} onClick={() => setMobileTab("new")}>{t("Not started")}<span className="count">{notStartedCount}</span></button>
+      {columns.map((column) => <button type="button" role="tab" aria-selected={mobileTab === column.order} key={column.order} onClick={() => setMobileTab(column.order)}>{t.dynamic(column.name)}<span className="count">{items.filter((item) => getCurrentPhase(item.phases)?.order === column.order).length}</span></button>)}
     </div>
     <div className="student-kanban-board" style={{ ["--kanban-columns" as string]: columns.length + 1 }}>
-      <section className={`kanban-column kanban-not-started ${mobileTab === "new" ? "is-mobile-active" : ""}`} aria-label="Not started">
-        <header><div><h2>Not started</h2><small>No application yet</small></div><b>{notStartedCount}</b></header>
+      <section className={`kanban-column kanban-not-started ${mobileTab === "new" ? "is-mobile-active" : ""}`} aria-label={t("Not started")}>
+        <header><div><h2>{t("Not started")}</h2><small>{t("No application yet")}</small></div><b>{notStartedCount}</b></header>
         <div className="kanban-column-cards">
-          {notStarted.map((student) => <article className="kanban-student-card is-static" key={student.id}><div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(student.name)}</span><div><strong>{student.name}</strong><small>{student.email}</small></div></div><span className="chip chip-grey">Waiting for an application</span></article>)}
+          {notStarted.map((student) => <article className="kanban-student-card is-static" key={student.id}><div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(student.name)}</span><div><strong>{student.name}</strong><small>{student.email}</small></div></div><span className="chip chip-grey">{t("Waiting for an application")}</span></article>)}
           {unassigned.map(renderCard)}
-          {!notStartedCount ? <p className="kanban-empty">Everyone has started</p> : null}
+          {!notStartedCount ? <p className="kanban-empty">{t("Everyone has started")}</p> : null}
         </div>
       </section>
       {columns.map((column) => {
         const cards = items.filter((item) => getCurrentPhase(item.phases)?.order === column.order);
         const price = prices[column.order];
-        return <section className={`kanban-column ${mobileTab === column.order ? "is-mobile-active" : ""}`} key={column.order} onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, column.order)} aria-label={`Phase ${column.order}: ${column.name}`}>
-          <header><div><h2>{column.name}</h2><small>Phase {column.order} · {price ? euro(price) : "Not priced"}</small></div><b>{cards.length}</b></header>
-          <div className="kanban-column-cards">{cards.length ? cards.map(renderCard) : <p className="kanban-empty"><Icon name="drag" size={16} />Drop students here</p>}</div>
+        return <section className={`kanban-column ${mobileTab === column.order ? "is-mobile-active" : ""}`} key={column.order} onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, column.order)} aria-label={t("Phase {order}: {name}", { order: column.order, name: t.dynamic(column.name) })}>
+          <header><div><h2>{t.dynamic(column.name)}</h2><small>{t("Phase {order}", { order: column.order })} · {price ? euro(t, price) : t("Not priced")}</small></div><b>{cards.length}</b></header>
+          <div className="kanban-column-cards">{cards.length ? cards.map(renderCard) : <p className="kanban-empty"><Icon name="drag" size={16} />{t("Drop students here")}</p>}</div>
         </section>;
       })}
     </div>

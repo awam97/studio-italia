@@ -20,16 +20,16 @@ export type DashboardSnapshot = {
 const TIME_ZONE = "Europe/Rome";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const monthKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit" }).format(date);
-const monthLabel = (key: string) => new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
-const monthName = (key: string) => new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
+const monthLabel = (key: string, locale = "en-GB") => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
+const monthName = (key: string, locale = "en-GB") => new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${key}-15T12:00:00Z`));
 
 /** The last `count` month keys (YYYY-MM, Rome time), oldest first, ending with the current month. */
-export function lastMonths(now: Date, count: number) {
+export function lastMonths(now: Date, count: number, locale = "en-GB") {
   const [year, month] = monthKey(now).split("-").map(Number);
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(Date.UTC(year, month - 1 - (count - 1 - index), 15));
     const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-    return { key, label: monthLabel(key), name: monthName(key) };
+    return { key, label: monthLabel(key, locale), name: monthName(key, locale) };
   });
 }
 
@@ -65,8 +65,9 @@ function countBy<T extends string>(keys: readonly T[], values: string[]) {
   return keys.map((key) => ({ key, count: values.filter((value) => value === key).length }));
 }
 
-export function computeAdvisorStats(snapshot: DashboardSnapshot, advisorId: string, now = new Date()) {
-  const months = lastMonths(now, 6);
+/** `locale` is the Intl locale used for month names. */
+export function computeAdvisorStats(snapshot: DashboardSnapshot, advisorId: string, now = new Date(), locale = "en-GB") {
+  const months = lastMonths(now, 6, locale);
   const thisMonth = months[months.length - 1];
   const lastMonth = months[months.length - 2];
   const applications = snapshot.applications.filter((application) => application.advisorId === advisorId);
@@ -84,10 +85,10 @@ export function computeAdvisorStats(snapshot: DashboardSnapshot, advisorId: stri
   const applicationStudent = (id: string) => studentName(snapshot.applications.find((application) => application.id === id)?.studentId ?? "");
   const calls = snapshot.appointments
     .filter((appointment) => appointment.advisorId === advisorId && appointment.status === "BOOKED" && new Date(appointment.startsAt).getTime() >= now.getTime() && new Date(appointment.startsAt).getTime() <= weekEnd)
-    .map((appointment) => ({ kind: "call" as const, key: `call-${appointment.id}`, at: appointment.startsAt, title: `Call with ${studentName(appointment.studentId)}`, detail: "30 min" }));
+    .map((appointment) => ({ kind: "call" as const, key: `call-${appointment.id}`, at: appointment.startsAt, title: `Call with ${studentName(appointment.studentId)}`, detail: "30 min", studentName: studentName(appointment.studentId), phaseName: "" }));
   const deadlines = snapshot.phases
     .filter((phase) => applicationIds.has(phase.applicationId) && phase.status === "CURRENT" && phase.dueAt && new Date(phase.dueAt).getTime() <= weekEnd && new Date(phase.dueAt).getTime() >= now.getTime() - DAY_MS)
-    .map((phase) => ({ kind: "deadline" as const, key: `due-${phase.applicationId}-${phase.order}`, at: phase.dueAt as string, title: `${phase.name} due`, detail: applicationStudent(phase.applicationId) }));
+    .map((phase) => ({ kind: "deadline" as const, key: `due-${phase.applicationId}-${phase.order}`, at: phase.dueAt as string, title: `${phase.name} due`, detail: applicationStudent(phase.applicationId), studentName: applicationStudent(phase.applicationId), phaseName: phase.name }));
   const universities = new Map<string, number>();
   for (const application of applications) if (application.university) universities.set(application.university, (universities.get(application.university) ?? 0) + 1);
   const studentsWithApplication = new Set(applications.map((application) => application.studentId));
@@ -114,8 +115,8 @@ export function computeAdvisorStats(snapshot: DashboardSnapshot, advisorId: stri
 
 export type AdvisorDashboardStats = ReturnType<typeof computeAdvisorStats>;
 
-export function computePlatformStats(snapshot: DashboardSnapshot, now = new Date()) {
-  const months = lastMonths(now, 6);
+export function computePlatformStats(snapshot: DashboardSnapshot, now = new Date(), locale = "en-GB") {
+  const months = lastMonths(now, 6, locale);
   const thisMonth = months[months.length - 1];
   const revenue = moneyByMonth(snapshot.payments, months);
   const pending = snapshot.documents.filter((document) => document.status === "PENDING_REVIEW");
