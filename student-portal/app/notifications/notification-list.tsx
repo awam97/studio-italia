@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "../components/toast-provider";
 import Icon, { type IconName } from "../components/portal-icon";
 import { useT } from "../components/i18n-provider";
+import { translateNotification } from "../../lib/i18n/notification-text";
 
 type NotificationItem = { id: string; title: string; message: string; read: boolean; relatedType?: string; createdAt?: string };
 type Kind = { icon: IconName; label: "Open documents" | "Open payments" | "Open messages" | "Open calendar" | "Open application"; href: Record<"student" | "advisor" | "it_admin", string> };
@@ -70,11 +71,12 @@ export default function NotificationList({ initialNotifications, role }: { initi
     <section className="portal-card notification-list">
       {visible.length ? <ul>{visible.map((notification) => {
         const kind = kindOf(notification);
+        const shown = translateNotification(t, notification);
         return <li className={notification.read ? "" : "unread"} key={notification.id}>
           <span className={`today-icon ${notification.read ? "tone-grey" : "tone-blue"}`}><Icon name={kind?.icon ?? "bell"} size={18} /></span>
           <div className="notification-copy">
-            <strong dir="auto">{t.dynamic(notification.title)}</strong>
-            <p dir="auto"><MessageText text={t.dynamic(notification.message)} /></p>
+            <strong dir="auto">{shown.title}</strong>
+            <p dir="auto"><MessageText text={shown.message} /></p>
             <div className="notification-actions">
               {kind ? <a className="text-link" href={kind.href[role]} onClick={() => { if (!notification.read) void markRead([notification.id]); }}>{t(kind.label)}</a> : null}
               {!notification.read ? <button className="text-action" type="button" disabled={busy} onClick={() => markRead([notification.id])}>{t("Mark as read")}</button> : null}

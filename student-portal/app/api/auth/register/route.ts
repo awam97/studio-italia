@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createStudentAccount } from "../../../../lib/local-repository";
 import { parseNewAccount } from "../../../../lib/account-validation";
 import { createSession, sessionCookie } from "../../../../lib/session";
+import { rememberRequestLocale } from "../../../../lib/user-locale";
 import { getClientKey, isLoginRateLimited, isSameOrigin } from "../../../../lib/security";
 
 export async function POST(request: Request) {
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   if (isLoginRateLimited(getClientKey(request))) return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   const result = await createStudentAccount(account);
   if ("error" in result) return NextResponse.json({ error: "An account with this email already exists. Sign in instead." }, { status: 409 });
+  await rememberRequestLocale(result.user.id);
   const response = NextResponse.json({ user: { id: result.user.id, name: result.user.name, role: "student" } }, { status: 201 });
   response.cookies.set(sessionCookie.name, createSession(result.user.id, "student"), sessionCookie.options);
   return response;

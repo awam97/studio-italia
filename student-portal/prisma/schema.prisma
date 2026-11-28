@@ -66,6 +66,8 @@ model User {
   avatarStorageKey String?
   avatarMimeType   String?
   mustChangePassword Boolean    @default(false)
+  /// The language the person last chose ("en" or "ar"); used for their emails. Null means English.
+  locale         String?
   assignedAdvisorId String?
   assignedAdvisor  User?        @relation("AssignedStudents", fields: [assignedAdvisorId], references: [id], onDelete: SetNull)
   assignedStudents User[]       @relation("AssignedStudents")

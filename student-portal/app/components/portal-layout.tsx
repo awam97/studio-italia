@@ -10,6 +10,7 @@ import { getAuthenticatedSession } from "../../lib/session";
 import CloseDropdownsOutside from "./close-dropdowns-outside";
 import LanguageSwitch from "./language-switch";
 import { getTranslator } from "../../lib/i18n/server";
+import { translateNotification } from "../../lib/i18n/notification-text";
 
 type LayoutApplication = { id: string; title: string; status: string; progress: number };
 
@@ -63,7 +64,7 @@ export default async function PortalLayout({ role, name, initials, active, child
               </summary>
               <div className="portal-notification-panel" role="menu">
                 <div className="portal-notification-heading"><strong>{t("Notifications")}</strong><a href="/notifications">{t("View all")}</a></div>
-                {notificationData.items.length ? notificationData.items.map((notification) => <a className={`portal-notification-item ${notification.read ? "" : "unread"}`} href="/notifications" role="menuitem" key={notification.id}><span className="portal-notification-indicator" aria-hidden="true" /> <span><strong>{notification.title}</strong><small>{notification.message}</small></span></a>) : <p className="portal-notification-empty">{t("No notifications yet.")}</p>}
+                {notificationData.items.length ? notificationData.items.map((notification) => <a className={`portal-notification-item ${notification.read ? "" : "unread"}`} href="/notifications" role="menuitem" key={notification.id}><span className="portal-notification-indicator" aria-hidden="true" /> <span><strong dir="auto">{translateNotification(t, notification).title}</strong><small dir="auto">{translateNotification(t, notification).message}</small></span></a>) : <p className="portal-notification-empty">{t("No notifications yet.")}</p>}
               </div>
             </details>
             <details className="portal-account-menu" data-dismiss-outside>
