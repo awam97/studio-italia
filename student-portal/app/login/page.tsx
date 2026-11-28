@@ -20,7 +20,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="auth-content">
         <LanguageSwitch className="auth-language" />
         <h1>{t("Welcome back")}</h1>
-        <p>{t("Sign in to continue your application.")}</p>
         <LoginForm />
         <GoogleAuthButton mode="login" status={typeof params.google === "string" ? params.google : undefined} />
         <p className="auth-switch">{t("New student?")} <a href="/register">{t("Create an account")}</a></p>

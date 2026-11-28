@@ -1,5 +1,5 @@
 import PortalLayout from "../components/portal-layout";
-import { BarList, MonthBars, StatTrend } from "../components/dashboard-charts";
+import { BarList, MonthBars } from "../components/dashboard-charts";
 import { getLocalUser } from "../../lib/local-repository";
 import { getSmtpSettings, toPublicSmtpSettings } from "../../lib/portal-settings";
 import { initialsOf } from "../../lib/phase-display";
@@ -33,7 +33,6 @@ export default async function ItAdminPage() {
   const stats = computePlatformStats(snapshot, new Date(), intlLocale(t.locale));
   const name = user?.name ?? t("IT Administrator");
   const euros = (cents: number) => t.number(cents / 100, { style: "currency", currency: "EUR", maximumFractionDigits: cents % 100 ? 2 : 0 });
-  const moneyDelta = stats.collected.thisMonth - stats.collected.lastMonth;
 
   return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Overview">
     <div className="portal-heading">
@@ -45,21 +44,21 @@ export default async function ItAdminPage() {
     </div>
 
     <nav className="stat-strip swipe-row" aria-label={t("At a glance")}>
-      <a className="stat-strip-item" href="/it-admin/messages"><strong>{stats.students.total}</strong><small>{t("Students")}</small>{stats.students.newThisMonth ? <StatTrend tone="up" up>{t("New this month: {count}", { count: stats.students.newThisMonth })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.advisors.total}</strong><small>{t("Advisors")}</small>{stats.advisors.total ? <StatTrend>{t("About {count} students each", { count: stats.advisors.averageStudents })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.applications.active}</strong><small>{t("Active applications")}</small>{stats.applications.completed ? <StatTrend>{t("Completed so far: {count}", { count: stats.applications.completed })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{euros(stats.collected.thisMonth)}</strong><small>{t("Collected in {month}", { month: stats.collected.monthName })}</small>{moneyDelta > 0 ? <StatTrend tone="up" up>{t("{amount} more than {month}", { amount: euros(moneyDelta), month: stats.collected.lastMonthName })}</StatTrend> : stats.collected.lastMonth ? <StatTrend>{t("{amount} in {month}", { amount: euros(stats.collected.lastMonth), month: stats.collected.lastMonthName })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.documentsToReview.count}</strong><small>{t("Documents waiting for review")}</small>{stats.documentsToReview.oldestDays !== undefined ? <StatTrend tone="warn">{stats.documentsToReview.oldestDays === 0 ? t("Oldest from today") : t("Oldest waiting: {count} days", { count: stats.documentsToReview.oldestDays })}</StatTrend> : null}</a>
+      <a className="stat-strip-item" href="/it-admin/messages"><strong>{stats.students.total}</strong><small>{t("Students")}</small></a>
+      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.advisors.total}</strong><small>{t("Advisors")}</small></a>
+      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.applications.active}</strong><small>{t("Active applications")}</small></a>
+      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{euros(stats.collected.thisMonth)}</strong><small>{t("Collected in {month}", { month: stats.collected.monthName })}</small></a>
+      <a className="stat-strip-item" href="/it-admin/advisors"><strong>{stats.documentsToReview.count}</strong><small>{t("Documents waiting for review")}</small></a>
     </nav>
 
     <div className="dashboard-row">
       <section className="portal-card dashboard-card" aria-labelledby="signups-title">
-        <div className="card-heading"><h2 id="signups-title">{t("New students per month")}</h2><span className="dashboard-note">{t("Last 6 months")}</span></div>
+        <div className="card-heading"><h2 id="signups-title">{t("New students per month")}</h2></div>
         {stats.signups ? <MonthBars reverse={localeDir(t.locale) === "rtl"} label={t("New students per month")} months={stats.signups} format={(value) => t.number(value)} /> : <p className="muted-line">{t("Sign-up dates are recorded once the portal runs on its database.")}</p>}
       </section>
 
       <section className="portal-card dashboard-card" aria-labelledby="phase-title">
-        <div className="card-heading"><h2 id="phase-title">{t("Students by phase")}</h2><span className="dashboard-note">{t("All advisors")}</span></div>
+        <div className="card-heading"><h2 id="phase-title">{t("Students by phase")}</h2></div>
         <BarList label={t("Students by current phase, all advisors")} items={[...stats.phases.map((phase) => ({ key: String(phase.order), label: `${phase.order} · ${t.dynamic(phase.name)}`, count: phase.count })), { key: "completed", label: t("Completed"), count: stats.completed, muted: true }]} />
       </section>
     </div>

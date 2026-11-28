@@ -79,7 +79,7 @@ export default function InteractiveStudyDestinations({ advisor = false, summarie
     </div>
     <div className="destinations-workspace">
       <section className="portal-card destinations-map-card">
-        <div className="card-heading"><h2>{t("Regions")}</h2>{regionSelect("region-desktop")}</div>
+        <div className="card-heading"><h2 className="quiet-title">{t("Regions")}</h2>{regionSelect("region-desktop")}</div>
         <RegionMap selectedId={selectedId} onSelect={(id) => select(id)} regionCount={regionCount} />
       </section>
       <section className="portal-card destination-detail" aria-live="polite">

@@ -97,7 +97,7 @@ export default function AdvisorCalendar({ appointments, canAddMeet = false }: { 
       </div>
     </section>
     <section className="portal-card advisor-upcoming-card" aria-labelledby="upcoming-calls-title">
-      <div className="card-heading"><h2 id="upcoming-calls-title">{t("Upcoming")}</h2></div>
+      <div className="card-heading"><h2 id="upcoming-calls-title" className="quiet-title">{t("Upcoming")}</h2></div>
       {groups.length ? groups.map(([key, items]) => <div className="advisor-call-group" key={key}>
         <h3>{dayHeading(key)}</h3>
         <ul className="advisor-call-list">{items.map(row)}</ul>

@@ -1,14 +1,6 @@
-import type { ReactNode } from "react";
 
 // Small server-rendered charts for the overview dashboards. No client JS:
 // each mark carries a native <title> tooltip, and every chart has a text label.
-
-export function StatTrend({ tone = "neutral", up = false, children }: { tone?: "up" | "neutral" | "warn"; up?: boolean; children: ReactNode }) {
-  return <span className={`stat-trend trend-${tone}`}>
-    {up ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg> : null}
-    {children}
-  </span>;
-}
 
 // `reverse` draws the newest month first from the left edge, for right-to-left pages where time runs leftwards.
 type MonthBarsProps = { months: Array<{ key: string; label: string; name: string; value: number }>; format: (value: number) => string; label: string; reverse?: boolean };

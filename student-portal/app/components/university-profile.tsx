@@ -19,7 +19,7 @@ function Guide({ items, t }: { items: GuideItem[]; t: Translate }) {
 }
 
 function SectionHead({ title, children, t }: { title: string; children?: React.ReactNode; t: Translate }) {
-  return <div className="card-heading"><h2>{title}</h2>{children ? <InfoTip label={t("About {topic}", { topic: t.locale === "en" ? title.toLowerCase() : title })} align="right">{children}</InfoTip> : null}</div>;
+  return <div className="card-heading section-head-quiet"><h2 className="sr-only">{title}</h2>{children ? <InfoTip label={t("About {topic}", { topic: t.locale === "en" ? title.toLowerCase() : title })} align="right">{children}</InfoTip> : null}</div>;
 }
 
 function Figure({ value, label }: { value: string; label: string }) {

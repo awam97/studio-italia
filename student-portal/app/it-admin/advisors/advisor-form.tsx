@@ -36,7 +36,7 @@ export default function AdvisorForm() {
     <button className="primary-button" type="button" onClick={open}><Icon name="plus" size={16} />{t("Add advisor")}</button>
     <dialog ref={dialogRef} className="portal-side-dialog" aria-labelledby="add-advisor-title" onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (event.target === dialogRef.current) close(); }}>
       <div className="side-panel-inner">
-        <div className="side-panel-header"><div><span className="eyebrow">{t("New advisor")}</span><h2 id="add-advisor-title">{t("Add advisor")}</h2></div><button className="icon-button" type="button" onClick={close} aria-label={t("Close")} disabled={busy}><Icon name="close" /></button></div>
+        <div className="side-panel-header"><div><h2 id="add-advisor-title">{t("Add advisor")}</h2></div><button className="icon-button" type="button" onClick={close} aria-label={t("Close")} disabled={busy}><Icon name="close" /></button></div>
         <div className="side-panel-body">
           <form className="portal-modal-form" onSubmit={submit}>
             <p className="portal-modal-copy">{t("The advisor signs in with this email and password.")}</p>

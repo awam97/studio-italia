@@ -23,7 +23,7 @@ export default async function NewApplicationPage({ searchParams }: { searchParam
   const advisorFirstName = overview?.advisor?.name?.split(" ")[0];
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Applications" applications={overview?.applications} applicationId={overview?.application?.id}>
     <a className="back-link" href="/student/applications"><Icon name="chevronLeft" size={16} />{t("Applications")}</a>
-    <div className="portal-heading"><h1>{t("Start a study application")}</h1></div>
+    <div className="portal-heading"><h1 className="keep-title">{t("Start a study application")}</h1></div>
     <div className="form-with-aside">
       <article className="portal-card application-details-card"><ApplicationForm initialUniversity={initialUniversity} initialStudyType={initialStudyType} initialTitle={initialTitle} initialProgramme={initialProgramme?.label} /></article>
       <aside className="portal-card what-next-card">

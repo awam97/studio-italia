@@ -26,7 +26,7 @@ export default async function ItAdminSettingsPage({ searchParams }: { searchPara
       </nav>
       <div className="settings-content">
         {tab === "general" ? <section className="portal-card">
-          <h2 className="heading-with-tip">{t("General")}<InfoTip label={t("Why these are read only")}><p>{t("These values come from the deployment configuration and can't be changed here yet.")}</p></InfoTip></h2>
+          <h2 className="heading-with-tip quiet-title">{t("General")}<InfoTip label={t("Why these are read only")}><p>{t("These values come from the deployment configuration and can't be changed here yet.")}</p></InfoTip></h2>
           <div className="form-grid">
             <label>{t("Portal name")}<input type="text" value="Studio in Italia" readOnly disabled /></label>
             <label>{t("Support email")}<input type="email" value="support@studio-italia.local" readOnly disabled /></label>
