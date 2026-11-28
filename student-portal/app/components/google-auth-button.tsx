@@ -1,5 +1,6 @@
 import { isGoogleSignInConfigured } from "../../lib/google-sign-in";
 import { getTranslator } from "../../lib/i18n/server";
+import { isNativeAppRequest } from "../../lib/native-app";
 
 const notices = {
   unavailable: "Google sign-in isn't set up yet. Use your email and password.",
@@ -11,7 +12,8 @@ const notices = {
 
 /** "Continue with Google": signs in an existing account, or opens a new student account. */
 export default async function GoogleAuthButton({ mode, status }: { mode: "login" | "register"; status?: string }) {
-  if (!isGoogleSignInConfigured()) return null;
+  // Google refuses sign-in from inside app web views, so the mobile apps offer email and password only.
+  if (!isGoogleSignInConfigured() || await isNativeAppRequest()) return null;
   const t = await getTranslator();
   const notice = status && status in notices ? t(notices[status as keyof typeof notices]) : undefined;
   return <>

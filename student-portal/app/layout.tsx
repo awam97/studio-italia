@@ -54,7 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#102b45" };
+// viewportFit "cover" lets the fixed bottom bars use env(safe-area-inset-bottom) on phones with a home indicator, in Safari and in the mobile apps.
+export const viewport: Viewport = { themeColor: "#102b45", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
