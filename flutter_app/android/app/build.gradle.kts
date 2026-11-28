@@ -53,6 +53,11 @@ android {
             signingConfig = if (keyProperties.isNotEmpty()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
+
+    // Release lint crashes inside plugin sources (image_picker_android) and checks nothing in our own Dart code.
+    lint {
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {
