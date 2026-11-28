@@ -76,12 +76,11 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
   </div>;
 
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Overview" counts={{ Documents: actionDocuments.length }} notificationCount={unreadUpdates} applications={overview?.applications} applicationId={application?.id}>
-    <div className="portal-heading"><h1>{application ? t("{greeting}, {name}", { greeting: greeting(new Date(), t), name: firstName }) : t("Welcome, {name}", { name: firstName })}</h1></div>
+    <div className="portal-heading"><h1 className="keep-title">{application ? t("{greeting}, {name}", { greeting: greeting(new Date(), t), name: firstName }) : t("Welcome, {name}", { name: firstName })}</h1></div>
     {application ? <div className="overview-layout">
       <div className="overview-main">
         <section className="next-step-card" aria-labelledby="next-step-title">
           <div>
-            <span className="next-step-eyebrow">{t("Next step")}</span>
             <h2 id="next-step-title">{nextStep.title}</h2>
             <p>{nextStep.detail}</p>
           </div>
@@ -93,7 +92,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
 
         <section className="portal-card journey-row-card">
           <div className="card-heading">
-            <div className="journey-row-title"><h2>{t("Your journey")}</h2><span>{t("{done} of {total}", { done: completed, total: phases.length })} · {t.number(application.progress / 100, { style: "percent" })}</span></div>
+            <div className="journey-row-title"><h2 className="sr-only">{t("Your journey")}</h2><span>{t("{done} of {total}", { done: completed, total: phases.length })} · {t.number(application.progress / 100, { style: "percent" })}</span></div>
             <a href={appHref("/student/journey")}>{t("Details")}</a>
           </div>
           {phases.length ? <ol className="journey-stepper">

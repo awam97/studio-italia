@@ -20,7 +20,7 @@ export default async function AdvisorProfilePage({ params }: { params: Promise<{
   return <PortalLayout role="it_admin" name={name} initials={initialsOf(name)} active="Advisors">
     <a className="back-link" href="/it-admin/advisors"><Icon name="chevronLeft" size={16} />{t("Advisors")}</a>
     {advisor && summary ? <>
-      <div className="portal-heading"><h1>{advisor.name}</h1></div>
+      <div className="portal-heading"><h1 className="keep-title">{advisor.name}</h1></div>
       <div className="admin-detail-layout">
         <AdvisorProfileForm advisorId={advisorId} initial={{ name: advisor.name, email: advisor.email, city: advisor.city ?? "", phone: advisor.phone ?? "" }} />
         <div className="admin-detail-side">

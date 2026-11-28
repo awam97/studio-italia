@@ -16,7 +16,6 @@ export default async function ForgotPasswordPage() {
         <AuthBrand />
         <div className="auth-content">
           <LanguageSwitch className="auth-language" />
-          <span className="eyebrow">{t("Account help")}</span>
           <h1>{t("Forgot your password?")}</h1>
           <p>{t("Enter the email you sign in with and we'll send you a link to choose a new password.")}</p>
           <ForgotPasswordForm />

@@ -57,7 +57,7 @@ export default function CreateStudentAccount({ autoOpen = false }: { autoOpen?: 
     <button className="primary-button" type="button" onClick={open}><Icon name="plus" size={16} /><span>{t("New student")}</span></button>
     <dialog ref={dialogRef} className="portal-side-dialog" aria-labelledby="create-student-title" onClose={handleClosed} onCancel={(event) => { if (busy) event.preventDefault(); }} onClick={(event) => { if (event.target === dialogRef.current) close(); }}>
       <div className="side-panel-inner">
-        <div className="side-panel-header"><div><span className="eyebrow">{t("New student")}</span><h2 id="create-student-title">{created ? t("Account created") : t("Create a student account")}</h2></div><button className="icon-button" type="button" onClick={close} aria-label={t("Close")} disabled={busy}><Icon name="close" /></button></div><div className="side-panel-body">
+        <div className="side-panel-header"><div><h2 id="create-student-title">{created ? t("Account created") : t("Create a student account")}</h2></div><button className="icon-button" type="button" onClick={close} aria-label={t("Close")} disabled={busy}><Icon name="close" /></button></div><div className="side-panel-body">
         {created ? <>
           <p className="portal-modal-copy">{t("Share these sign-in details with {name}. The temporary password is shown only once; they can change it from their profile.", { name: created.name })}</p>
           <dl className="portal-modal-credentials"><div><dt>{t("Email")}</dt><dd dir="ltr">{created.email}</dd></div><div><dt>{t("Temporary password")}</dt><dd><code>{created.temporaryPassword}</code></dd></div></dl>

@@ -4,7 +4,7 @@ import { getAdvisorConversations, getAdvisorWorkspace, getLocalUser } from "../.
 import { formatEuro, greeting, initialsOf } from "../../lib/phase-display";
 import { requireSession } from "../../lib/session";
 import { computeAdvisorStats, loadDashboardSnapshot } from "../../lib/dashboard-stats";
-import { BarList, MonthBars, StatTrend, StatusRing } from "../components/dashboard-charts";
+import { BarList, MonthBars, StatusRing } from "../components/dashboard-charts";
 import { getTranslator } from "../../lib/i18n/server";
 import { intlLocale, localeDir } from "../../lib/i18n/config";
 import type { Translate } from "../../lib/i18n/translate";
@@ -58,9 +58,6 @@ export default async function AdvisorPage() {
 
   const euros = (cents: number) => t.number(cents / 100, { style: "currency", currency: "EUR", maximumFractionDigits: cents % 100 ? 2 : 0 });
   const shortEuros = (cents: number) => cents >= 100000 ? t.number(cents / 100, { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 1 }) : euros(cents);
-  const moneyDelta = stats.collected.thisMonth - stats.collected.lastMonth;
-  const nextCall = workspace.upcomingAppointments[0];
-  const inProgress = stats.phases.reduce((sum, phase) => sum + phase.count, 0);
   const statusLabels: Record<string, { label: string; chip: string }> = { IN_PROGRESS: { label: t("In progress"), chip: "chip-blue" }, DRAFT: { label: t("Draft"), chip: "chip-grey" }, COMPLETED: { label: t("Completed"), chip: "chip-green" }, PAUSED: { label: t("Paused"), chip: "chip-orange" } };
   const documentSegments = [
     { key: "APPROVED", label: t("Approved"), color: "#23905f" },
@@ -72,21 +69,21 @@ export default async function AdvisorPage() {
 
   return <PortalLayout role="advisor" name={name} initials={initialsOf(name)} active="Overview" counts={{ Students: activeStudentCount, Documents: workspace.pendingDocuments.length }}>
     <div className="portal-heading">
-      <h1>{t("{greeting}, {name}", { greeting: greeting(new Date(), t), name: name.split(" ")[0] })}</h1>
+      <h1 className="keep-title">{t("{greeting}, {name}", { greeting: greeting(new Date(), t), name: name.split(" ")[0] })}</h1>
       <a className="primary-button" href="/advisor/students?new=1"><Icon name="plus" size={16} /><span>{t("New student")}</span></a>
     </div>
 
     <nav className="stat-strip swipe-row" aria-label={t("At a glance")}>
-      <a className="stat-strip-item" href="/advisor/students"><strong>{activeStudentCount}</strong><small>{t("Active students")}</small>{stats.students.newThisMonth ? <StatTrend tone="up" up>{t("New this month: {count}", { count: stats.students.newThisMonth })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/advisor/documents"><strong>{workspace.pendingDocuments.length}</strong><small>{t("Documents to review")}</small>{stats.documentsToReview.oldestDays !== undefined ? <StatTrend tone="warn">{stats.documentsToReview.oldestDays === 0 ? t("Oldest from today") : t("Oldest waiting: {count} days", { count: stats.documentsToReview.oldestDays })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/advisor/payments"><strong>{euros(stats.collected.thisMonth)}</strong><small>{t("Collected in {month}", { month: stats.collected.monthName })}</small>{moneyDelta > 0 ? <StatTrend tone="up" up>{t("{amount} more than {month}", { amount: euros(moneyDelta), month: stats.collected.lastMonthName })}</StatTrend> : stats.collected.lastMonth ? <StatTrend>{t("{amount} in {month}", { amount: euros(stats.collected.lastMonth), month: stats.collected.lastMonthName })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/advisor/messages"><strong>{stats.unread.count}</strong><small>{t("Unread messages")}</small>{stats.unread.count ? <StatTrend>{t("Students writing: {count}", { count: stats.unread.senders })}</StatTrend> : null}</a>
-      <a className="stat-strip-item" href="/advisor/appointments"><strong>{stats.nextSevenDays.filter((item) => item.kind === "call").length}</strong><small>{t("Calls in the next 7 days")}</small>{nextCall ? <StatTrend>{todayKey(new Date(nextCall.startsAt)) === today ? t("Next today at {time}", { time: timeLabel(nextCall.startsAt) }) : t("Next {day} at {time}", { day: dayLabel(nextCall.startsAt), time: timeLabel(nextCall.startsAt) })}</StatTrend> : null}</a>
+      <a className="stat-strip-item" href="/advisor/students"><strong>{activeStudentCount}</strong><small>{t("Active students")}</small></a>
+      <a className="stat-strip-item" href="/advisor/documents"><strong>{workspace.pendingDocuments.length}</strong><small>{t("Documents to review")}</small></a>
+      <a className="stat-strip-item" href="/advisor/payments"><strong>{euros(stats.collected.thisMonth)}</strong><small>{t("Collected in {month}", { month: stats.collected.monthName })}</small></a>
+      <a className="stat-strip-item" href="/advisor/messages"><strong>{stats.unread.count}</strong><small>{t("Unread messages")}</small></a>
+      <a className="stat-strip-item" href="/advisor/appointments"><strong>{stats.nextSevenDays.filter((item) => item.kind === "call").length}</strong><small>{t("Calls in the next 7 days")}</small></a>
     </nav>
 
     <div className="dashboard-row dashboard-row-wide">
       <section className="portal-card today-card" aria-labelledby="today-title">
-        <div className="card-heading"><h2 id="today-title">{t("Needs you today")}</h2><span className="chip chip-grey">{t("Items: {count}", { count: tasks.length })}</span></div>
+        <div className="card-heading"><h2 id="today-title">{t("Needs you today")}</h2></div>
         {tasks.length ? <ul className="today-list">
           {tasks.map((task) => <li key={task.key}>
             <span className={`today-icon tone-${task.tone}`}><Icon name={task.icon} size={18} /></span>
@@ -110,13 +107,13 @@ export default async function AdvisorPage() {
 
     <div className="dashboard-row">
       <section className="portal-card dashboard-card" aria-labelledby="phase-title">
-        <div className="card-heading"><h2 id="phase-title">{t("Students by phase")}</h2><span className="dashboard-note">{t("In progress: {count}", { count: inProgress })}</span></div>
+        <div className="card-heading"><h2 id="phase-title">{t("Students by phase")}</h2></div>
         <BarList label={t("Students by current phase")} items={stats.phases.map((phase) => ({ key: String(phase.order), label: `${phase.order} · ${t.dynamic(phase.name)}`, count: phase.count }))} />
         <p className="dashboard-footnote"><span>{t("Completed all phases")} <b>{stats.completed}</b></span><span>{t("Paused")} <b>{stats.paused}</b></span><span>{t("No application yet")} <b>{stats.students.withoutApplication}</b></span></p>
       </section>
 
       <section className="portal-card dashboard-card" aria-labelledby="money-title">
-        <div className="card-heading"><h2 id="money-title">{t("Payments received")}</h2><span className="dashboard-note">{t("Last 6 months")}</span></div>
+        <div className="card-heading"><h2 id="money-title">{t("Payments received")}</h2></div>
         <div className="dashboard-figures">
           <span><b>{euros(stats.revenue.total)}</b><small>{t("Received, {from} to {to}", { from: stats.revenue.months[0].label, to: stats.revenue.months[stats.revenue.months.length - 1].label })}</small></span>
           <span><b>{euros(stats.revenue.toCollect)}</b><small>{t("Still to collect · payments: {count}", { count: stats.revenue.toCollectCount })}</small></span>
@@ -127,7 +124,7 @@ export default async function AdvisorPage() {
 
     <div className="dashboard-row">
       <section className="portal-card dashboard-card" aria-labelledby="apps-title">
-        <div className="card-heading"><h2 id="apps-title">{t("Applications")}</h2><span className="dashboard-note">{t("Total: {count}", { count: stats.applications.total })}</span></div>
+        <div className="card-heading"><h2 id="apps-title">{t("Applications")}</h2></div>
         <div className="dashboard-chips">{stats.applications.byStatus.map((item) => <a key={item.key} className={`chip ${statusLabels[item.key].chip}`} href="/advisor/students">{statusLabels[item.key].label} {item.count}</a>)}</div>
         {stats.topUniversities.length ? <>
           <h3 className="dashboard-subtitle">{t("Most chosen universities")}</h3>

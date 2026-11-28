@@ -333,3 +333,29 @@
 }
 .confirm-actions .danger-button { background: var(--red); border-color: var(--red); color: #fff; }
 .confirm-actions .danger-button:hover:not(:disabled) { background: #8a2f2f; border-color: #8a2f2f; color: #fff; }
+
+/* One title per page (Nov 28): the page name already shows in the sidebar (and in the top bar for advisors and
+   IT admins), so the in-page h1 is kept for screen readers only. Count chips, (i) tips and actions stay visible.
+   Greetings and pages outside the navigation keep their title (h1.keep-title). */
+.portal-heading h1:not(.keep-title) { font-size: 0; gap: 6px; line-height: 0; margin: 0; }
+.portal-heading h1:not(.keep-title) > * { font-size: 13px; line-height: 1.5; }
+/* An empty heading collapses, except for students on phones, who still see the page title. */
+:is(.portal-role-advisor, .portal-role-it-admin) .portal-heading:not(:has(.keep-title, .heading-count, .info-tip, .page-actions, .admin-status-strip, .heading-meta, > a, > button, > .modal-button-wrapper, > details)) { margin: 0; min-height: 0; }
+@media (min-width: 861px) { .portal-role-student .portal-heading:not(:has(.keep-title, .heading-count, .info-tip, .page-actions, .admin-status-strip, .heading-meta, > a, > button, > .modal-button-wrapper, > details)) { margin: 0; min-height: 0; } }
+.portal-role-advisor .portal-topbar-title, .portal-role-it-admin .portal-topbar-title { display: block; }
+@media (max-width: 860px) {
+  /* Students keep the title on phones: their top bar holds the application picker instead. */
+  .portal-role-student .portal-heading h1:not(.keep-title) { font-size: 22px; line-height: 1.2; }
+  .portal-role-student .portal-heading h1:not(.keep-title) > .heading-count { font-size: 13px; }
+}
+/* Card titles that repeat what the tab, picker or page already says: kept for screen readers, hidden on screen. */
+.quiet-title { font-size: 0 !important; line-height: 0; margin: 0; }
+.quiet-title > * { font-size: 14px; line-height: 1.5; }
+.card-heading:has(> .quiet-title:only-child):not(:has(.info-tip)) { display: none; }
+.section-head-quiet { justify-content: flex-end; margin-bottom: 0; }
+.section-head-quiet:not(:has(.info-tip)) { display: none; }
+/* A hidden card title leaves only its (i) tip: pin the tip to the card's corner instead of a line of its own. */
+*:has(> .card-heading > .quiet-title) { position: relative; }
+.card-heading:has(> .quiet-title) { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; margin: 0; min-height: 0; z-index: 1; }
+.portal-card:has(> .quiet-title) { position: relative; }
+.portal-card > .quiet-title { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; z-index: 1; }

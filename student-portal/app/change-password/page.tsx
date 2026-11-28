@@ -21,7 +21,6 @@ export default async function ChangePasswordPage() {
         <AuthBrand />
         <div className="auth-content">
           <LanguageSwitch className="auth-language" />
-          <span className="eyebrow">{t("First sign-in")}</span>
           <h1>{t("Choose your own password")}</h1>
           <p>{t("Your account was created with a temporary password. Set a new one to continue to the portal.")}</p>
           <ChangePasswordForm />

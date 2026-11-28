@@ -139,7 +139,6 @@ export const arStudent = {
   "All documents": "كل المستندات",
   "No new updates.": "لا توجد تحديثات جديدة.",
   "All updates": "كل التحديثات",
-  "Next step": "الخطوة التالية",
   "Your journey": "رحلتك",
   "Your advisor has not set up your phases yet.": "لم يُعِدّ مستشارك مراحلك بعد.",
   "At a glance": "نظرة سريعة",

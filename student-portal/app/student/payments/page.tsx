@@ -58,7 +58,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <p className="muted-line">{awaitingPrice ? t("Your advisor sets the price for each phase. You will be notified when it is ready to pay, or your advisor will move you forward directly.") : currentPhase ? t("{phase} is paid. Your advisor is working on it.", { phase: phaseName }) : t("Your current phases are paid or waiting for your advisor.")}</p>
         </section>}
         <section className="portal-card payment-history-card">
-          <div className="card-heading"><h2>{t("History")}</h2></div>
+          <h2 className="sr-only">{t("History")}</h2>
           {sortedPayments.length ? <table className="data-table"><thead><tr><th scope="col">{t("Phase")}</th><th scope="col">{t("Date")}</th><th scope="col">{t("Amount")}</th><th scope="col">{t("Status")}</th></tr></thead><tbody>{sortedPayments.map((payment) => { const chip = paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" }; return <tr key={payment.id}><td><strong>{t.dynamic(phases.find((phase) => phase.id === payment.phaseId)?.name ?? "Application phase")}</strong></td><td>{formatPaymentDate(t, payment.paidAt ?? payment.createdAt)}</td><td>{formatPaymentAmount(t, payment.amountCents, payment.currency)}</td><td><span className={`chip chip-${chip.tone}`}>{t.dynamic(chip.label)}</span></td></tr>; })}</tbody></table> : <p className="muted-line">{t("No payments yet.")}</p>}
         </section>
       </div>

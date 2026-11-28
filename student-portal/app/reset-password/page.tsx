@@ -20,10 +20,8 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <AuthBrand />
         <div className="auth-content">
           <LanguageSwitch className="auth-language" />
-          <span className="eyebrow">{t("Account help")}</span>
           {valid ? <>
             <h1>{t("Choose a new password")}</h1>
-            <p>{t("Pick a password you don't use anywhere else.")}</p>
             <ResetPasswordForm token={token} />
           </> : <>
             <h1>{t("This link has expired")}</h1>

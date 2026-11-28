@@ -78,7 +78,7 @@ export default function PaymentManager({ application }: { application: Applicati
   ];
 
   return <section className="portal-card advisor-payment-card">
-    <div className="card-heading"><h2 className="heading-with-tip">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
+    <div className="card-heading"><h2 className="heading-with-tip quiet-title">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
     <ul className="advisor-payment-list">
       {rows.map(({ key, name, payment, phase }) => {
         const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : { label: phase?.status === "COMPLETED" ? t("Included") : t("Not due"), tone: "grey" as const };
