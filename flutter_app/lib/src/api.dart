@@ -139,6 +139,23 @@ class Api {
   Future<dynamic> get(String path) => _send('GET', path);
   Future<dynamic> post(String path, Object body) => _send('POST', path, body: body);
   Future<dynamic> patch(String path, Object body) => _send('PATCH', path, body: body);
+  Future<dynamic> put(String path, Object body) => _send('PUT', path, body: body);
+  Future<dynamic> delete(String path) => _send('DELETE', path);
+
+  /// A file the portal serves with this session (document downloads).
+  Future<Uint8List> getBytes(String path) async {
+    final request = http.Request('GET', Uri.parse('$apiBase$path'))
+      ..followRedirects = false
+      ..headers.addAll(_headers());
+    late http.Response response;
+    try {
+      response = await http.Response.fromStream(await _client.send(request).timeout(const Duration(seconds: 90)));
+    } catch (_) {
+      throw ApiException('No connection. Check your internet and try again.');
+    }
+    if (response.statusCode >= 300) await _decode(response);
+    return response.bodyBytes;
+  }
 
   Future<dynamic> upload(String path, {required Uint8List bytes, required String filename, required String mimeType, Map<String, String> fields = const {}}) async {
     final request = http.MultipartRequest('POST', Uri.parse('$apiBase$path'))
@@ -160,12 +177,17 @@ class Api {
     return (data as Map<String, dynamic>)['user'] as Map<String, dynamic>;
   }
 
-  /// The signed-in person's role, or null when there is no valid session.
-  Future<String?> currentRole() async {
+  Future<Map<String, dynamic>> register({required String name, required String email, required String password}) async {
+    final data = await post('/api/auth/register', {'name': name.trim(), 'email': email.trim(), 'password': password, 'confirmPassword': password});
+    return (data as Map<String, dynamic>)['user'] as Map<String, dynamic>;
+  }
+
+  /// The signed-in session (role, mustChangePassword), or null when there is none.
+  Future<Map<String, dynamic>?> currentSession() async {
     if (_session == null) return null;
     try {
       final data = await get('/api/auth/me') as Map<String, dynamic>;
-      return (data['session'] as Map<String, dynamic>?)?['role'] as String?;
+      return data['session'] as Map<String, dynamic>?;
     } on ApiException catch (error) {
       if (error.isSignedOut) return null;
       rethrow;
@@ -186,6 +208,5 @@ class Api {
     await _write(_cookieKey, null);
   }
 
-  /// Opens a portal page in the browser with this session (used for pages the app does not have yet).
   Uri portalUrl(String path) => Uri.parse('$apiBase$path');
 }

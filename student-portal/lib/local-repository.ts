@@ -470,13 +470,13 @@ export async function getAdvisorStudentsWithoutApplication(advisorId: string) {
 
 export async function getItAdminAdvisors() {
   if (process.env.NODE_ENV === "production") {
-    const advisors = await prisma.user.findMany({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, avatarStorageKey: true, createdAt: true, advisedApps: { select: { studentId: true, status: true } } } });
+    const advisors = await prisma.user.findMany({ where: { role: "ADVISOR_ADMIN" }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, city: true, phone: true, avatarStorageKey: true, createdAt: true, advisedApps: { select: { studentId: true, status: true } } } });
     return advisors.map(({ advisedApps, createdAt, ...advisor }) => ({ ...advisor, createdAt: createdAt.toISOString(), studentCount: new Set(advisedApps.map((application) => application.studentId)).size, activeApplicationCount: advisedApps.filter((application) => application.status === "IN_PROGRESS").length }));
   }
   const data = await readLocalData();
   return data.users.filter((user) => user.role === "advisor_admin").map((user) => {
     const applications = data.applications.filter((application) => application.advisorId === user.id);
-    return { id: user.id, name: user.name, email: user.email, avatarStorageKey: user.avatarStorageKey, createdAt: (user as { createdAt?: string }).createdAt ?? "", studentCount: new Set(applications.map((application) => application.studentId)).size, activeApplicationCount: applications.filter((application) => application.status === "IN_PROGRESS").length };
+    return { id: user.id, name: user.name, email: user.email, city: user.city ?? null, phone: user.phone ?? null, avatarStorageKey: user.avatarStorageKey, createdAt: (user as { createdAt?: string }).createdAt ?? "", studentCount: new Set(applications.map((application) => application.studentId)).size, activeApplicationCount: applications.filter((application) => application.status === "IN_PROGRESS").length };
   });
 }
 
@@ -658,6 +658,19 @@ export async function getAdvisorActivity(advisorId: string, limit = 150): Promis
   const data = await readLocalData();
   const studentIds = new Set(data.applications.filter((application) => application.advisorId === advisorId).map((application) => application.studentId));
   return data.auditLogs.filter((log) => log.actorId === advisorId || studentIds.has(log.actorId)).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((log) => {
+    const actor = data.users.find((user) => user.id === log.actorId);
+    return { id: log.id, actorId: log.actorId, actorName: actor?.name ?? "Portal user", actorRole: actor?.role ?? "student", action: log.action, entity: log.entity, entityId: log.entityId ?? "", createdAt: log.createdAt };
+  });
+}
+
+/** The latest changes across the whole portal, for the IT admin. */
+export async function getPlatformActivity(limit = 150): Promise<ActivityEntry[]> {
+  if (process.env.NODE_ENV === "production") {
+    const logs = await prisma.auditLog.findMany({ include: { actor: true }, orderBy: { createdAt: "desc" }, take: limit });
+    return logs.map((log) => ({ id: log.id, actorId: log.actorId ?? "", actorName: log.actor?.name ?? "Portal user", actorRole: log.actor?.role === "STUDENT" ? "student" : log.actor?.role === "IT_ADMIN" ? "it_admin" : "advisor_admin", action: log.action, entity: log.entity, entityId: log.entityId ?? "", createdAt: log.createdAt.toISOString() }));
+  }
+  const data = await readLocalData();
+  return data.auditLogs.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((log) => {
     const actor = data.users.find((user) => user.id === log.actorId);
     return { id: log.id, actorId: log.actorId, actorName: actor?.name ?? "Portal user", actorRole: actor?.role ?? "student", action: log.action, entity: log.entity, entityId: log.entityId ?? "", createdAt: log.createdAt };
   });

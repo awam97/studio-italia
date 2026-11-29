@@ -8,6 +8,7 @@ import '../../widgets.dart';
 import 'journey_tab.dart';
 import 'student_shell.dart';
 import 'student_store.dart';
+import 'universities.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key, required this.store, required this.goTo});
@@ -31,10 +32,10 @@ class HomeTab extends StatelessWidget {
     return Scaffold(
       appBar: studentBar(context, store,
           leading: GestureDetector(
-            onTap: apps.length > 1 ? () => _pickApplication(context, apps) : null,
+            onTap: () => _pickApplication(context, apps),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Flexible(child: Text(application?.university.isNotEmpty == true ? application!.university : t('Studio Italia'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
-              if (apps.length > 1) const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
             ]),
           )),
       body: RefreshIndicator(
@@ -97,6 +98,16 @@ class HomeTab extends StatelessWidget {
                 store.switchApplication(app.id);
               },
             ),
+          const Divider(),
+          ListTile(
+            leading: const IconTile(Icons.add_rounded, background: AppColors.orangeSoft, color: AppColors.orangeInk, size: 36),
+            title: Text(tr(context)('New application')),
+            onTap: () {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              navigator.push(MaterialPageRoute(builder: (_) => const NewApplicationScreen()));
+            },
+          ),
         ]),
       ),
     );

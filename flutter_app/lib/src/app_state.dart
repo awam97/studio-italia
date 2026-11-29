@@ -19,12 +19,18 @@ class AppState extends ChangeNotifier {
   final LocaleController locale;
   AuthStage stage = AuthStage.starting;
   String? role; // student, advisor_admin, it_admin
+  String? userId;
+  /// Accounts made by an advisor or the IT admin start with a temporary password that must be replaced first.
+  bool mustChangePassword = false;
 
   Future<void> start() async {
     stage = AuthStage.starting;
     notifyListeners();
     try {
-      role = await api.currentRole();
+      final session = await api.currentSession();
+      role = session?['role'] as String?;
+      userId = session?['userId'] as String?;
+      mustChangePassword = session?['mustChangePassword'] == true;
       stage = role == null ? AuthStage.signedOut : AuthStage.signedIn;
     } on ApiException {
       stage = api.hasSession ? AuthStage.offline : AuthStage.signedOut;
@@ -33,16 +39,26 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> signIn(String email, String password) async {
-    final user = await api.signIn(email, password);
-    role = user['role'] as String?;
-    stage = AuthStage.signedIn;
+    await api.signIn(email, password);
     await api.saveLocale(locale.value);
+    await start();
+  }
+
+  Future<void> register({required String name, required String email, required String password}) async {
+    await api.register(name: name, email: email, password: password);
+    await api.saveLocale(locale.value);
+    await start();
+  }
+
+  void passwordChanged() {
+    mustChangePassword = false;
     notifyListeners();
   }
 
   Future<void> signOut() async {
     await api.signOut();
     role = null;
+    mustChangePassword = false;
     stage = AuthStage.signedOut;
     notifyListeners();
   }

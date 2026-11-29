@@ -1,0 +1,762 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app_state.dart';
+import '../../i18n.dart';
+import '../../models.dart';
+import '../../theme.dart';
+import '../../widgets.dart';
+import '../auth_screens.dart' show FormError, OrangeButton;
+import '../common/conversations.dart';
+import '../common/document_viewer.dart';
+import '../student/universities.dart' show FilterPill;
+import 'advisor_shell.dart';
+import 'advisor_store.dart';
+
+Future<void> openStudent(BuildContext context, AdvisorStore store, String applicationId, {int tab = 0}) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudentDetailScreen(store: store, applicationId: applicationId, initialTab: tab)));
+
+class StudentsTab extends StatefulWidget {
+  const StudentsTab({super.key, required this.store});
+  final AdvisorStore store;
+
+  @override
+  State<StudentsTab> createState() => _StudentsTabState();
+}
+
+class _StudentsTabState extends State<StudentsTab> {
+  String _query = '';
+  // null: all, 0: waiting on me, n: phase n
+  int? _filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final store = widget.store;
+    final students = store.students;
+    final waiting = students.where(store.waitingOnMe).length;
+    final orders = students.map((item) => item.currentPhase?.order).whereType<int>().toSet().toList()..sort();
+    final query = _query.trim().toLowerCase();
+    final shown = students.where((item) {
+      if (_filter == 0 && !store.waitingOnMe(item)) return false;
+      if (_filter != null && _filter! > 0 && item.currentPhase?.order != _filter) return false;
+      return query.isEmpty || '${item.student.name} ${item.student.email} ${item.university}'.toLowerCase().contains(query);
+    }).toList()
+      ..sort((a, b) => (store.waitingOnMe(b) ? 1 : 0).compareTo(store.waitingOnMe(a) ? 1 : 0));
+    final notStarted = store.notStarted.where((person) => query.isEmpty || '${person.name} ${person.email}'.toLowerCase().contains(query)).toList();
+    return Scaffold(
+      appBar: advisorBar(context, store, title: t('Students'), actions: [
+        IconButton(tooltip: t('New student'), onPressed: () => showNewStudentSheet(context, store), icon: const Icon(Icons.add_rounded)),
+      ]),
+      body: RefreshIndicator(
+        color: AppColors.orange,
+        onRefresh: store.load,
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+          TextField(
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(hintText: t('Search students'), prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted)),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 38,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              FilterPill(label: t('All'), count: students.length, selected: _filter == null, onTap: () => setState(() => _filter = null)),
+              FilterPill(label: t('Waiting on me'), count: waiting, selected: _filter == 0, onTap: () => setState(() => _filter = 0)),
+              for (final order in orders) FilterPill(label: t('Phase {number}', {'number': order}), selected: _filter == order, onTap: () => setState(() => _filter = order)),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          if (shown.isEmpty && notStarted.isEmpty)
+            EmptyState(icon: Icons.people_outline_rounded, title: t(students.isEmpty ? 'No students yet' : 'No students match'), body: students.isEmpty ? t('Add a student with the + button.') : null)
+          else if (shown.isNotEmpty)
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(children: [
+                for (var i = 0; i < shown.length; i++) ...[
+                  if (i > 0) const Divider(),
+                  _StudentRow(student: shown[i], waiting: store.waitingOnMe(shown[i]), onTap: () => openStudent(context, store, shown[i].applicationId)),
+                ],
+              ]),
+            ),
+          if (notStarted.isNotEmpty && (_filter == null)) ...[
+            const SizedBox(height: 16),
+            SectionTitle(t('No application yet'), trailing: Text('${notStarted.length}', style: const TextStyle(color: AppColors.muted))),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(children: [
+                for (var i = 0; i < notStarted.length; i++) ...[
+                  if (i > 0) const Divider(),
+                  ListTile(
+                    leading: PersonAvatar(notStarted[i].name, size: 38),
+                    title: Text(notStarted[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(notStarted[i].email, textDirection: TextDirection.ltr),
+                  ),
+                ],
+              ]),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _StudentRow extends StatelessWidget {
+  const _StudentRow({required this.student, required this.waiting, required this.onTap});
+  final AdvisorStudent student;
+  final bool waiting;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final phases = student.phases;
+    final current = student.currentPhase;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(children: [
+          PersonAvatar(student.student.name, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(student.student.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+              Text(student.university, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final phase in phases)
+                Container(
+                  width: 12,
+                  height: 4,
+                  margin: const EdgeInsets.only(left: 2),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), color: phase.isDone ? AppColors.greenLine : phase.isCurrent ? AppColors.orange : AppColors.line2),
+                ),
+            ]),
+            const SizedBox(height: 5),
+            Text(current == null ? t(student.status == 'COMPLETED' ? 'Completed' : 'Not started') : t('Phase {number}', {'number': current.order}), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          ]),
+          const SizedBox(width: 8),
+          Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: waiting ? AppColors.orange : Colors.transparent)),
+        ]),
+      ),
+    );
+  }
+}
+
+class StudentDetailScreen extends StatefulWidget {
+  const StudentDetailScreen({super.key, required this.store, required this.applicationId, this.initialTab = 0});
+  final AdvisorStore store;
+  final String applicationId;
+  final int initialTab;
+
+  @override
+  State<StudentDetailScreen> createState() => _StudentDetailScreenState();
+}
+
+class _StudentDetailScreenState extends State<StudentDetailScreen> {
+  late int _tab = widget.initialTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final item = widget.store.byApplication(widget.applicationId);
+        if (item == null) return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.person_off_outlined, title: t('This student is no longer assigned to you')));
+        final current = item.currentPhase;
+        return Scaffold(
+          appBar: AppBar(title: Text(t('Students'))),
+          body: RefreshIndicator(
+            color: AppColors.orange,
+            onRefresh: widget.store.load,
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+              Center(child: PersonAvatar(item.student.name, size: 72)),
+              const SizedBox(height: 10),
+              Text(item.student.name, textAlign: TextAlign.center, style: display(context, 24)),
+              const SizedBox(height: 2),
+              Text(
+                [item.university, if (current != null) t('Phase {number}', {'number': current.order})].join(' · '),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted),
+              ),
+              if (item.programme.isNotEmpty) Text(item.programme, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              const SizedBox(height: 14),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                _Action(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  label: t('Message'),
+                  onTap: () => ConversationScreen.open(context, applicationId: item.applicationId, studentName: item.student.name, onChanged: widget.store.load),
+                ),
+                const SizedBox(width: 28),
+                _Action(icon: Icons.upload_file_outlined, label: t('Request'), onTap: () => showRequestDocumentSheet(context, widget.store, item)),
+              ]),
+              const SizedBox(height: 16),
+              Segments(labels: [t('Journey'), t('Documents'), t('Payments')], selected: _tab, onChanged: (value) => setState(() => _tab = value)),
+              const SizedBox(height: 12),
+              if (_tab == 0) _JourneyList(store: widget.store, item: item),
+              if (_tab == 1) _DocumentList(store: widget.store, item: item),
+              if (_tab == 2) _PaymentList(store: widget.store, item: item),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: AppColors.line2)),
+              child: Icon(icon, size: 21, color: AppColors.navy),
+            ),
+            const SizedBox(height: 5),
+            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          ]),
+        ),
+      );
+}
+
+class _JourneyList extends StatelessWidget {
+  const _JourneyList({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  Future<void> _move(BuildContext context, Phase phase) async {
+    final t = tr(context);
+    final ok = await confirmAction(context,
+        title: t('Move to {phase}?', {'phase': t.server(phase.name)}), message: t('The student is told about the new phase. If it has a price, they are asked to pay before you start.'), confirm: t('Move'));
+    if (!ok) return;
+    try {
+      await appState.api.post('/api/advisor/phases/${Uri.encodeComponent(phase.id)}/move', {});
+      await store.load();
+    } catch (error) {
+      if (context.mounted) showMessage(context, errorText(context, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final phases = item.phases;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        for (var i = 0; i < phases.length; i++) ...[
+          if (i > 0) const Divider(),
+          ListTile(
+            leading: Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: phases[i].isDone ? AppColors.greenSoft : phases[i].isCurrent ? AppColors.orange : AppColors.soft),
+              child: phases[i].isDone
+                  ? const Icon(Icons.check_rounded, size: 17, color: AppColors.green)
+                  : Text('${phases[i].order}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: phases[i].isCurrent ? AppColors.navy : AppColors.muted)),
+            ),
+            title: Text(t.server(phases[i].name), style: TextStyle(fontWeight: phases[i].isCurrent ? FontWeight.w700 : FontWeight.w500)),
+            subtitle: Text(phases[i].priceCents > 0 ? t.money(phases[i].priceCents) : t('Included')),
+            trailing: phases[i].isCurrent
+                ? StatusChip(t('Current'), tone: Tone.orange)
+                : TextButton(onPressed: () => _move(context, phases[i]), child: Text(t('Move here'))),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _DocumentList extends StatelessWidget {
+  const _DocumentList({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final documents = item.documents
+      ..sort((a, b) => _rank(a.status).compareTo(_rank(b.status)));
+    if (documents.isEmpty) return EmptyState(icon: Icons.description_outlined, title: t('No documents yet'), body: t('Request one with the Request button.'));
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        for (var i = 0; i < documents.length; i++) ...[
+          if (i > 0) const Divider(),
+          _DocumentRow(store: store, item: item, document: documents[i]),
+        ],
+      ]),
+    );
+  }
+
+  static int _rank(String status) => switch (status) { 'PENDING_REVIEW' => 0, 'REQUIRED' => 1, 'REJECTED' => 2, _ => 3 };
+}
+
+class _DocumentRow extends StatelessWidget {
+  const _DocumentRow({required this.store, required this.item, required this.document});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+  final StudentDocument document;
+
+  bool get _hasFile => document.json['hasFile'] == true;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final (label, tone) = switch (document.status) {
+      'APPROVED' => ('Approved', Tone.green),
+      'REJECTED' => ('Changes asked', Tone.red),
+      'REQUIRED' => ('Requested', Tone.orange),
+      _ => ('In review', Tone.blue),
+    };
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      leading: const IconTile(Icons.description_outlined, size: 36),
+      title: Text(document.name, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: textDirectionOf(document.name), style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: document.advisorNote.isEmpty ? null : Text(document.advisorNote, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: document.status == 'PENDING_REVIEW'
+          ? FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 16), backgroundColor: AppColors.navy),
+              onPressed: () => reviewDocument(context, store, item, document),
+              child: Text(t('Review')),
+            )
+          : StatusChip(t(label), tone: tone, icon: document.status == 'APPROVED' ? Icons.check_rounded : null),
+      onTap: _hasFile ? () => DocumentViewer.open(context, documentId: document.id, name: document.name, mimeType: document.mimeType, subtitle: item.student.name) : null,
+    );
+  }
+}
+
+/// Opens the document with Approve and Needs changes under it.
+Future<void> reviewDocument(BuildContext context, AdvisorStore store, AdvisorStudent item, StudentDocument document) async {
+  final t = tr(context);
+  Future<void> decide(BuildContext viewer, String status, String note) async {
+    try {
+      await appState.api.patch('/api/advisor/documents/${Uri.encodeComponent(document.id)}', {'status': status, 'advisorNote': note});
+      await store.load();
+      if (viewer.mounted) {
+        Navigator.pop(viewer);
+        showMessage(viewer, status == 'APPROVED' ? t('Document approved') : t('Changes requested'));
+      }
+    } catch (error) {
+      if (viewer.mounted) showMessage(viewer, errorText(viewer, error));
+    }
+  }
+
+  await DocumentViewer.open<void>(
+    context,
+    documentId: document.id,
+    name: document.name,
+    mimeType: document.mimeType,
+    subtitle: item.student.name,
+    actions: Builder(
+      builder: (viewer) => Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            onPressed: () async {
+              final note = await showFormSheet<String>(viewer, title: t('Needs changes'), builder: (sheet) => const _NoteForm());
+              if (note != null && viewer.mounted) await decide(viewer, 'REJECTED', note);
+            },
+            child: Text(t('Needs changes')),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.green),
+            onPressed: () => decide(viewer, 'APPROVED', ''),
+            icon: const Icon(Icons.check_rounded),
+            label: Text(t('Approve')),
+          ),
+        ),
+      ]),
+    ),
+  );
+}
+
+class _NoteForm extends StatefulWidget {
+  const _NoteForm();
+
+  @override
+  State<_NoteForm> createState() => _NoteFormState();
+}
+
+class _NoteFormState extends State<_NoteForm> {
+  final _note = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LabeledField(
+        label: t('What should the student change?'),
+        child: TextField(controller: _note, autofocus: true, minLines: 3, maxLines: 6, maxLength: 500, textCapitalization: TextCapitalization.sentences),
+      ),
+      FormError(_error),
+      FilledButton(
+        style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+        onPressed: () {
+          if (_note.text.trim().isEmpty) {
+            setState(() => _error = t('Tell the student what to change.'));
+            return;
+          }
+          Navigator.pop(context, _note.text.trim());
+        },
+        child: Text(t('Ask for changes')),
+      ),
+    ]);
+  }
+}
+
+class _PaymentList extends StatelessWidget {
+  const _PaymentList({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final payments = item.payments..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    if (payments.isEmpty) return EmptyState(icon: Icons.euro_rounded, title: t('No payments yet'), body: t('A payment is created when the student starts a paid phase.'));
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: [
+        for (var i = 0; i < payments.length; i++) ...[
+          if (i > 0) const Divider(),
+          Builder(builder: (context) {
+            final payment = payments[i];
+            final phase = item.phases.where((phase) => phase.id == payment.phaseId).firstOrNull;
+            final (label, tone) = paymentStatus(payment.status);
+            final when = payment.paidAt ?? payment.createdAt;
+            final manage = payment.json['canManage'] == true;
+            return ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+              leading: IconTile(Icons.euro_rounded, background: payment.status == 'PAID' ? AppColors.greenSoft : AppColors.soft, color: payment.status == 'PAID' ? AppColors.green : AppColors.navy, size: 36),
+              title: Text(phase == null ? t('Payment') : t.server(phase.name), style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text([t.money(payment.amountCents, payment.currency), if (when != null) t.dayMonth(when)].join(' · ')),
+              trailing: StatusChip(t(label), tone: tone),
+              onTap: manage ? () => showEditPaymentSheet(context, store, item, payment) : null,
+            );
+          }),
+        ],
+      ]),
+    );
+  }
+}
+
+Future<void> showEditPaymentSheet(BuildContext context, AdvisorStore store, AdvisorStudent item, Payment payment) {
+  final t = tr(context);
+  final phase = item.phases.where((phase) => phase.id == payment.phaseId).firstOrNull;
+  return showFormSheet<void>(context, title: t('Edit payment'), builder: (sheet) => _EditPaymentForm(store: store, payment: payment, subtitle: '${phase == null ? '' : t.server(phase.name)} · ${item.student.name}'));
+}
+
+class _EditPaymentForm extends StatefulWidget {
+  const _EditPaymentForm({required this.store, required this.payment, required this.subtitle});
+  final AdvisorStore store;
+  final Payment payment;
+  final String subtitle;
+
+  @override
+  State<_EditPaymentForm> createState() => _EditPaymentFormState();
+}
+
+class _EditPaymentFormState extends State<_EditPaymentForm> {
+  late final _amount = TextEditingController(text: (widget.payment.amountCents / 100).toStringAsFixed(2));
+  late final _note = TextEditingController(text: '${widget.payment.json['advisorNote'] ?? ''}');
+  bool _busy = false;
+  String? _error;
+
+  String get _path => '/api/advisor/payments/${Uri.encodeComponent(widget.payment.id)}';
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+      await widget.store.load();
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(widget.subtitle, style: const TextStyle(color: AppColors.muted)),
+      const SizedBox(height: 12),
+      LabeledField(
+        label: t('Amount'),
+        child: TextField(controller: _amount, textDirection: TextDirection.ltr, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(prefixText: '€ ')),
+      ),
+      LabeledField(label: t('Note for the student'), child: TextField(controller: _note, minLines: 2, maxLines: 4, maxLength: 500, textCapitalization: TextCapitalization.sentences)),
+      FormError(_error),
+      FilledButton(
+        onPressed: _busy
+            ? null
+            : () {
+                final value = double.tryParse(_amount.text.replaceAll(',', '.').trim());
+                if (value == null || value <= 0) {
+                  setState(() => _error = t('Enter an amount above zero'));
+                  return;
+                }
+                _run(() => appState.api.patch(_path, {'amountCents': (value * 100).round(), 'advisorNote': _note.text.trim()}));
+              },
+        child: Text(t('Save')),
+      ),
+      const SizedBox(height: 4),
+      TextButton(
+        onPressed: _busy
+            ? null
+            : () async {
+                final ok = await confirmAction(context, title: t('Delete this payment record?'), message: t('Only unpaid records can be deleted.'), confirm: t('Delete'), destructive: true);
+                if (ok) _run(() => appState.api.delete(_path));
+              },
+        child: Text(t('Delete record'), style: const TextStyle(color: AppColors.red)),
+      ),
+    ]);
+  }
+}
+
+Future<void> showRequestDocumentSheet(BuildContext context, AdvisorStore store, AdvisorStudent item) {
+  final t = tr(context);
+  return showFormSheet<void>(context, title: t('Request a document'), builder: (sheet) => _RequestForm(store: store, item: item));
+}
+
+class _RequestForm extends StatefulWidget {
+  const _RequestForm({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  @override
+  State<_RequestForm> createState() => _RequestFormState();
+}
+
+class _RequestFormState extends State<_RequestForm> {
+  static const _suggestions = ['Passport', 'Transcript', 'IELTS certificate', 'Bank statement', 'Diploma'];
+  final _name = TextEditingController();
+  final _note = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final t = tr(context);
+    if (_name.text.trim().length < 2) {
+      setState(() => _error = t('Name the document you need.'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await appState.api.post('/api/advisor/documents', {'applicationId': widget.item.applicationId, 'name': _name.text.trim(), 'advisorNote': _note.text.trim()});
+      await widget.store.load();
+      if (mounted) {
+        Navigator.pop(context);
+        showMessage(context, t('Request sent'));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LabeledField(
+        label: t('Student'),
+        child: InputDecorator(
+          decoration: const InputDecoration(),
+          child: Row(children: [
+            PersonAvatar(widget.item.student.name, size: 26),
+            const SizedBox(width: 8),
+            Expanded(child: Text('${widget.item.student.name} · ${widget.item.university}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
+        ),
+      ),
+      LabeledField(label: t('Document name'), child: TextField(controller: _name, autofocus: true, textCapitalization: TextCapitalization.sentences)),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final name in _suggestions)
+          ActionChip(
+            label: Text(t(name)),
+            shape: const StadiumBorder(),
+            side: const BorderSide(color: AppColors.line2),
+            backgroundColor: Colors.white,
+            onPressed: () => setState(() => _name.text = t(name)),
+          ),
+      ]),
+      const SizedBox(height: 12),
+      LabeledField(label: t('Instructions (optional)'), child: TextField(controller: _note, minLines: 2, maxLines: 4, maxLength: 500, textCapitalization: TextCapitalization.sentences)),
+      FormError(_error),
+      OrangeButton(label: t('Send request'), icon: Icons.send_rounded, busy: _busy, onPressed: _submit),
+    ]);
+  }
+}
+
+Future<void> showNewStudentSheet(BuildContext context, AdvisorStore store) {
+  final t = tr(context);
+  return showFormSheet<void>(context, title: t('New student'), builder: (sheet) => _NewStudentForm(store: store));
+}
+
+class _NewStudentForm extends StatefulWidget {
+  const _NewStudentForm({required this.store});
+  final AdvisorStore store;
+
+  @override
+  State<_NewStudentForm> createState() => _NewStudentFormState();
+}
+
+class _NewStudentFormState extends State<_NewStudentForm> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  bool _busy = false;
+  String? _error;
+  Map<String, dynamic>? _created;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final t = tr(context);
+    if (_name.text.trim().length < 2 || !_email.text.contains('@')) {
+      setState(() => _error = t('Enter the student\'s name and email.'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final data = await appState.api.post('/api/advisor/student-accounts', {'name': _name.text.trim(), 'email': _email.text.trim()}) as Map<String, dynamic>;
+      await widget.store.load();
+      if (mounted) setState(() => _created = data);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final created = _created;
+    if (created != null) {
+      final student = created['student'] as Map<String, dynamic>? ?? const {};
+      return CreatedAccount(name: '${student['name'] ?? _name.text}', email: '${student['email'] ?? _email.text}', password: '${created['temporaryPassword'] ?? ''}', note: t('Share it with the student. They choose their own when they first sign in.'));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LabeledField(label: t('Full name'), child: TextField(controller: _name, autofocus: true, textCapitalization: TextCapitalization.words)),
+      LabeledField(label: t('Email'), child: TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr)),
+      FormError(_error),
+      OrangeButton(label: t('Create account'), busy: _busy, onPressed: _submit),
+    ]);
+  }
+}
+
+/// The new account's temporary password, with a Copy button.
+class CreatedAccount extends StatelessWidget {
+  const CreatedAccount({super.key, required this.name, required this.email, required this.password, required this.note});
+  final String name;
+  final String email;
+  final String password;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        PersonAvatar(name, size: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(email, textDirection: TextDirection.ltr, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t('Temporary password'), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          const SizedBox(height: 4),
+          Row(children: [
+            Expanded(child: SelectableText(password, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 1))),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36)),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: password));
+                showMessage(context, t('Copied'));
+              },
+              child: Text(t('Copy')),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(note, style: const TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4)),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      FilledButton(onPressed: () => Navigator.pop(context), child: Text(t('Done'))),
+    ]);
+  }
+}
