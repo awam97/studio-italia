@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getLocalUser, updateUserProfile } from "../../../lib/local-repository";
-import { requireSession } from "../../../lib/session";
+import { requireSession, sessionCookie } from "../../../lib/session";
+import { deleteStudentAccount } from "../../../lib/account-deletion";
 import { getClientKey, isLoginRateLimited, isSameOrigin } from "../../../lib/security";
 
 function optionalText(value: unknown, maximum: number) {
@@ -66,4 +67,16 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
   return NextResponse.json({ user: result.user });
+}
+
+// A student deletes their own account, from the app (Account > Delete account) or from /delete-account.
+export async function DELETE(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
+  const session = await requireSession();
+  if (session.role !== "student") return NextResponse.json({ error: "Staff accounts are removed by the IT administrator." }, { status: 403 });
+  const result = await deleteStudentAccount(session.userId);
+  if ("error" in result) return NextResponse.json({ error: result.error === "NOT_FOUND" ? "Profile not found" : "Staff accounts are removed by the IT administrator." }, { status: result.error === "NOT_FOUND" ? 404 : 403 });
+  const response = NextResponse.json({ deleted: true });
+  response.cookies.set(sessionCookie.name, "", { ...sessionCookie.options, maxAge: 0 });
+  return response;
 }

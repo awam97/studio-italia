@@ -359,3 +359,7 @@
 .card-heading:has(> .quiet-title) { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; margin: 0; min-height: 0; z-index: 1; }
 .portal-card:has(> .quiet-title) { position: relative; }
 .portal-card > .quiet-title { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; z-index: 1; }
+
+/* /delete-account: the one destructive button on a public page. */
+.delete-account-button { margin-top: 12px; width: 100%; min-height: 44px; border-radius: 10px; background: var(--red); border: 1px solid var(--red); color: #fff; font-weight: 600; cursor: pointer; }
+.delete-account-button:hover { background: #8a2f2f; border-color: #8a2f2f; }

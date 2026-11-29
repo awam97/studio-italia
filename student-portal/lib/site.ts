@@ -30,4 +30,5 @@ export const PUBLIC_PAGES = [
   { path: "/", changeFrequency: "weekly", priority: 1, languages: { en: "/", ar: "/ar" } },
   { path: "/ar", changeFrequency: "weekly", priority: 0.9, languages: { en: "/", ar: "/ar" } },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/delete-account", changeFrequency: "yearly", priority: 0.1 },
 ] as const;

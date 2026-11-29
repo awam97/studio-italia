@@ -6,8 +6,9 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'common/profile_screen.dart';
 
-/// Language, profile and sign out, opened from the avatar in the top bar.
+/// Language, profile, sign out and (for students) Delete account, opened from the avatar in the top bar.
 Future<void> showAccountSheet(BuildContext context) {
+  final outer = context;
   return showModalBottomSheet(
     context: context,
     builder: (context) {
@@ -49,11 +50,40 @@ Future<void> showAccountSheet(BuildContext context) {
               },
               child: Text(t('Sign out')),
             ),
+            // Google Play requires apps where people can sign up to let them delete their account in the app.
+            if (appState.role == 'student')
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _deleteAccount(outer);
+                },
+                child: Text(t('Delete account')),
+              ),
           ]),
         ),
       );
     },
   );
+}
+
+Future<void> _deleteAccount(BuildContext context) async {
+  final t = tr(context);
+  final confirmed = await confirmAction(
+    context,
+    title: t('Delete your account?'),
+    message: t('Your applications, documents, messages and calls will be deleted. This cannot be undone.'),
+    confirm: t('Delete my account'),
+    destructive: true,
+  );
+  if (!confirmed) return;
+  try {
+    await appState.api.delete('/api/profile');
+  } catch (error) {
+    if (context.mounted) showMessage(context, errorText(context, error));
+    return;
+  }
+  await appState.signOut();
 }
 
 Future<void> showNotificationsSheet(BuildContext context) {

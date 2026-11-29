@@ -8,7 +8,7 @@ name: Flutter app
 #   Android release signing: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   iOS signing:             IOS_CERTIFICATE_P12_BASE64, IOS_CERTIFICATE_PASSWORD, IOS_PROVISIONING_PROFILE_BASE64, IOS_TEAM_ID
 #                            (optional IOS_EXPORT_METHOD: release-testing (default, ad hoc), app-store-connect or debugging)
-# Without Android secrets the APK is signed with a throwaway debug key: it installs on any phone, but each new
+# Without Android secrets the APK and the .aab are signed with a throwaway debug key: it installs on any phone, but each new
 # build has to replace the previous one (uninstall first). Without iOS secrets the IPA is unsigned.
 
 on:
@@ -90,8 +90,9 @@ jobs:
           flutter build apk --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk dist/studio-italia.apk
+      # Without the keystore secrets the bundle is signed with the debug key; re-sign it with the upload key
+      # (jarsigner) before sending it to Google Play.
       - name: Build app bundle for Google Play
-        if: ${{ env.HAS_KEYSTORE == 'true' }}
         run: |
           flutter build appbundle --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
           cp build/app/outputs/bundle/release/app-release.aab dist/studio-italia.aab

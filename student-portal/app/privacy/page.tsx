@@ -26,8 +26,12 @@ export default function PrivacyPage() {
           <p>Advisors can connect a Google account so booked calls get a Google Meet link. The portal then reads your Google email address and creates, updates and deletes the events for calls booked through Studio Italia on your Google Calendar. It does not read or change any other events. The access token is stored encrypted, and you can disconnect at any time on the Calls page or in your Google account settings. Data from Google is used only for this and is never sold, shared for advertising, or used to train AI models.</p>
           <h2>Who sees it</h2>
           <p>Only you, your advisor and Studio Italia staff. We use service providers to host the portal, store files, send email and process payments, and they act on our behalf.</p>
+          <h2>Mobile app</h2>
+          <p>The Studio Italia app for Android and iOS uses the same account and stores the same data as the portal. It keeps your sign-in on the phone in encrypted storage, and only reads the photos or files you choose to upload. It has no ads, no analytics and no tracking.</p>
+          <h2>How long we keep it</h2>
+          <p>We keep your data while your account exists. Payment receipts are kept by our payment processor, Stripe, for as long as tax law requires.</p>
           <h2>Your choices</h2>
-          <p>You can update your profile in the portal. To ask for a copy of your data or for it to be deleted, contact your advisor.</p>
+          <p>You can update your profile in the portal or the app. Students can delete their account and all its data at any time: in the app under Account, then Delete account, or on the web at <a href="/delete-account">studioinitalia.net/delete-account</a>. To ask for a copy of your data, contact your advisor.</p>
           <p className="auth-switch"><a href="/login">Back to sign in</a></p>
         </div>
       </section>

@@ -216,5 +216,10 @@
   "{count} students": "{count} طلاب",
   "{count} to review": "{count} للمراجعة",
   "{count} unread": "{count} غير مقروءة",
-  "1 student": "طالب واحد"
+  "1 student": "طالب واحد",
+  "Delete account": "حذف الحساب",
+  "Delete your account?": "حذف حسابك؟",
+  "Your applications, documents, messages and calls will be deleted. This cannot be undone.": "ستُحذف طلباتك ومستنداتك ورسائلك ومكالماتك. لا يمكن التراجع عن ذلك.",
+  "Delete my account": "حذف حسابي",
+  "Could not delete your account.": "تعذّر حذف حسابك."
 }
