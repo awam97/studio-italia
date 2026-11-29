@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { updateUserProfile } from "../../../lib/local-repository";
+import { getLocalUser, updateUserProfile } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 import { getClientKey, isLoginRateLimited, isSameOrigin } from "../../../lib/security";
 
@@ -22,6 +22,13 @@ function validDateOfBirth(value: unknown) {
 function validPhone(value: unknown) {
   const phone = optionalText(value, 30);
   return phone === null || (phone !== undefined && /^[+0-9() .-]{7,30}$/.test(phone)) ? phone : undefined;
+}
+
+export async function GET() {
+  const session = await requireSession();
+  const user = await getLocalUser(session.userId);
+  if (!user) return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email, role: session.role, dateOfBirth: user.dateOfBirth ?? "", city: user.city ?? "", phone: user.phone ?? "", hasPhoto: Boolean(user.avatarStorageKey) } }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {

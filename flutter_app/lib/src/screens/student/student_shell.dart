@@ -10,6 +10,7 @@ import 'home_tab.dart';
 import 'journey_tab.dart';
 import 'messages_tab.dart';
 import 'student_store.dart';
+import 'universities.dart';
 
 class StudentShell extends StatefulWidget {
   const StudentShell({super.key});
@@ -27,11 +28,16 @@ class _StudentShellState extends State<StudentShell> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     store.load();
+    newApplicationCreated = (id) {
+      store.switchApplication(id);
+      goTo(0);
+    };
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    newApplicationCreated = null;
     store.dispose();
     super.dispose();
   }

@@ -8,7 +8,9 @@ import 'src/api.dart';
 import 'src/app_state.dart';
 import 'src/i18n.dart';
 import 'src/screens/login_screen.dart';
-import 'src/screens/portal_only_screen.dart';
+import 'src/screens/admin/admin_shell.dart';
+import 'src/screens/advisor/advisor_shell.dart';
+import 'src/screens/auth_screens.dart';
 import 'src/screens/student/student_shell.dart';
 import 'src/theme.dart';
 
@@ -45,7 +47,12 @@ class StudioItaliaApp extends StatelessWidget {
               AuthStage.starting => const _Splash(),
               AuthStage.offline => const _Offline(),
               AuthStage.signedOut => const LoginScreen(),
-              AuthStage.signedIn => appState.role == 'student' ? const StudentShell() : PortalOnlyScreen(role: appState.role ?? ''),
+              AuthStage.signedIn when appState.mustChangePassword => const FirstPasswordScreen(),
+              AuthStage.signedIn => switch (appState.role) {
+                  'it_admin' => const AdminShell(),
+                  'advisor_admin' => const AdvisorShell(),
+                  _ => const StudentShell(),
+                },
             },
           );
         },

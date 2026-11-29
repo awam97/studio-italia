@@ -40,6 +40,7 @@ class Tr {
   String date(DateTime date) => _latin(DateFormat('d MMM yyyy', _intl).format(date.toLocal()));
   String dayMonth(DateTime date) => _latin(DateFormat('d MMM', _intl).format(date.toLocal()));
   String monthShort(DateTime date) => _latin(DateFormat(locale == 'ar' ? 'MMMM' : 'MMM', _intl).format(date.toLocal()));
+  String weekdayShort(DateTime date) => _latin(DateFormat('EEE', _intl).format(date.toLocal()));
   String weekdayTime(DateTime date) => _latin(DateFormat('EEE HH:mm', _intl).format(date.toLocal()));
   String time(DateTime date) => DateFormat('HH:mm').format(date.toLocal());
 

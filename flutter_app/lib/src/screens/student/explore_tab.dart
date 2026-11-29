@@ -6,7 +6,7 @@ import '../../app_state.dart';
 import '../../i18n.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
-import '../portal_page.dart';
+import 'universities.dart';
 
 /// Search Italian universities and programmes (the portal's /api/search); a result opens its full profile.
 class ExploreTab extends StatefulWidget {
@@ -53,7 +53,7 @@ class _ExploreTabState extends State<ExploreTab> {
     if (mounted) setState(() => _searching = false);
   }
 
-  void _open(String href, [String title = '']) => PortalPage.open(context, href, title: title);
+  void _open(String href, [String title = '']) => UniversityScreen.openHref(context, href, name: title);
 
   @override
   Widget build(BuildContext context) {
@@ -78,14 +78,14 @@ class _ExploreTabState extends State<ExploreTab> {
             child: _results.isEmpty
                 ? ListView(padding: const EdgeInsets.all(16), children: [
                     AppCard(
-                      onTap: () => _open('/student/destinations', t('Universities')),
+                      onTap: () => UniversitiesScreen.open(context),
                       child: Row(children: [
                         const IconTile(Icons.map_outlined, background: AppColors.orangeSoft, color: AppColors.orangeInk),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(t('All Italian universities'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                            Text(t('Map, regions and every programme'), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                            Text(t('Regions, programmes and scholarships'), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                           ]),
                         ),
                         const Icon(Icons.chevron_right_rounded, color: AppColors.muted),

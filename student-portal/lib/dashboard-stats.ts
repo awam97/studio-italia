@@ -141,6 +141,7 @@ export function computePlatformStats(snapshot: DashboardSnapshot, now = new Date
     advisors: { total: snapshot.advisors.length, averageStudents: snapshot.advisors.length ? Math.round(snapshot.students.length / snapshot.advisors.length) : 0 },
     applications: { active: snapshot.applications.filter((application) => application.status === "IN_PROGRESS").length, completed: snapshot.applications.filter((application) => application.status === "COMPLETED").length },
     collected: { thisMonth: revenue[revenue.length - 1].value, lastMonth: revenue[revenue.length - 2].value, monthName: thisMonth.name, lastMonthName: months[months.length - 2].name },
+    revenueMonths: revenue,
     documentsToReview: { count: pending.length, oldestDays: oldestDays(pending, now) },
     signups: knowsSignups ? months.map((month) => ({ ...month, value: snapshot.students.filter((student) => inMonth(student.createdAt, month.key)).length })) : undefined,
     phases: phaseCounts(snapshot, allApplicationIds),

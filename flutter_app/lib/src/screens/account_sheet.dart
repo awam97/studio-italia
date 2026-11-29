@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'common/profile_screen.dart';
 
 /// Language, profile and sign out, opened from the avatar in the top bar.
 Future<void> showAccountSheet(BuildContext context) {
@@ -25,26 +25,18 @@ Future<void> showAccountSheet(BuildContext context) {
                 ListTile(
                   leading: const IconTile(Icons.language_rounded, background: AppColors.blueSoft, color: AppColors.link, size: 34),
                   title: Text(t('Language')),
-                  trailing: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact, selectedBackgroundColor: AppColors.navy, selectedForegroundColor: Colors.white),
-                    segments: const [
-                      ButtonSegment(value: 'en', label: Text('EN', style: TextStyle(fontFamily: textFont))),
-                      ButtonSegment(value: 'ar', label: Text('ع', style: TextStyle(fontFamily: arabicFont))),
-                    ],
-                    selected: {arabic ? 'ar' : 'en'},
-                    onSelectionChanged: (value) {
-                      Navigator.pop(context);
-                      appState.setLocale(value.first);
-                    },
-                  ),
+                  trailing: LanguageSwitch(arabic: arabic, onChanged: () => Navigator.pop(context)),
                 ),
                 const Divider(),
                 ListTile(
                   leading: const IconTile(Icons.person_outline_rounded, size: 34),
                   title: Text(t('Profile')),
-                  trailing: Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.muted),
-                  onTap: () => launchUrl(appState.api.portalUrl('/profile'), mode: LaunchMode.externalApplication),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+                  onTap: () {
+                    final navigator = Navigator.of(context);
+                    navigator.pop();
+                    navigator.push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+                  },
                 ),
               ]),
             ),

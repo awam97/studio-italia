@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'auth_screens.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -48,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _openPortal(String path) => launchUrl(appState.api.portalUrl(path), mode: LaunchMode.externalApplication);
+  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(
-                            onPressed: () => _openPortal('/forgot-password'),
+                            onPressed: () => _push(ForgotPasswordScreen(email: _email.text.trim())),
                             child: Text(t('Forgot password?'), style: const TextStyle(color: AppColors.link, fontWeight: FontWeight.w600, fontSize: 13)),
                           ),
                         ),
@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     Text(t('New here?'), style: const TextStyle(color: AppColors.navyMuted, fontSize: 14)),
                     TextButton(
-                      onPressed: () => _openPortal('/register'),
+                      onPressed: () => _push(const RegisterScreen()),
                       child: Text(t('Create an account'), style: const TextStyle(color: AppColors.peach, fontWeight: FontWeight.w700, fontSize: 14)),
                     ),
                   ]),
