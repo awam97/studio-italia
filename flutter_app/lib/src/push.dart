@@ -7,12 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 
-// The Firebase project is passed at build time (see .github/workflows/flutter.yml), so no google-services.json or
-// GoogleService-Info.plist is committed. A build without these values simply has no push notifications.
-const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-const _senderId = String.fromEnvironment('FIREBASE_SENDER_ID');
-const _androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+// The Firebase project "Studio Italia" (studio-italia-b34cf). These are the app's public client identifiers, the same
+// values google-services.json would hold, so they live here; a build can override them with --dart-define (see
+// .github/workflows/flutter.yml). The server side needs FIREBASE_SERVICE_ACCOUNT on Vercel.
+const _apiKey = String.fromEnvironment('FIREBASE_API_KEY', defaultValue: 'AIzaSyCmwTtYJC_kPwbFqsK26bmRZtLgYhO3iwg');
+const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'studio-italia-b34cf');
+const _senderId = String.fromEnvironment('FIREBASE_SENDER_ID', defaultValue: '426419578801');
+const _androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID', defaultValue: '1:426419578801:android:98b4a18b18d5aae440bf90');
 const _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
 
 /// Push notifications through Firebase Cloud Messaging. Every notification the portal creates (new message, call
@@ -35,7 +36,7 @@ class Push {
   static final _subscriptions = <StreamSubscription<dynamic>>[];
 
   static String get _appId => Platform.isIOS ? _iosAppId : _androidAppId;
-  static bool get configured => _apiKey.isNotEmpty && _projectId.isNotEmpty && _senderId.isNotEmpty && _appId.isNotEmpty;
+  static bool get configured => (Platform.isAndroid || Platform.isIOS) && _apiKey.isNotEmpty && _projectId.isNotEmpty && _senderId.isNotEmpty && _appId.isNotEmpty;
 
   /// Called once someone is signed in: asks for permission (Android 13+ and iOS) and registers this phone.
   static Future<void> register() async {
