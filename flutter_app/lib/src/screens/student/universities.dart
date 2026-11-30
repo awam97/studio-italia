@@ -214,12 +214,18 @@ class _UniversityScreenState extends State<UniversityScreen> {
           final fees = facts['fees'] as Map<String, dynamic>?;
           final official = data['officialCalls'] as Map<String, dynamic>? ?? const {};
           List<Map<String, dynamic>> calls(String key) => (official[key] as List? ?? const []).whereType<Map<String, dynamic>>().toList();
+          final programmeCalls = data['programmeCalls'] as Map<String, dynamic>? ?? const {};
+          // A programme's own call (from its school or department) first; otherwise the university's generic call for its level.
+          List<Map<String, dynamic>> callsFor(Map<String, dynamic> programme) => switch (programmeCalls['${programme['id']}']) {
+                final Map<String, dynamic> own => [own],
+                _ => callsForLevel(calls('admissions'), '${programme['level']}'),
+              };
           if (!_openedProgramme && widget.programmeId != null) {
             _openedProgramme = true;
             final match = programmes.where((item) => item['id'] == widget.programmeId).firstOrNull;
             if (match != null) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _showProgramme(context, university, match, '${labels[match['id']] ?? match['name']}', calls('admissions'));
+                if (mounted) _showProgramme(context, university, match, '${labels[match['id']] ?? match['name']}', callsFor(match));
               });
             }
           }
@@ -287,7 +293,7 @@ class _UniversityScreenState extends State<UniversityScreen> {
                           if (i > 0) const Divider(),
                           _ProgrammeRow(
                             programme: shown[i],
-                            onTap: () => _showProgramme(context, university, shown[i], '${labels[shown[i]['id']] ?? shown[i]['name']}', calls('admissions')),
+                            onTap: () => _showProgramme(context, university, shown[i], '${labels[shown[i]['id']] ?? shown[i]['name']}', callsFor(shown[i])),
                           ),
                         ],
                       ]),
@@ -336,12 +342,11 @@ class _UniversityScreenState extends State<UniversityScreen> {
     return '${value.toInt()}';
   }
 
-  void _showProgramme(BuildContext context, Map<String, dynamic> university, Map<String, dynamic> programme, String label, List<Map<String, dynamic>> admissions) {
+  void _showProgramme(BuildContext context, Map<String, dynamic> university, Map<String, dynamic> programme, String label, List<Map<String, dynamic>> calls) {
     final t = tr(context);
     final name = '${programme['nameEn'] ?? programme['name']}';
     final (access, accessTone) = _accessLabel('${programme['access']}');
     final url = '${programme['url'] ?? ''}';
-    final calls = callsForLevel(admissions, '${programme['level']}');
     showFormSheet<void>(
       context,
       title: name,

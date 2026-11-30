@@ -1,0 +1,4 @@
+{
+  "note": "Admission calls for single programmes, read by hand from each programme's or department's official page. Keyed by programme id (lib/data/university-programmes.json). A programme without an entry falls back to its university's generic call in official-calls.json.",
+  "programmes": {}
+}
