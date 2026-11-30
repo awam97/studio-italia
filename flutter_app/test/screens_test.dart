@@ -402,6 +402,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(OfficialCallsList), findsOneWidget);
       await _shot(tester, 'university-calls-$locale');
+      await tester.tap(find.text(locale == 'ar' ? 'التفاصيل' : 'Details').first);
+      await tester.pumpAndSettle();
+      await _shot(tester, 'university-call-sheet-$locale');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining(locale == 'ar' ? 'البرامج' : 'Programmes').first);
       await tester.pumpAndSettle();
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
