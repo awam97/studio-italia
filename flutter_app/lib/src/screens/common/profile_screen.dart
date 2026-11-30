@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../app_state.dart';
 import '../../i18n.dart';
@@ -83,7 +84,7 @@ class _ProfileFormState extends State<_ProfileForm> {
     final arabic = appState.locale.isArabic;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
       Row(children: [
-        PersonAvatar(name, size: 60),
+        _PhotoPicker(name: name, hasPhoto: widget.user['hasPhoto'] as bool?),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -239,5 +240,85 @@ class _PasswordFormState extends State<_PasswordForm> {
         child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)) : Text(t('Change password')),
       ),
     ]);
+  }
+}
+
+/// The profile photo with a camera badge: tap to choose a new photo from the phone.
+class _PhotoPicker extends StatefulWidget {
+  const _PhotoPicker({required this.name, required this.hasPhoto});
+  final String name;
+  final bool? hasPhoto;
+
+  @override
+  State<_PhotoPicker> createState() => _PhotoPickerState();
+}
+
+class _PhotoPickerState extends State<_PhotoPicker> {
+  bool _busy = false;
+  late bool? _hasPhoto = widget.hasPhoto;
+
+  static String? _mimeOf(List<int> bytes) {
+    if (bytes.length > 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff) return 'image/jpeg';
+    if (bytes.length > 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e && bytes[3] == 0x47) return 'image/png';
+    if (bytes.length > 12 && String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' && String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') return 'image/webp';
+    return null;
+  }
+
+  Future<void> _pick() async {
+    final t = tr(context);
+    XFile? image;
+    try {
+      image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 800, maxHeight: 800);
+    } catch (_) {
+      if (mounted) showMessage(context, t('Allow access to your camera and photos in Settings to upload.'));
+      return;
+    }
+    if (image == null) return;
+    final bytes = await image.readAsBytes();
+    final mime = _mimeOf(bytes);
+    if (!mounted) return;
+    if (mime == null) {
+      showMessage(context, t('Only JPG, PNG, and WebP images are allowed'));
+      return;
+    }
+    if (bytes.length > 2 * 1024 * 1024) {
+      showMessage(context, t('The profile photo must be smaller than 2 MB'));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await appState.api.upload('/api/profile/avatar', bytes: bytes, filename: mime == 'image/png' ? 'photo.png' : mime == 'image/webp' ? 'photo.webp' : 'photo.jpg', mimeType: mime);
+      PersonAvatar.photoChanged(appState.userId ?? '');
+      _hasPhoto = true;
+      if (mounted) showMessage(context, t('Profile photo updated'));
+    } catch (error) {
+      if (mounted) showMessage(context, errorText(context, error));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tr(context)('Change photo'),
+      child: GestureDetector(
+        onTap: _busy ? null : _pick,
+        child: Stack(clipBehavior: Clip.none, children: [
+          PersonAvatar(widget.name, size: 60, userId: appState.userId, hasPhoto: _hasPhoto),
+          if (_busy) const Positioned.fill(child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.orange)))),
+          PositionedDirectional(
+            end: -2,
+            bottom: -2,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(color: AppColors.navy, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+              child: const Icon(Icons.photo_camera_rounded, size: 13, color: Colors.white),
+            ),
+          ),
+        ]),
+      ),
+    );
   }
 }

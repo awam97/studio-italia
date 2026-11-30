@@ -192,7 +192,7 @@ class _OverviewTab extends StatelessWidget {
                 for (var i = 0; i < workload.length; i++) ...[
                   if (i > 0) const Divider(),
                   ListTile(
-                    leading: PersonAvatar('${workload[i]['name']}', size: 36),
+                    leading: PersonAvatar('${workload[i]['name']}', size: 36, userId: '${workload[i]['id'] ?? ''}'),
                     title: Text('${workload[i]['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text([
                       studentCount(t, workload[i]['students'] as num?),
@@ -276,7 +276,7 @@ class _PeopleTabState extends State<_PeopleTab> {
                             if (i > 0) const Divider(),
                             ListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                              leading: PersonAvatar('${shownAdvisors[i]['name']}', size: 40),
+                              leading: PersonAvatar('${shownAdvisors[i]['name']}', size: 40, userId: '${shownAdvisors[i]['id'] ?? ''}', hasPhoto: shownAdvisors[i]['hasPhoto'] as bool?),
                               title: Text('${shownAdvisors[i]['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
                               subtitle: Text('${shownAdvisors[i]['email']}', textDirection: TextDirection.ltr),
                               trailing: Text(studentCount(t, shownAdvisors[i]['studentCount'] as num?), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -480,7 +480,7 @@ class _SettingsTab extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            leading: PersonAvatar(name, size: 44),
+            leading: PersonAvatar(name, size: 44, userId: '${store.me['id'] ?? ''}', hasPhoto: store.me['hasPhoto'] as bool?),
             title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text('${store.me['email'] ?? ''}', textDirection: TextDirection.ltr),
             trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.muted),

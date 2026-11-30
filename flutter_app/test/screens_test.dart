@@ -122,6 +122,10 @@ Map<String, dynamic> _advisorSample() {
         {'id': 's-9', 'name': 'Karim Fares', 'email': 'karim.fares@mail.com'},
       ],
       'appointments': [call('1', 'Amina Haddad', at(0, 17, 30), 'https://meet.google.com/abc-defg-hij'), call('2', 'Omar Khalil', at(0, 19, 0)), call('3', 'Sara Nasser', at(2, 10, 30))],
+      'pastAppointments': [
+        {...call('2', 'Omar Khalil', at(-1, 11, 0)), 'status': 'BOOKED'},
+        {...call('3', 'Layla Mansour', at(-3, 15, 30)), 'status': 'COMPLETED'},
+      ],
       'prices': [
         {'order': 1, 'name': 'Profile and eligibility', 'priceCents': 0},
         {'order': 2, 'name': 'University selection', 'priceCents': 35000},
@@ -170,6 +174,30 @@ Map<String, dynamic> _advisorSample() {
       ],
     },
     '/api/advisor/activity': {'activity': _activity()},
+    '/api/advisor/phase-templates': {
+      'phases': [
+        for (final (order, name, price, active) in [(1, 'Profile and eligibility', 0, true), (2, 'University selection', 35000, true), (3, 'Document preparation', 49000, true), (4, 'Visa application', 49000, true), (5, 'Housing search', 15000, false)])
+          {'id': 'tpl$order', 'advisorId': 'a1', 'order': order, 'name': name, 'priceCents': price, 'isActive': active},
+      ],
+    },
+    '/api/search': {
+      'results': [
+        {'kind': 'university', 'title': 'Politecnico di Milano', 'detail': 'Milano · Lombardia · Public', 'href': '/advisor/destinations/politecnico-di-milano'},
+      ],
+    },
+    '/api/programmes/search': {
+      'total': 120,
+      'page': 1,
+      'pages': 6,
+      'items': [
+        for (final (name, english, university, city) in [
+          ('Ingegneria informatica', 'Computer Engineering', 'Politecnico di Milano', 'Milano'),
+          ('Computer Science and Engineering', 'Computer Science and Engineering', 'Politecnico di Milano', 'Milano'),
+          ('Informatica', 'Computer Science', 'Università degli Studi di Padova', 'Padova'),
+        ])
+          {'id': name.hashCode.toString(), 'name': name, 'nameEn': english, 'level': 'MASTER', 'years': 2, 'language': 'EN', 'access': 'OPEN', 'cities': [city], 'field': "Ingegneria dell'informazione", 'university': university, 'slug': 'politecnico-di-milano'},
+      ],
+    },
   };
 }
 
@@ -386,6 +414,12 @@ void main() {
       await back(tester);
       await tester.tap(tabs.at(2));
       await _shot(tester, 'advisor-calls-$locale');
+      await tester.drag(find.byType(ListView).hitTestable().first, const Offset(0, -400));
+      await _shot(tester, 'advisor-missed-calls-$locale');
+      await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.add_rounded)).hitTestable().first);
+      await tester.pumpAndSettle();
+      await _shot(tester, 'advisor-schedule-call-$locale');
+      await closeSheet(tester);
       await tester.tap(tabs.at(3));
       await _shot(tester, 'advisor-messages-$locale');
       await tester.tap(tabs.at(4));
@@ -393,9 +427,33 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byType(PersonAvatar)).hitTestable().first);
       await tester.pumpAndSettle();
       await _shot(tester, 'advisor-more-$locale');
+      await tester.tap(find.byIcon(Icons.videocam_outlined));
+      await tester.pumpAndSettle();
+      await _shot(tester, 'advisor-google-$locale');
+      await closeSheet(tester);
       await tester.tap(find.byIcon(Icons.sell_outlined));
       await tester.pumpAndSettle();
-      await _shot(tester, 'advisor-prices-$locale');
+      await _shot(tester, 'advisor-phases-$locale');
+      await tester.enterText(find.byType(TextField).at(2), '400');
+      await tester.pumpAndSettle();
+      await _shot(tester, 'advisor-phases-unsaved-$locale');
+    });
+
+    testWidgets('advisor explore and archive ($locale)', (tester) async {
+      await _start(tester, locale, role: 'advisor');
+      await tester.tap(find.byIcon(Icons.map_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'computer engineering');
+      await tester.pump(const Duration(milliseconds: 400));
+      await _shot(tester, 'advisor-explore-$locale');
+      await back(tester);
+      await tester.tap(find.byType(NavigationDestination).at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Amina Haddad').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert_rounded));
+      await tester.pumpAndSettle();
+      await _shot(tester, 'advisor-student-menu-$locale');
     });
 
     testWidgets('IT admin ($locale)', (tester) async {

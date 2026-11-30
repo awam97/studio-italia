@@ -356,7 +356,8 @@ class _UniversityScreenState extends State<UniversityScreen> {
             onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
           ),
         const SizedBox(height: 16),
-        OrangeButton(
+        // Advisors explore too, but only students apply.
+        if (appState.role == 'student') OrangeButton(
           label: t('Apply for this programme'),
           onPressed: () {
             final navigator = Navigator.of(sheet);

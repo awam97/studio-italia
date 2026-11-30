@@ -119,7 +119,7 @@ class _ConversationRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(children: [
-          PersonAvatar(conversation.student.name, size: 42),
+          PersonAvatar(conversation.student.name, size: 42, userId: conversation.student.id, hasPhoto: conversation.student.hasPhoto),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -169,6 +169,7 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen> {
   List<ChatMessage> _messages = const [];
+  Person? _student;
   bool _loading = true;
   Timer? _timer;
   bool _markedAny = false;
@@ -194,6 +195,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       if (!mounted) return;
       setState(() {
         _messages = conversation?.messages ?? const [];
+        _student = conversation?.student ?? _student;
         _loading = false;
       });
       if (!widget.readOnly && conversation != null) {
@@ -216,7 +218,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         shape: const Border(bottom: BorderSide(color: AppColors.line)),
         backgroundColor: Colors.white,
         title: Row(children: [
-          PersonAvatar(widget.studentName, size: 36),
+          PersonAvatar(widget.studentName, size: 36, userId: _student?.id, hasPhoto: _student?.hasPhoto),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

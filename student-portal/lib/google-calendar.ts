@@ -59,8 +59,36 @@ export function readSignedState(state: string | null, cookieNonce: string | unde
   }
 }
 
-export function createOAuthState(userId: string) {
-  return createSignedState({ userId });
+export function createOAuthState(userId: string, fromApp = false) {
+  return createSignedState(fromApp ? { userId, app: true } : { userId });
+}
+
+// The mobile app opens "Connect Google" in the phone's browser, which has no portal session.
+// The app asks for a short-lived signed link first; the link stands in for the session once.
+const APP_LINK_TTL_MS = 5 * 60 * 1000;
+
+function signAppLink(value: string) {
+  return createHmac("sha256", getSessionSecret()).update(`google-app-link:${value}`).digest("base64url");
+}
+
+export function createAppConnectToken(userId: string) {
+  const payload = Buffer.from(JSON.stringify({ userId, expiresAt: Date.now() + APP_LINK_TTL_MS })).toString("base64url");
+  return `${payload}.${signAppLink(payload)}`;
+}
+
+/** The advisor's user id when the token is genuine and unexpired. */
+export function readAppConnectToken(token: string | null): string | null {
+  if (!token || token.length > 600) return null;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return null;
+  const expected = signAppLink(payload);
+  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { userId?: unknown; expiresAt?: unknown };
+    return typeof parsed.userId === "string" && typeof parsed.expiresAt === "number" && parsed.expiresAt > Date.now() ? parsed.userId : null;
+  } catch {
+    return null;
+  }
 }
 
 export function verifyOAuthState(state: string | null, cookieNonce: string | undefined, userId: string) {

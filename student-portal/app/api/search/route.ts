@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ITALIAN_UNIVERSITIES, universitySlug } from "../../../lib/italian-universities";
 import { getAdvisorStudents, getItAdminAdvisors } from "../../../lib/local-repository";
 import { searchProgrammes } from "../../../lib/university-profiles";
+import { searchTerms } from "../../../lib/programme-search";
 import { requireSession } from "../../../lib/session";
 
 export type SearchResult = { kind: "student" | "advisor" | "university" | "programme"; title: string; detail: string; href: string };
@@ -33,7 +34,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ results }, { headers: { "cache-control": "no-store" } });
   }
 
-  for (const university of ITALIAN_UNIVERSITIES.filter((item) => normalise(`${item.name} ${item.city} ${item.region}`).includes(query)).slice(0, 6)) {
+  const terms = searchTerms(query);
+  for (const university of ITALIAN_UNIVERSITIES.filter((item) => { const text = normalise(`${item.name} ${item.city} ${item.region}`); return text.includes(query) || (terms.length > 0 && terms.every((term) => text.includes(term))); }).slice(0, 6)) {
     results.push({ kind: "university", title: university.name, detail: `${university.city} · ${university.region} · ${typeLabel[university.type]}`, href: `${base}/${universitySlug(university.name)}` });
   }
   for (const match of searchProgrammes(query, 6)) {

@@ -179,27 +179,26 @@ class ChatBubble extends StatelessWidget {
           border: mine ? null : Border.all(color: AppColors.line),
           borderRadius: BorderRadiusDirectional.only(topStart: radius, topEnd: radius, bottomStart: mine ? radius : const Radius.circular(6), bottomEnd: mine ? const Radius.circular(6) : radius),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (showName && message.senderName.isNotEmpty)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
+        // IntrinsicWidth keeps the bubble as wide as its longest line, not the whole row.
+        child: IntrinsicWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showName && message.senderName.isNotEmpty)
+                Text(
                   message.senderName,
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink.withValues(alpha: .75)),
                 ),
-              ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
+              Text(
                 message.body,
                 textDirection: textDirectionOf(message.body),
+                textAlign: TextAlign.start,
                 style: TextStyle(fontSize: 15, height: 1.4, color: ink),
               ),
-            ),
-            if (message.createdAt != null) Text(t.time(message.createdAt!), style: TextStyle(fontSize: 11, color: ink.withValues(alpha: .6))),
-          ],
+              if (message.createdAt != null) Text(t.time(message.createdAt!), textAlign: TextAlign.end, style: TextStyle(fontSize: 11, color: ink.withValues(alpha: .6))),
+            ],
+          ),
         ),
       ),
     );

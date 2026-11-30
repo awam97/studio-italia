@@ -63,7 +63,7 @@ class _MessagesTabState extends State<MessagesTab> {
         shape: const Border(bottom: BorderSide(color: AppColors.line)),
         backgroundColor: Colors.white,
         title: Row(children: [
-          Avatar(advisor?.initials ?? '?', size: 36, background: AppColors.navy, color: AppColors.peach),
+          PersonAvatar(advisor?.name ?? '?', size: 36, userId: advisor?.id, hasPhoto: advisor?.hasPhoto),
           const SizedBox(width: 10),
           Expanded(child: Text(advisor?.name ?? t('Your advisor'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
         ]),

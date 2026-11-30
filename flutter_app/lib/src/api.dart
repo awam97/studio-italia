@@ -136,6 +136,9 @@ class Api {
     return data;
   }
 
+  /// Headers for images the portal serves only to signed-in people (profile photos).
+  Map<String, String> get imageHeaders => {'cookie': ['lang=$locale', if (_session != null) '$_cookieName=$_session'].join('; '), 'x-studio-app': 'flutter'};
+
   Future<dynamic> get(String path) => _send('GET', path);
   Future<dynamic> post(String path, Object body) => _send('POST', path, body: body);
   Future<dynamic> patch(String path, Object body) => _send('PATCH', path, body: body);

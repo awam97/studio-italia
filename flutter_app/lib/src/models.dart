@@ -11,6 +11,9 @@ class Person {
   String get id => _s(json['id']);
   String get name => _s(json['name']);
   String get email => _s(json['email']);
+
+  /// Whether the person set a profile photo; null when the API didn't say.
+  bool? get hasPhoto => json.containsKey('hasPhoto') ? json['hasPhoto'] == true : json.containsKey('avatarStorageKey') ? _s(json['avatarStorageKey']).isNotEmpty : null;
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
@@ -29,6 +32,8 @@ class Application {
   String get currentPhase => _s(json['currentPhase']);
   int get progress => _i(json['progress']);
   DateTime? get applicationDate => _d(json['applicationDate']);
+  /// Archived by the student or advisor (abandoned); kept for its history.
+  bool get archived => json['archived'] == true || _s(json['archivedAt']).isNotEmpty;
 }
 
 class Phase {

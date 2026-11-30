@@ -44,6 +44,7 @@ class HomeTab extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           Text(_greeting(t, overview.student.name), style: display(context, 27)),
           const SizedBox(height: 14),
+          if (application?.archived == true) ...[_ArchivedBanner(store: store), const SizedBox(height: 14)],
           _NextStep(store: store, goTo: goTo),
           const SizedBox(height: 14),
           _JourneyCard(store: store, onTap: () => goTo(1)),
@@ -77,21 +78,52 @@ class HomeTab extends StatelessWidget {
               ],
             ]),
           ),
+          if (application != null && !application.archived) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted2),
+                onPressed: () => _archive(context),
+                icon: const Icon(Icons.archive_outlined, size: 18),
+                label: Text(t('Archive this application')),
+              ),
+            ),
+          ],
         ]),
       ),
     );
   }
 
+  Future<void> _archive(BuildContext context) async {
+    final t = tr(context);
+    final ok = await confirmAction(context,
+        title: t('Archive this application?'),
+        message: t('Use this if you are no longer pursuing it. Your advisor is told, and you can restore it later from the application list.'),
+        confirm: t('Archive'));
+    if (!ok) return;
+    try {
+      await store.setArchived(true);
+      if (context.mounted) showMessage(context, t('Application archived'));
+    } catch (error) {
+      if (context.mounted) showMessage(context, errorText(context, error));
+    }
+  }
+
   void _pickApplication(BuildContext context, List<Application> apps) {
+    final t = tr(context);
+    final sorted = [...apps.where((app) => !app.archived), ...apps.where((app) => app.archived)];
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final app in apps)
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final app in sorted)
             ListTile(
-              leading: const IconTile(Icons.school_outlined, size: 36),
-              title: Text(app.university.isEmpty ? app.title : app.university),
-              subtitle: Text(app.title),
+              leading: IconTile(app.archived ? Icons.archive_outlined : Icons.school_outlined, size: 36),
+              title: Text(app.university.isEmpty ? app.title : app.university, style: TextStyle(color: app.archived ? AppColors.muted : null)),
+              subtitle: Text(app.archived ? '${app.title} · ${t('Archived')}' : app.title),
               trailing: app.id == store.applicationId ? const Icon(Icons.check_rounded, color: AppColors.green) : null,
               onTap: () {
                 Navigator.pop(context);
@@ -108,8 +140,39 @@ class HomeTab extends StatelessWidget {
               navigator.push(MaterialPageRoute(builder: (_) => const NewApplicationScreen()));
             },
           ),
-        ]),
+          ]),
+        ),
       ),
+    );
+  }
+}
+
+/// Shown on Home while the selected application is archived.
+class _ArchivedBanner extends StatelessWidget {
+  const _ArchivedBanner({required this.store});
+  final StudentStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return AppCard(
+      color: AppColors.soft,
+      child: Row(children: [
+        const IconTile(Icons.archive_outlined, background: Colors.white, color: AppColors.muted2),
+        const SizedBox(width: 12),
+        Expanded(child: Text(t('This application is archived'), style: const TextStyle(fontWeight: FontWeight.w600))),
+        TextButton(
+          onPressed: () async {
+            try {
+              await store.setArchived(false);
+              if (context.mounted) showMessage(context, t('Application restored'));
+            } catch (error) {
+              if (context.mounted) showMessage(context, errorText(context, error));
+            }
+          },
+          child: Text(t('Restore')),
+        ),
+      ]),
     );
   }
 }
