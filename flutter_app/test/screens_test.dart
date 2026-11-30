@@ -17,6 +17,7 @@ import 'package:studio_italia/main.dart';
 import 'package:studio_italia/src/api.dart';
 import 'package:studio_italia/src/app_state.dart';
 import 'package:studio_italia/src/widgets.dart';
+import 'package:studio_italia/src/screens/student/official_calls.dart';
 import 'package:studio_italia/src/screens/student/student_shell.dart';
 
 Future<void> _loadFont(String family, List<String> files) async {
@@ -397,6 +398,12 @@ void main() {
       await tester.tap(find.byIcon(Icons.account_balance_outlined).hitTestable().first);
       await tester.pumpAndSettle();
       await _shot(tester, 'university-$locale');
+      await tester.tap(find.text(locale == 'ar' ? 'القبول' : 'Admissions').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(OfficialCallsList), findsOneWidget);
+      await _shot(tester, 'university-calls-$locale');
+      await tester.tap(find.textContaining(locale == 'ar' ? 'البرامج' : 'Programmes').first);
+      await tester.pumpAndSettle();
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.school_outlined).hitTestable().first);
