@@ -22,7 +22,9 @@ class JourneyTab extends StatelessWidget {
         color: AppColors.orange,
         onRefresh: store.load,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-          if (phases.isEmpty)
+          if (!store.hasApplication)
+            NoApplicationCard(icon: Icons.route_outlined, title: t('Your journey starts with an application'), message: t('Choose your university and type of study. Your advisor is notified as soon as you create it.'))
+          else if (phases.isEmpty)
             Padding(padding: const EdgeInsets.all(32), child: Text(t('Your advisor is preparing your journey'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted))),
           for (var i = 0; i < phases.length; i++) _Step(store: store, phase: phases[i], last: i == phases.length - 1),
         ]),

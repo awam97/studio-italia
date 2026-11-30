@@ -266,5 +266,7 @@
   "Use this if you are no longer pursuing it. Your advisor is told, and you can restore it later from the application list.": "استخدم هذا إذا لم تعد تتابع هذا الطلب. سيتم إبلاغ مستشارك، ويمكنك استعادته لاحقًا من قائمة الطلبات.",
   "Use this when the student abandons it. It leaves your active students, keeps its history, and the student is told. You can restore it from the Archived filter.": "استخدم هذا عندما يتخلى الطالب عن الطلب. سيخرج من قائمة طلابك النشطين مع الاحتفاظ بسجله، وسيتم إبلاغ الطالب. يمكنك استعادته من فلتر «المؤرشفة».",
   "You or the student already have a call at that time": "لديك أنت أو الطالب مكالمة في هذا الوقت",
-  "{count} missed": "{count} فائتة"
+  "{count} missed": "{count} فائتة",
+  "Your journey starts with an application": "رحلتك تبدأ بطلب",
+  "Start an application and your advisor can chat with you here.": "ابدأ طلبًا وسيتمكن مستشارك من التحدث معك هنا."
 }
