@@ -86,6 +86,8 @@ The portal reads official university, DSU and MAECI pages once a day and shows t
 
 The scraper identifies itself as `StudioItaliaBot`, obeys each site's robots.txt, and keeps the last good data when a page fails. Pages blocked by robots.txt show "Blocked by the site". To add a university or agency, add one line to `sources.ts`.
 
+Without the API key, the portal still shows `lib/data/official-calls.json`: a snapshot read from the same official pages (checked 30 November 2026). Each item shows that date as its last update. Once the scraper stores newer data for a page, it replaces the snapshot for that page. To refresh the snapshot by hand, re-read the pages and edit the JSON with the same fields (`academicYear` is the year studies start).
+
 ## Rollback
 
 - Keep the previous container image available.

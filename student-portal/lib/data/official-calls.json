@@ -1,0 +1,3859 @@
+{
+ "note": "Snapshot read by hand from the official pages on the date in checkedAt. The scheduled scraper overrides a source once it stores newer data.",
+ "sources": {
+  "bocconi-bachelor": {
+   "url": "https://www.unibocconi.it/en/applying-bocconi/bachelor-and-law-programs/application-and-admissions/admissions",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: about 3,000 places. Early Session applications 2–29 September 2026 (results 11 November); Winter Session 25 November 2026 – 26 January 2027 (results mid-March 2027).",
+     "ar": "2027/28: نحو 3,000 مقعد. الدورة المبكرة من 2 إلى 29 سبتمبر 2026 (النتائج 11 نوفمبر)؛ والدورة الشتوية من 25 نوفمبر 2026 إلى 26 يناير 2027 (النتائج منتصف مارس 2027)."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's and Law programmes, Early Session",
+       "ar": "البكالوريوس والحقوق، الدورة المبكرة"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "International applicants",
+       "ar": "المتقدمون الدوليون"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application on Apply2B",
+         "ar": "التقديم الإلكتروني على Apply2B"
+        },
+        "opens": "2026-09-02",
+        "closes": "2026-09-29"
+       },
+       {
+        "label": {
+         "en": "Results",
+         "ar": "النتائج"
+        },
+        "opens": "2026-11-11",
+        "closes": null
+       }
+      ],
+      "documents": [
+       {
+        "en": "ID or passport (passport for non-EU applicants); parents' ID if under 18",
+        "ar": "بطاقة هوية أو جواز سفر (جواز السفر لغير الأوروبيين)؛ وهوية الوالدين لمن هم دون 18"
+       },
+       {
+        "en": "Transcripts for the third-last and second-last school years",
+        "ar": "كشوف درجات السنتين قبل الأخيرة والثالثة قبل الأخيرة"
+       },
+       {
+        "en": "At least one test score report: Bocconi online test, SAT or ACT (Law School also LSAT or Bocconi test - Law)",
+        "ar": "تقرير نتيجة اختبار واحد على الأقل: اختبار بوكوني الإلكتروني أو SAT أو ACT (لكلية الحقوق أيضًا LSAT أو اختبار بوكوني للحقوق)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Selection: test score 55%, GPA of the third-last and second-last years 45%; letters and CVs are not considered",
+        "ar": "الاختيار: نتيجة الاختبار 55% ومعدل السنتين قبل الأخيرتين 45%؛ لا تُعتبر الرسائل والسير الذاتية"
+       },
+       {
+        "en": "Up to 4 Undergraduate School preferences and 2 Law School preferences; separate applications for each school",
+        "ar": "حتى 4 رغبات في كلية البكالوريوس و2 في كلية الحقوق؛ طلب منفصل لكل كلية"
+       },
+       {
+        "en": "Bocconi online test can be booked 13 July 2026 – 19 January 2027",
+        "ar": "يمكن حجز اختبار بوكوني الإلكتروني من 13 يوليو 2026 إلى 19 يناير 2027"
+       },
+       {
+        "en": "Non-Italian residents must be at least 17 on 1 September 2027",
+        "ar": "يجب أن يكون غير المقيمين في إيطاليا بعمر 17 سنة على الأقل في 1 سبتمبر 2027"
+       },
+       {
+        "en": "Up to 50–55% of places on English-taught programmes may go to international applicants",
+        "ar": "حتى 50–55% من مقاعد البرامج بالإنجليزية قد تُخصص للمتقدمين الدوليين"
+       }
+      ],
+      "fee": {
+       "en": "€100 per application",
+       "ar": "100 يورو لكل طلب"
+      },
+      "sourceUrl": "https://www.unibocconi.it/en/applying-bocconi/bachelor-and-law-programs/application-and-admissions/admissions"
+     },
+     {
+      "title": {
+       "en": "Bachelor's and Law programmes, Winter Session",
+       "ar": "البكالوريوس والحقوق، الدورة الشتوية"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "International applicants",
+       "ar": "المتقدمون الدوليون"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application on Apply2B",
+         "ar": "التقديم الإلكتروني على Apply2B"
+        },
+        "opens": "2026-11-25",
+        "closes": "2027-01-26"
+       },
+       {
+        "label": {
+         "en": "Last Bocconi online test date",
+         "ar": "آخر موعد لاختبار بوكوني الإلكتروني"
+        },
+        "opens": null,
+        "closes": "2027-01-21"
+       }
+      ],
+      "documents": [
+       {
+        "en": "ID or passport (passport for non-EU applicants); parents' ID if under 18",
+        "ar": "بطاقة هوية أو جواز سفر (جواز السفر لغير الأوروبيين)؛ وهوية الوالدين لمن هم دون 18"
+       },
+       {
+        "en": "Transcripts for the third-last and second-last school years",
+        "ar": "كشوف درجات السنتين قبل الأخيرة والثالثة قبل الأخيرة"
+       },
+       {
+        "en": "At least one test score report: Bocconi online test, SAT or ACT (Law School also LSAT or Bocconi test - Law)",
+        "ar": "تقرير نتيجة اختبار واحد على الأقل: اختبار بوكوني الإلكتروني أو SAT أو ACT (لكلية الحقوق أيضًا LSAT أو اختبار بوكوني للحقوق)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Selection: test score 55%, GPA of the third-last and second-last years 45%; letters and CVs are not considered",
+        "ar": "الاختيار: نتيجة الاختبار 55% ومعدل السنتين قبل الأخيرتين 45%؛ لا تُعتبر الرسائل والسير الذاتية"
+       },
+       {
+        "en": "Up to 4 Undergraduate School preferences and 2 Law School preferences; separate applications for each school",
+        "ar": "حتى 4 رغبات في كلية البكالوريوس و2 في كلية الحقوق؛ طلب منفصل لكل كلية"
+       },
+       {
+        "en": "Bocconi online test can be booked 13 July 2026 – 19 January 2027",
+        "ar": "يمكن حجز اختبار بوكوني الإلكتروني من 13 يوليو 2026 إلى 19 يناير 2027"
+       },
+       {
+        "en": "Non-Italian residents must be at least 17 on 1 September 2027",
+        "ar": "يجب أن يكون غير المقيمين في إيطاليا بعمر 17 سنة على الأقل في 1 سبتمبر 2027"
+       },
+       {
+        "en": "Up to 50–55% of places on English-taught programmes may go to international applicants",
+        "ar": "حتى 50–55% من مقاعد البرامج بالإنجليزية قد تُخصص للمتقدمين الدوليين"
+       }
+      ],
+      "fee": {
+       "en": "€100 per application",
+       "ar": "100 يورو لكل طلب"
+      },
+      "sourceUrl": "https://www.unibocconi.it/en/applying-bocconi/bachelor-and-law-programs/application-and-admissions/admissions"
+     },
+     {
+      "title": {
+       "en": "Transfer applicants with credit recognition",
+       "ar": "المتقدمون بالتحويل مع معادلة الساعات"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "International applicants already enrolled at or graduated from a university",
+       "ar": "المتقدمون الدوليون المسجلون في جامعة أو الخريجون منها"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Dedicated selection session",
+         "ar": "دورة اختيار مخصصة"
+        },
+        "opens": "2026-11-25",
+        "closes": "2027-01-26"
+       }
+      ],
+      "documents": [
+       {
+        "en": "ID or passport (passport for non-EU applicants); parents' ID if under 18",
+        "ar": "بطاقة هوية أو جواز سفر (جواز السفر لغير الأوروبيين)؛ وهوية الوالدين لمن هم دون 18"
+       },
+       {
+        "en": "Transcripts for the third-last and second-last school years",
+        "ar": "كشوف درجات السنتين قبل الأخيرة والثالثة قبل الأخيرة"
+       },
+       {
+        "en": "At least one test score report: Bocconi online test, SAT or ACT (Law School also LSAT or Bocconi test - Law)",
+        "ar": "تقرير نتيجة اختبار واحد على الأقل: اختبار بوكوني الإلكتروني أو SAT أو ACT (لكلية الحقوق أيضًا LSAT أو اختبار بوكوني للحقوق)"
+       }
+      ],
+      "conditions": [],
+      "fee": {
+       "en": "€100 per application",
+       "ar": "100 يورو لكل طلب"
+      },
+      "sourceUrl": "https://www.unibocconi.it/en/applying-bocconi/bachelor-and-law-programs/application-and-admissions/admissions"
+     }
+    ]
+   }
+  },
+  "bocconi-master": {
+   "url": "https://www.unibocconi.it/en/applying-bocconi/master-science-and-ma-programs/application-and-admissions/admissions",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: four rounds for international MSc applicants: 1–29 October 2026, 30 October 2026 – 26 January 2027, 27 January – 11 March 2027 and 12 March – 29 April 2027.",
+     "ar": "2027/28: أربع دورات للمتقدمين الدوليين للماجستير: 1–29 أكتوبر 2026، و30 أكتوبر 2026 – 26 يناير 2027، و27 يناير – 11 مارس 2027، و12 مارس – 29 أبريل 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Master of Science and MA programmes, international applicants",
+       "ar": "برامج الماجستير، المتقدمون الدوليون"
+      },
+      "programme": "International Management, Marketing Management, AFM, Finance, ACME, GIO, ESS, INTENT, Data Science and Business Analytics, Politics and Policy Analysis, Cyber Risk, Transformative Sustainability, Artificial Intelligence, DAIHS, GLOBE",
+      "level": "MASTER",
+      "applicants": {
+       "en": "International applicants",
+       "ar": "المتقدمون الدوليون"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Round I application",
+         "ar": "التقديم، الدورة الأولى"
+        },
+        "opens": "2026-10-01",
+        "closes": "2026-10-29"
+       },
+       {
+        "label": {
+         "en": "Round II application",
+         "ar": "التقديم، الدورة الثانية"
+        },
+        "opens": "2026-10-30",
+        "closes": "2027-01-26"
+       },
+       {
+        "label": {
+         "en": "Round III application",
+         "ar": "التقديم، الدورة الثالثة"
+        },
+        "opens": "2027-01-27",
+        "closes": "2027-03-11"
+       },
+       {
+        "label": {
+         "en": "Round IV application",
+         "ar": "التقديم، الدورة الرابعة"
+        },
+        "opens": "2027-03-12",
+        "closes": "2027-04-29"
+       },
+       {
+        "label": {
+         "en": "Results of round I (later rounds: 4 March, 13 April, 10 June 2027)",
+         "ar": "نتائج الدورة الأولى (الدورات التالية: 4 مارس و13 أبريل و10 يونيو 2027)"
+        },
+        "opens": "2026-12-17",
+        "closes": null
+       }
+      ],
+      "documents": [
+       {
+        "en": "GMAT, GRE or Bocconi online test score above the threshold (not needed for PPA and GLOBE)",
+        "ar": "نتيجة GMAT أو GRE أو اختبار بوكوني الإلكتروني فوق الحد الأدنى (غير مطلوبة لبرنامجي PPA وGLOBE)"
+       },
+       {
+        "en": "Undergraduate transcripts with GPA converted to the Bocconi scale",
+        "ar": "كشوف درجات البكالوريوس مع تحويل المعدل إلى مقياس بوكوني"
+       },
+       {
+        "en": "Dossier and motivation evaluated by the programme director",
+        "ar": "ملف الطالب والدافع يقيّمهما مدير البرنامج"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Up to 5 programmes in one application; you cannot apply to two rounds at the same time",
+        "ar": "حتى 5 برامج في طلب واحد؛ لا يمكن التقديم في دورتين في الوقت نفسه"
+       },
+       {
+        "en": "At most two applications per year, the second with an improved profile",
+        "ar": "طلبان كحد أقصى في السنة، والثاني بملف محسّن"
+       },
+       {
+        "en": "Most scholarships and popular programmes are allocated in early rounds",
+        "ar": "تُوزع معظم المنح والبرامج المطلوبة في الدورات المبكرة"
+       },
+       {
+        "en": "Each round closes at 3 p.m. Italian time",
+        "ar": "تُغلق كل دورة الساعة 3 مساءً بتوقيت إيطاليا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unibocconi.it/en/applying-bocconi/master-science-and-ma-programs/application-and-admissions/admissions"
+     }
+    ]
+   }
+  },
+  "dsu-campania": {
+   "url": "https://www.adisurcampania.it/borse-di-studio/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "ADISURC publishes its scholarship call each July–August. 2026/27 provisional rankings are due by 31 October and final rankings by 31 December 2026.",
+     "ar": "تنشر ADISURC إعلان المنح كل يوليو–أغسطس. الترتيب المؤقت لعام 2026/27 قبل 31 أكتوبر والنهائي قبل 31 ديسمبر 2026."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "ADISURC Campania scholarship and housing",
+       "ar": "منحة وسكن ADISURC كامبانيا"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students at universities in Campania (Federico II, L'Orientale, Parthenope, Salerno, Vanvitelli, Sannio, Suor Orsola Benincasa)",
+       "ar": "طلاب جامعات كامبانيا (فيديريكو الثانية، الأورينتالي، بارتينوبي، ساليرنو، فانفيتيلي، سانيو، سور أورسولا بنينكاسا)"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Provisional rankings (by)",
+         "ar": "الترتيب المؤقت (قبل)"
+        },
+        "opens": null,
+        "closes": "2026-10-31"
+       },
+       {
+        "label": {
+         "en": "Final rankings (by)",
+         "ar": "الترتيب النهائي (قبل)"
+        },
+        "opens": null,
+        "closes": "2026-12-31"
+       },
+       {
+        "label": {
+         "en": "Adjusted rankings (by)",
+         "ar": "الترتيب المعدّل (قبل)"
+        },
+        "opens": null,
+        "closes": "2027-04-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "The call is published each year between July and August; apply online only",
+        "ar": "يُنشر الإعلان كل سنة بين يوليو وأغسطس؛ والتقديم إلكتروني فقط"
+       },
+       {
+        "en": "Corrections can be requested within 7 days of the provisional rankings",
+        "ar": "يمكن طلب التصحيح خلال 7 أيام من الترتيب المؤقت"
+       }
+      ],
+      "fee": {
+       "en": "Amount depends on ISEE and student status; housing and an international mobility top-up can be requested in the same application",
+       "ar": "يعتمد المبلغ على ISEE وحالة الطالب؛ ويمكن طلب السكن ومنحة التنقل الدولي في الطلب نفسه"
+      },
+      "sourceUrl": "https://www.adisurcampania.it/borse-di-studio/"
+     }
+    ]
+   }
+  },
+  "dsu-emilia-romagna": {
+   "url": "https://www.er-go.it/international-students/benefits/focus-on-scholarship",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: ER.GO scholarship and housing applications ran 23 June – 24 August 2026. The 2027/28 call is usually published in June.",
+     "ar": "2026/27: كان التقديم لمنحة وسكن ER.GO من 23 يونيو إلى 24 أغسطس 2026. يُنشر إعلان 2027/28 عادة في يونيو."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "ER.GO regional scholarship and full fee exemption",
+       "ar": "منحة ER.GO الإقليمية والإعفاء الكامل من الرسوم"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students at universities in Emilia-Romagna (Bologna, Modena-Reggio, Parma, Ferrara)",
+       "ar": "طلاب جامعات إميليا رومانيا (بولونيا، مودينا-ريدجو، بارما، فيرارا)"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Scholarship application",
+         "ar": "طلب المنحة"
+        },
+        "opens": "2026-06-23",
+        "closes": "2026-08-24"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents for your family's income and assets, including those abroad",
+        "ar": "المستندات الاقتصادية لدخل الأسرة وممتلكاتها، بما فيها في الخارج"
+       },
+       {
+        "en": "Domicile documentation (self-certification by 3 November 2026, documents by 14 January 2027)",
+        "ar": "مستندات السكن (إقرار ذاتي قبل 3 نوفمبر 2026، والمستندات قبل 14 يناير 2027)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (ISEE or equivalent for foreign income) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE أو ما يعادله للدخل الأجنبي) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Minimum credits each year to keep the scholarship",
+        "ar": "حد أدنى من الساعات المعتمدة كل سنة للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "Complete university enrolment by the call's enrolment deadlines",
+        "ar": "استكمال التسجيل الجامعي ضمن مواعيد التسجيل في الإعلان"
+       },
+       {
+        "en": "You can apply before enrolling; apply again every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويجب التقديم كل سنة"
+       },
+       {
+        "en": "A documented domicile is needed for the higher non-resident amount",
+        "ar": "يلزم سكن موثق للحصول على مبلغ غير المقيم الأعلى"
+       }
+      ],
+      "fee": {
+       "en": "Amount depends on family income and resident, commuter or non-resident status; winners also get full tuition exemption and the regional tax refunded",
+       "ar": "يعتمد المبلغ على دخل الأسرة وحالة الإقامة؛ ويحصل الفائزون أيضًا على إعفاء كامل من الرسوم واسترداد الضريبة الإقليمية"
+      },
+      "sourceUrl": "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/scadenze/scadenze-per-richiedere-i-benefici"
+     },
+     {
+      "title": {
+       "en": "ER.GO student housing",
+       "ar": "سكن ER.GO الطلابي"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "New first-cycle, single-cycle and new second-cycle students",
+       "ar": "الطلاب الجدد في البكالوريوس والدرجات أحادية الدورة والماجستير"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Housing application (new students)",
+         "ar": "طلب السكن (الطلاب الجدد)"
+        },
+        "opens": "2026-06-23",
+        "closes": "2026-08-24"
+       },
+       {
+        "label": {
+         "en": "Housing application (continuing students)",
+         "ar": "طلب السكن (الطلاب المستمرون)"
+        },
+        "opens": "2026-06-23",
+        "closes": "2026-08-06"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Family income (ISEE or equivalent for foreign income) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE أو ما يعادله للدخل الأجنبي) أقل من حدود الإعلان"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/scadenze/scadenze-per-richiedere-i-benefici"
+     },
+     {
+      "title": {
+       "en": "University of Bologna fee reduction by income",
+       "ar": "تخفيض رسوم جامعة بولونيا حسب الدخل"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "University of Bologna students",
+       "ar": "طلاب جامعة بولونيا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application",
+         "ar": "التقديم"
+        },
+        "opens": "2026-05-06",
+        "closes": "2026-10-30"
+       },
+       {
+        "label": {
+         "en": "Late application with €100 penalty",
+         "ar": "التقديم المتأخر مع غرامة 100 يورو"
+        },
+        "opens": "2026-10-30",
+        "closes": "2026-11-16"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Students with income or assets abroad upload documents by 20 November 2026",
+        "ar": "يرفع أصحاب الدخل أو الممتلكات في الخارج المستندات قبل 20 نوفمبر 2026"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/scadenze/scadenze-per-richiedere-i-benefici"
+     }
+    ]
+   }
+  },
+  "dsu-lazio": {
+   "url": "https://laziodisco.it/bandi/bando-diritto-allo-studio-2026-2027/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: DiSCo applications closed on 22 July 2026 (now open only for graduation awards). The 2027/28 call is usually published in early summer.",
+     "ar": "2026/27: أُغلق التقديم لدى DiSCo في 22 يوليو 2026 (مفتوح الآن لجوائز التخرج فقط). يُنشر إعلان 2027/28 عادة في بداية الصيف."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "DiSCo Lazio right-to-study call (scholarship, housing, meals)",
+       "ar": "إعلان حق الدراسة DiSCo لاتسيو (منحة، سكن، وجبات)"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students at universities in Lazio (Sapienza, Tor Vergata, Roma Tre, Cassino, Viterbo), including international students",
+       "ar": "طلاب جامعات لاتسيو (سابينزا، تور فيرغاتا، روما تري، كاسينو، فيتيربو)، بمن فيهم الطلاب الدوليون"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application in the reserved area (until 12:00)",
+         "ar": "التقديم الإلكتروني في المنطقة المحجوزة (حتى الساعة 12:00)"
+        },
+        "opens": null,
+        "closes": "2026-07-22"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       },
+       {
+        "en": "International students follow the dedicated annex of the call",
+        "ar": "يتبع الطلاب الدوليون الملحق المخصص لهم في الإعلان"
+       },
+       {
+        "en": "Rental contract for out-of-town status",
+        "ar": "عقد إيجار لحالة الطالب القادم من خارج المدينة"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "All deadlines are in Annex L of the call and cannot be extended",
+        "ar": "جميع المواعيد في الملحق L من الإعلان وغير قابلة للتمديد"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://laziodisco.it/bandi/bando-diritto-allo-studio-2026-2027/"
+     }
+    ]
+   }
+  },
+  "dsu-piemonte": {
+   "url": "https://www.edisu.piemonte.it/borse-e-contributi/benefici-economici/borsa-di-studio",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: EDISU Piemonte applications ran 22 July – 4 September 2026 for bachelor's and master's students. The 2027/28 call is usually published in July.",
+     "ar": "2026/27: كان التقديم لدى EDISU بييمونتي من 22 يوليو إلى 4 سبتمبر 2026 لطلاب البكالوريوس والماجستير. يُنشر إعلان 2027/28 عادة في يوليو."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "EDISU Piemonte scholarship and housing",
+       "ar": "منحة وسكن EDISU بييمونتي"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students at universities in Piedmont (Turin, Politecnico di Torino, Eastern Piedmont), including new students",
+       "ar": "طلاب جامعات بييمونتي (تورينو، بوليتكنيكو تورينو، بييمونتي الشرقية)، بمن فيهم الطلاب الجدد"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application, bachelor's and master's (until 12:00)",
+         "ar": "التقديم الإلكتروني، البكالوريوس والماجستير (حتى الساعة 12:00)"
+        },
+        "opens": "2026-07-22",
+        "closes": "2026-09-04"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       },
+       {
+        "en": "International students without SPID or CIE request a temporary access code to apply",
+        "ar": "يطلب الطلاب الدوليون من دون SPID أو CIE رمز دخول مؤقت للتقديم"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "First-year students need at least 20 credits by the call's deadline",
+        "ar": "يحتاج طلاب السنة الأولى 20 ساعة معتمدة على الأقل قبل موعد الإعلان"
+       },
+       {
+        "en": "Out-of-town students can request a residence place in the same application",
+        "ar": "يمكن للطلاب القادمين من خارج المدينة طلب سكن في الطلب نفسه"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.edisu.piemonte.it/borse-e-contributi/benefici-economici/borsa-di-studio"
+     }
+    ]
+   }
+  },
+  "dsu-polimi": {
+   "url": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28 merit scholarships (full fee waiver, some with up to €10,000/year) for international MSc applicants who apply in the Early bird window, 1 October – 1 December 2026. DSU need-based scholarships follow a yearly call.",
+     "ar": "منح الجدارة 2027/28 (إعفاء كامل، وبعضها حتى 10,000 يورو سنويًا) للمتقدمين الدوليين للماجستير في نافذة Early bird من 1 أكتوبر إلى 1 ديسمبر 2026. منح DSU حسب الحاجة تتبع إعلانًا سنويًا."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Merit-based scholarships for international MSc students",
+       "ar": "منح الجدارة لطلاب الماجستير الدوليين"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "International applicants to English-taught MSc programmes who applied in the Early bird period",
+       "ar": "المتقدمون الدوليون لبرامج الماجستير بالإنجليزية الذين قدّموا في فترة Early bird"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Early bird MSc application with fee paid",
+         "ar": "التقديم المبكر للماجستير مع دفع الرسوم"
+        },
+        "opens": "2026-10-01",
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "English certificate submitted by",
+         "ar": "تقديم شهادة اللغة الإنجليزية قبل"
+        },
+        "opens": null,
+        "closes": "2027-03-04"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Scholarship application form on Polimi Online Services",
+        "ar": "نموذج طلب المنحة على خدمات بوليتكنيكو ميلانو الإلكترونية"
+       },
+       {
+        "en": "Valid English proficiency certificate",
+        "ar": "شهادة كفاءة لغة إنجليزية سارية"
+       },
+       {
+        "en": "Portfolio where the programme requires one",
+        "ar": "ملف أعمال إذا طلبه البرنامج"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Selection on previous education, GPA, academic achievements and fit with the MSc",
+        "ar": "الاختيار حسب التعليم السابق والمعدل والإنجازات الأكاديمية والتوافق مع برنامج الماجستير"
+       }
+      ],
+      "fee": {
+       "en": "Full tuition waiver (pay only about €170 admin fee); some include up to €10,000 gross per year",
+       "ar": "إعفاء كامل من الرسوم (تدفع نحو 170 يورو رسومًا إدارية فقط)؛ وبعضها يشمل حتى 10,000 يورو إجمالي سنويًا"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships"
+     },
+     {
+      "title": {
+       "en": "DSU right-to-study scholarships",
+       "ar": "منح حق الدراسة DSU"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Admitted bachelor's and master's students",
+       "ar": "طلاب البكالوريوس والماجستير المقبولون"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "The DSU call (bando) is issued yearly, usually in summer",
+        "ar": "يصدر إعلان DSU سنويًا، عادة في الصيف"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships"
+     }
+    ]
+   }
+  },
+  "dsu-toscana": {
+   "url": "https://www.dsu.toscana.it/borsa-di-studio",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: DSU Toscana applications ran 20 July – 7 September 2026 and final rankings are out. The 2027/28 call is usually published in July.",
+     "ar": "2026/27: كان التقديم لدى DSU توسكانا من 20 يوليو إلى 7 سبتمبر 2026 وصدرت النتائج النهائية. يُنشر إعلان 2027/28 عادة في يوليو."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "DSU Toscana scholarship, meals and housing",
+       "ar": "منحة DSU توسكانا والوجبات والسكن"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students at the universities of Florence, Pisa and Siena and other Tuscan institutions, including new students",
+       "ar": "طلاب جامعات فلورنسا وبيزا وسيينا والمؤسسات التوسكانية الأخرى، بمن فيهم الطلاب الجدد"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application, bachelor's and master's (until 13:00)",
+         "ar": "التقديم الإلكتروني، البكالوريوس والماجستير (حتى الساعة 13:00)"
+        },
+        "opens": "2026-07-20",
+        "closes": "2026-09-07"
+       },
+       {
+        "label": {
+         "en": "Income declaration (DSU/ISEE) signed by",
+         "ar": "توقيع إقرار الدخل (DSU/ISEE) قبل"
+        },
+        "opens": null,
+        "closes": "2026-09-07"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       },
+       {
+        "en": "Italian or SEPA IBAN in the student's name for payments",
+        "ar": "رقم IBAN إيطالي أو من منطقة SEPA باسم الطالب لاستلام الدفعات"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "Winners and eligible non-winners get free meals; out-of-town students can request housing (free for winners, €262.50/month for eligible non-winners)",
+        "ar": "يحصل الفائزون والمؤهلون غير الفائزين على وجبات مجانية؛ ويمكن للقادمين من خارج المدينة طلب سكن (مجاني للفائزين، و262.50 يورو شهريًا للمؤهلين غير الفائزين)"
+       }
+      ],
+      "fee": {
+       "en": "Amount depends on family income and resident, commuter or out-of-town status; first-year students get 50% by 31 December 2026 and the rest after reaching the credit requirement",
+       "ar": "يعتمد المبلغ على دخل الأسرة وحالة الإقامة؛ يحصل طلاب السنة الأولى على 50% قبل 31 ديسمبر 2026 والباقي بعد تحقيق شرط الساعات المعتمدة"
+      },
+      "sourceUrl": "https://www.dsu.toscana.it/borsa-di-studio"
+     }
+    ]
+   }
+  },
+  "dsu-unimib": {
+   "url": "https://www.unimib.it/studiare/servizi-studenti-e-laureati/diritto-allo-studio-contribuzione-studentesca-150-ore/benefici-diritto-allo-studio",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: housing applications closed 20 August and scholarship applications 30 September 2026. The 2027/28 call is usually published in July.",
+     "ar": "2026/27: أُغلق طلب السكن في 20 أغسطس وطلب المنحة في 30 سبتمبر 2026. يُنشر إعلان 2027/28 عادة في يوليو."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Milano-Bicocca DSU benefits: scholarship, housing, meals",
+       "ar": "مزايا DSU في ميلانو-بيكوكا: منحة، سكن، وجبات"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "All Milano-Bicocca students, including new students not yet enrolled",
+       "ar": "جميع طلاب ميلانو-بيكوكا، بمن فيهم الطلاب الجدد غير المسجلين بعد"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Housing application",
+         "ar": "طلب السكن"
+        },
+        "opens": "2026-07-07",
+        "closes": "2026-08-20"
+       },
+       {
+        "label": {
+         "en": "Scholarship application",
+         "ar": "طلب المنحة"
+        },
+        "opens": "2026-07-07",
+        "closes": "2026-09-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       },
+       {
+        "en": "Online application on unimib-ol.dirittoallostudio.it",
+        "ar": "طلب إلكتروني على unimib-ol.dirittoallostudio.it"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       }
+      ],
+      "fee": {
+       "en": "Paid in two instalments; amount depends on income and commuting time, with top-ups for disability and international mobility",
+       "ar": "تُدفع على قسطين؛ يعتمد المبلغ على الدخل ووقت التنقل، مع إضافات للإعاقة والتنقل الدولي"
+      },
+      "sourceUrl": "https://www.unimib.it/studiare/servizi-studenti-e-laureati/diritto-allo-studio-contribuzione-studentesca-150-ore/benefici-diritto-allo-studio"
+     }
+    ]
+   }
+  },
+  "dsu-unipd": {
+   "url": "https://www.unipd.it/servizi/supporto-studio/borse-premi-studio/borse-studio-alloggi-sussidi-straordinari",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: regional scholarship applications at Padua closed on 30 September 2026. The 2027/28 call is usually published in summer.",
+     "ar": "2026/27: أُغلق التقديم للمنحة الإقليمية في بادوفا في 30 سبتمبر 2026. يُنشر إعلان 2027/28 عادة في الصيف."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Regional scholarship at the University of Padua",
+       "ar": "المنحة الإقليمية في جامعة بادوفا"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students enrolling in bachelor's, master's and single-cycle degrees, including international students",
+       "ar": "الطلاب المسجلون في البكالوريوس والماجستير والدرجات أحادية الدورة، بمن فيهم الطلاب الدوليون"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Benefits request (RdA) on Uniweb, ISEE and first fee instalment",
+         "ar": "طلب المزايا (RdA) على Uniweb وISEE ودفع القسط الأول"
+        },
+        "opens": null,
+        "closes": "2026-09-30"
+       },
+       {
+        "label": {
+         "en": "First-year students: 20 credits needed by",
+         "ar": "طلاب السنة الأولى: 20 ساعة معتمدة مطلوبة قبل"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Benefits request (Richiesta di agevolazioni) confirmed on Uniweb",
+        "ar": "طلب المزايا مؤكد على Uniweb"
+       },
+       {
+        "en": "ISEE Parificato for international students with family abroad, issued only by the university's partner CAF",
+        "ar": "ISEE Parificato للطلاب الدوليين الذين تقيم أسرهم في الخارج، يصدر فقط من مركز CAF المتعاقد مع الجامعة"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "ISEE below €26,306.25 and ISPE below €43,125.94",
+        "ar": "ISEE أقل من 26,306.25 يورو وISPE أقل من 43,125.94 يورو"
+       },
+       {
+        "en": "Missing any one step means exclusion",
+        "ar": "تفويت أي خطوة يعني الاستبعاد"
+       },
+       {
+        "en": "Not open to those who already hold a degree at the same or higher level",
+        "ar": "غير متاح لمن يحمل شهادة بالمستوى نفسه أو أعلى"
+       },
+       {
+        "en": "No merit bonus for master's students whose bachelor's was obtained abroad",
+        "ar": "لا مكافأة جدارة لطلاب الماجستير الحاصلين على البكالوريوس من الخارج"
+       }
+      ],
+      "fee": {
+       "en": "Paid partly in cash and partly in housing and meals; first-year students get the first instalment by December 2026 and the second after 20 credits; winners are also exempt from fees",
+       "ar": "تُدفع جزئيًا نقدًا وجزئيًا سكنًا ووجبات؛ يحصل طلاب السنة الأولى على القسط الأول قبل ديسمبر 2026 والثاني بعد 20 ساعة معتمدة؛ ويُعفى الفائزون من الرسوم"
+      },
+      "sourceUrl": "https://www.unipd.it/servizi/supporto-studio/borse-premi-studio/borse-studio-alloggi-sussidi-straordinari"
+     }
+    ]
+   }
+  },
+  "maeci-invest-your-talent": {
+   "url": "https://investyourtalent.esteri.it/SitoIYT/EN/current-call",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27 IYT call closed on 11 May 2026 (applications from 20 April). €10,800/year plus fee waiver for master's students from 23 countries including Egypt and Tunisia. The next call usually opens in spring.",
+     "ar": "أُغلق إعلان IYT لعام 2026/27 في 11 مايو 2026 (التقديم من 20 أبريل). 10,800 يورو سنويًا مع إعفاء من الرسوم لطلاب الماجستير من 23 دولة منها مصر وتونس. يُفتح الإعلان التالي عادة في الربيع."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Invest Your Talent in Italy scholarship (11th edition)",
+       "ar": "منحة استثمر موهبتك في إيطاليا (الدورة 11)"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Citizens and residents of Egypt, Tunisia, Türkiye, Iran, India, China and 17 other eligible countries, born on or after 1 January 2000",
+       "ar": "مواطنو ومقيمو مصر وتونس وتركيا وإيران والهند والصين و17 دولة مؤهلة أخرى، المولودون في 1 يناير 2000 أو بعده"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application on MY-APP (until 18:00 Italian time)",
+         "ar": "التقديم الإلكتروني على MY-APP (حتى 18:00 بتوقيت إيطاليا)"
+        },
+        "opens": "2026-04-20",
+        "closes": "2026-05-11"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Final transcript with GPA (or proof of completed programme awaiting the diploma)",
+        "ar": "كشف الدرجات النهائي مع المعدل (أو إثبات إكمال البرنامج بانتظار الشهادة)"
+       },
+       {
+        "en": "English certificate at B2 or above",
+        "ar": "شهادة لغة إنجليزية B2 أو أعلى"
+       },
+       {
+        "en": "Italian certificate, or a commitment to take an Italian course before departure",
+        "ar": "شهادة لغة إيطالية، أو تعهد بحضور دورة إيطالية قبل السفر"
+       },
+       {
+        "en": "Video of up to 59 seconds on your motivation (Italian scores better)",
+        "ar": "فيديو حتى 59 ثانية عن دوافعك (الإيطالية تمنح نقاطًا أعلى)"
+       },
+       {
+        "en": "One-page CV and valid passport",
+        "ar": "سيرة ذاتية من صفحة واحدة وجواز سفر ساري"
+       },
+       {
+        "en": "Documents in English, French or Spanish, or officially translated",
+        "ar": "المستندات بالإنجليزية أو الفرنسية أو الإسبانية، أو مترجمة رسميًا"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply for pre-admission to one IYT master's or postgraduate course first",
+        "ar": "قدّم أولًا للقبول المبدئي في برنامج ماجستير أو دراسات عليا واحد ضمن IYT"
+       },
+       {
+        "en": "Not open to students already at an Italian university or with an Italian degree",
+        "ar": "غير متاحة لطلاب الجامعات الإيطالية الحاليين أو حاملي شهادة إيطالية"
+       },
+       {
+        "en": "Includes a compulsory internship at an Italian company",
+        "ar": "تتضمن تدريبًا إلزاميًا في شركة إيطالية"
+       }
+      ],
+      "fee": {
+       "en": "€10,800 per year paid quarterly into an Italian bank account, plus tuition exemption",
+       "ar": "10,800 يورو سنويًا تُدفع كل ثلاثة أشهر في حساب بنكي إيطالي، مع إعفاء من الرسوم"
+      },
+      "sourceUrl": "https://investyourtalent.esteri.it/SitoIYT/EN/current-call"
+     }
+    ]
+   }
+  },
+  "maeci-study-in-italy": {
+   "url": "https://www.esteri.it/en/servizi-opportunita/opportunita/borse-di-studio/per-cittadini-stranieri/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27 Italian Government scholarships closed on 26 March 2026 (apply on the Study in Italy portal). The 2027/28 call is usually published in early spring.",
+     "ar": "أُغلقت منح الحكومة الإيطالية لعام 2026/27 في 26 مارس 2026 (التقديم على بوابة Study in Italy). يُنشر إعلان 2027/28 عادة في بداية الربيع."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Italian Government (MAECI) scholarships for foreign students",
+       "ar": "منح الحكومة الإيطالية (MAECI) للطلاب الأجانب"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Foreign citizens and Italians living abroad from the countries listed in the call",
+       "ar": "المواطنون الأجانب والإيطاليون المقيمون في الخارج من الدول المذكورة في الإعلان"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application on the Study in Italy portal (until 14:00 Italian time)",
+         "ar": "التقديم الإلكتروني على بوابة Study in Italy (حتى 14:00 بتوقيت إيطاليا)"
+        },
+        "opens": null,
+        "closes": "2026-03-26"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Check the call for the list of eligible countries",
+        "ar": "راجع الإعلان لمعرفة الدول المؤهلة"
+       },
+       {
+        "en": "Covers master's, PhD, AFAM and Italian language and culture courses",
+        "ar": "تشمل الماجستير والدكتوراه ومؤسسات AFAM ودورات اللغة والثقافة الإيطالية"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.esteri.it/en/servizi-opportunita/opportunita/borse-di-studio/per-cittadini-stranieri/"
+     }
+    ]
+   }
+  },
+  "polimi-bachelor": {
+   "url": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-programmes/students-with-non-italian-qualification",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Bachelor's applicants with a non-Italian qualification take the admission test like everyone else and upload school documents; final documents are due 9 September and 31 October 2027.",
+     "ar": "يخضع المتقدمون للبكالوريوس بشهادة غير إيطالية لاختبار القبول مثل الجميع ويرفعون مستنداتهم المدرسية؛ آخر موعد للمستندات النهائية 9 سبتمبر و31 أكتوبر 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's degrees, non-Italian school qualification",
+       "ar": "البكالوريوس، شهادة ثانوية غير إيطالية"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "All applicants with a non-Italian secondary school qualification",
+       "ar": "جميع المتقدمين الحاصلين على شهادة ثانوية غير إيطالية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "School grades and enrolment certificate",
+         "ar": "درجات المدرسة وشهادة القيد"
+        },
+        "opens": null,
+        "closes": null
+       },
+       {
+        "label": {
+         "en": "Final diploma and additional documents",
+         "ar": "الشهادة النهائية والمستندات الإضافية"
+        },
+        "opens": null,
+        "closes": "2027-09-09"
+       },
+       {
+        "label": {
+         "en": "Declaration of Value, Diploma Supplement or CIMEA statement; apostille or CIMEA verification",
+         "ar": "إقرار القيمة أو ملحق الشهادة أو بيان CIMEA؛ أبوستيل أو تحقق CIMEA"
+        },
+        "opens": null,
+        "closes": "2027-10-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Detailed grades from the last three years of school, stamped and signed",
+        "ar": "درجات السنوات الثلاث الأخيرة من المدرسة مختومة وموقعة"
+       },
+       {
+        "en": "Letter from the school confirming enrolment in the final year, or the final diploma",
+        "ar": "خطاب من المدرسة يؤكد القيد في السنة النهائية، أو الشهادة النهائية"
+       },
+       {
+        "en": "Official translation if not in English, French or Spanish",
+        "ar": "ترجمة رسمية إذا لم تكن بالإنجليزية أو الفرنسية أو الإسبانية"
+       },
+       {
+        "en": "Final secondary school diploma",
+        "ar": "شهادة الثانوية النهائية"
+       },
+       {
+        "en": "Declaration of Value, Diploma Supplement or CIMEA Statement of Comparability or Correspondence",
+        "ar": "إقرار القيمة أو ملحق الشهادة أو بيان المقارنة أو المطابقة من CIMEA"
+       },
+       {
+        "en": "e-Apostille or CIMEA Statement of Verification for the diploma",
+        "ar": "أبوستيل إلكتروني أو بيان تحقق CIMEA للشهادة"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Pass the Politecnico admission test (or record an accepted alternative test)",
+        "ar": "اجتياز اختبار القبول في البوليتكنيكو (أو تسجيل اختبار بديل مقبول)"
+       },
+       {
+        "en": "Meet the MUR minimum years of schooling (usually 12)",
+        "ar": "استيفاء الحد الأدنى لسنوات الدراسة حسب وزارة MUR (عادة 12 سنة)"
+       },
+       {
+        "en": "Italian or English language certificate, depending on the programme language",
+        "ar": "شهادة لغة إيطالية أو إنجليزية حسب لغة البرنامج"
+       },
+       {
+        "en": "Non-EU students living abroad need a study visa",
+        "ar": "يحتاج الطلاب غير الأوروبيين المقيمون في الخارج إلى تأشيرة دراسة"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-programmes/students-with-non-italian-qualification/documents"
+     }
+    ]
+   }
+  },
+  "polimi-master": {
+   "url": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/application",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Master's applications for September 2027 open on 1 October 2026; applying by 1 December 2026 costs €50 and gives results sooner. Results by the end of May 2027.",
+     "ar": "يبدأ التقديم للماجستير لدفعة سبتمبر 2027 في 1 أكتوبر 2026؛ التقديم قبل 1 ديسمبر 2026 يكلف 50 يورو ويعطي نتائج أسرع. النتائج بحلول نهاية مايو 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Engineering master's, September 2027 intake",
+       "ar": "ماجستير الهندسة، دفعة سبتمبر 2027"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "All international applicants",
+       "ar": "جميع المتقدمين الدوليين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "1st call (early bird)",
+         "ar": "الجولة الأولى (تقديم مبكر)"
+        },
+        "opens": "2026-10-01",
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "2nd call",
+         "ar": "الجولة الثانية"
+        },
+        "opens": "2027-01-12",
+        "closes": "2027-02-25"
+       },
+       {
+        "label": {
+         "en": "Additional call, EEA and non-EEA residents in Italy only",
+         "ar": "جولة إضافية لمواطني المنطقة الاقتصادية الأوروبية والمقيمين في إيطاليا فقط"
+        },
+        "opens": "2027-03-01",
+        "closes": "2027-03-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Original university transcript, scanned front and back",
+        "ar": "كشف الدرجات الجامعي الأصلي ممسوحًا من الوجهين"
+       },
+       {
+        "en": "Bachelor's degree certificate or certificate of attendance",
+        "ar": "شهادة البكالوريوس أو شهادة القيد"
+       },
+       {
+        "en": "English language certificate",
+        "ar": "شهادة اللغة الإنجليزية"
+       },
+       {
+        "en": "Other documents listed in the online application",
+        "ar": "مستندات أخرى مذكورة في طلب التقديم الإلكتروني"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two programmes per semester",
+        "ar": "التقديم على برنامجين كحد أقصى في كل فصل"
+       },
+       {
+        "en": "GPA must meet the minimum for your country",
+        "ar": "يجب أن يستوفي المعدل الحد الأدنى المحدد لبلدك"
+       },
+       {
+        "en": "Architecture and Design admit only in September",
+        "ar": "العمارة والتصميم تقبل في سبتمبر فقط"
+       }
+      ],
+      "fee": {
+       "en": "€50 early bird (1 October – 1 December 2026), then €150; non-refundable",
+       "ar": "50 يورو للتقديم المبكر (1 أكتوبر – 1 ديسمبر 2026)، ثم 150 يورو؛ غير مستردة"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+     },
+     {
+      "title": {
+       "en": "Architecture and Design master's, September 2027 intake",
+       "ar": "ماجستير العمارة والتصميم، دفعة سبتمبر 2027"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "All international applicants",
+       "ar": "جميع المتقدمين الدوليين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "General call",
+         "ar": "الجولة العامة"
+        },
+        "opens": "2026-10-01",
+        "closes": "2027-01-28"
+       },
+       {
+        "label": {
+         "en": "Early bird deadline",
+         "ar": "الموعد المبكر"
+        },
+        "opens": null,
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "Additional call, EEA and non-EEA residents in Italy only",
+         "ar": "جولة إضافية لمواطني المنطقة الاقتصادية الأوروبية والمقيمين في إيطاليا فقط"
+        },
+        "opens": "2027-03-01",
+        "closes": "2027-03-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Original university transcript, scanned front and back",
+        "ar": "كشف الدرجات الجامعي الأصلي ممسوحًا من الوجهين"
+       },
+       {
+        "en": "Bachelor's degree certificate or certificate of attendance",
+        "ar": "شهادة البكالوريوس أو شهادة القيد"
+       },
+       {
+        "en": "English language certificate",
+        "ar": "شهادة اللغة الإنجليزية"
+       },
+       {
+        "en": "Other documents listed in the online application",
+        "ar": "مستندات أخرى مذكورة في طلب التقديم الإلكتروني"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two programmes per semester",
+        "ar": "التقديم على برنامجين كحد أقصى في كل فصل"
+       },
+       {
+        "en": "GPA must meet the minimum for your country",
+        "ar": "يجب أن يستوفي المعدل الحد الأدنى المحدد لبلدك"
+       },
+       {
+        "en": "Architecture and Design admit only in September",
+        "ar": "العمارة والتصميم تقبل في سبتمبر فقط"
+       }
+      ],
+      "fee": {
+       "en": "€50 early bird (1 October – 1 December 2026), then €150; non-refundable",
+       "ar": "50 يورو للتقديم المبكر (1 أكتوبر – 1 ديسمبر 2026)، ثم 150 يورو؛ غير مستردة"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+     }
+    ]
+   }
+  },
+  "polito-bachelor": {
+   "url": "https://www.polito.it/en/education/applying-studying-graduating/admissions-and-enrolment/bachelor-s-degree-programmes/applicants-with-a-non-italian-qualification",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "Admission to bachelor's programmes is through the TIL test (or SAT). Test dates and deadlines are in the yearly calls for applications.",
+     "ar": "يتم القبول في البكالوريوس عبر اختبار TIL (أو SAT). مواعيد الاختبارات والتقديم في إعلانات القبول السنوية."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's degrees, applicants with a non-Italian qualification",
+       "ar": "البكالوريوس، المتقدمون بشهادة غير إيطالية"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "All applicants with a foreign school diploma",
+       "ar": "جميع المتقدمين بشهادة ثانوية أجنبية"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "Secondary school diploma after at least 12 years of schooling (or 10–11 years plus university years or an approved Foundation Course)",
+        "ar": "شهادة ثانوية بعد 12 سنة دراسة على الأقل (أو 10–11 سنة مع سنوات جامعية أو سنة تأسيسية معتمدة)"
+       },
+       {
+        "en": "Certificate of the national university entrance exam where compulsory (e.g. YKS, Gao Kao, Vestibular)",
+        "ar": "شهادة امتحان القبول الجامعي الوطني حيث يكون إلزاميًا (مثل YKS وGao Kao وVestibular)"
+       },
+       {
+        "en": "English or Italian language certificate at B2 or above",
+        "ar": "شهادة لغة إنجليزية أو إيطالية بمستوى B2 أو أعلى"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Pass the TIL admission test or submit a SAT score (SAT not valid for Architecture)",
+        "ar": "اجتياز اختبار القبول TIL أو تقديم نتيجة SAT (لا تقبل SAT للعمارة)"
+       },
+       {
+        "en": "US diplomas need 3 APs; British qualifications need 3 A levels in related subjects",
+        "ar": "الشهادات الأمريكية تحتاج 3 مواد AP؛ والبريطانية 3 مواد A level في تخصصات ذات صلة"
+       },
+       {
+        "en": "Test calendars and deadlines are in the calls for applications",
+        "ar": "مواعيد الاختبارات والتقديم موجودة في إعلانات القبول"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.polito.it/en/education/applying-studying-graduating/admissions-and-enrolment/bachelor-s-degree-programmes/applicants-with-a-non-italian-qualification"
+     }
+    ]
+   }
+  },
+  "sapienza": {
+   "url": "https://www.uniroma1.it/en/en/admissions",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "The 2026/27 pre-selection opened on 22 December 2025 and closed for visa applicants on 15 May 2026. The 2027/28 round usually opens in December.",
+     "ar": "افتُتح الاختيار المسبق لعام 2026/27 في 22 ديسمبر 2025 وأُغلق لطالبي التأشيرة في 15 مايو 2026. تُفتح جولة 2027/28 عادة في ديسمبر."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "English-taught bachelor's and master's, online pre-selection",
+       "ar": "البكالوريوس والماجستير بالإنجليزية، الاختيار المسبق الإلكتروني"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "International applicants; separate deadline for non-EU applicants needing a visa",
+       "ar": "المتقدمون الدوليون؛ موعد منفصل لغير الأوروبيين الذين يحتاجون تأشيرة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-selection on MoveIn, non-EU applicants needing a visa",
+         "ar": "الاختيار المسبق على MoveIn لغير الأوروبيين الذين يحتاجون تأشيرة"
+        },
+        "opens": "2025-12-22",
+        "closes": "2026-05-15"
+       },
+       {
+        "label": {
+         "en": "Universitaly registration for pre-accepted non-EU students",
+         "ar": "التسجيل على Universitaly للطلاب غير الأوروبيين المقبولين مبدئيًا"
+        },
+        "opens": null,
+        "closes": "2026-06-30"
+       },
+       {
+        "label": {
+         "en": "Pre-selection, EU and equivalent applicants",
+         "ar": "الاختيار المسبق للمتقدمين الأوروبيين ومن في حكمهم"
+        },
+        "opens": "2025-12-22",
+        "closes": "2026-07-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Passport",
+        "ar": "جواز السفر"
+       },
+       {
+        "en": "High school and university diploma",
+        "ar": "شهادة الثانوية والشهادة الجامعية"
+       },
+       {
+        "en": "Transcript of records",
+        "ar": "كشف الدرجات"
+       },
+       {
+        "en": "Language certificate (B2 English or Italian)",
+        "ar": "شهادة لغة (B2 إنجليزية أو إيطالية)"
+       },
+       {
+        "en": "Reference letter (optional)",
+        "ar": "خطاب توصية (اختياري)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Bachelor's: school diploma after at least 12 years of study",
+        "ar": "البكالوريوس: شهادة ثانوية بعد 12 سنة دراسة على الأقل"
+       },
+       {
+        "en": "Master's: at least a 3-year bachelor's in a relevant subject",
+        "ar": "الماجستير: بكالوريوس 3 سنوات على الأقل في تخصص ذي صلة"
+       },
+       {
+        "en": "At least B2 in the language of the programme",
+        "ar": "مستوى B2 على الأقل في لغة البرنامج"
+       },
+       {
+        "en": "Maximum 2 applications per academic year",
+        "ar": "طلبان كحد أقصى في العام الدراسي"
+       },
+       {
+        "en": "Some programmes require an admission test (e.g. Medicine)",
+        "ar": "بعض البرامج تتطلب اختبار قبول (مثل الطب)"
+       },
+       {
+        "en": "Non-EU applicants to Italian-taught programmes need certified B2 Italian",
+        "ar": "يحتاج غير الأوروبيين المتقدمون لبرامج بالإيطالية إلى شهادة B2 في الإيطالية"
+       }
+      ],
+      "fee": {
+       "en": "€30 pre-selection fee per application, no waiver. Tuition €300–1,500 a year depending on country of residence",
+       "ar": "رسوم اختيار مسبق 30 يورو لكل طلب دون إعفاء. الرسوم الدراسية 300–1,500 يورو سنويًا حسب بلد الإقامة"
+      },
+      "sourceUrl": "https://www.uniroma1.it/en/en/admissions"
+     }
+    ]
+   }
+  },
+  "unibo-bachelor": {
+   "url": "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/enrolling-in-first-cycle-and-single-cycle-degree-programmes/enrolling-in-a-first-cycle-or-single-cycle-degree-programme-if-you-come-from-a-non-eu-country",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "Each degree programme publishes its own call with test and dates. Non-EU applicants pre-enrol on Universitaly, pass the selection, then get unconditional validation for the visa.",
+     "ar": "ينشر كل برنامج إعلانه الخاص بالاختبار والمواعيد. يسجل المتقدمون غير الأوروبيين مسبقًا على Universitaly، ثم يجتازون الاختيار، ثم يحصلون على اعتماد غير مشروط للتأشيرة."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "First and single-cycle degrees, non-EU applicants living abroad",
+       "ar": "البكالوريوس والدرجات أحادية الدورة، لغير الأوروبيين المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "Non-EU citizens living outside Italy",
+       "ar": "مواطنو الدول غير الأوروبية المقيمون خارج إيطاليا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Documents for unconditional pre-enrolment (programmes paying the first instalment from 22 July)",
+         "ar": "مستندات القبول المسبق غير المشروط (للبرامج التي يبدأ دفع قسطها الأول من 22 يوليو)"
+        },
+        "opens": null,
+        "closes": "2026-07-21"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Pre-enrolment summary on Universitaly validated by the university",
+        "ar": "ملخص التسجيل المسبق على Universitaly بعد اعتماده من الجامعة"
+       },
+       {
+        "en": "School qualification with translation, legalisation and declaration of value or CIMEA statements",
+        "ar": "الشهادة المدرسية مع الترجمة والتصديق وإقرار القيمة أو بيانات CIMEA"
+       },
+       {
+        "en": "Proof of financial means for the visa: at least €10,179.85 for 2026",
+        "ar": "إثبات القدرة المالية للتأشيرة: 10,179.85 يورو على الأقل لعام 2026"
+       },
+       {
+        "en": "Language certificate required by the programme (often B2)",
+        "ar": "شهادة اللغة المطلوبة في البرنامج (غالبًا B2)"
+       },
+       {
+        "en": "Health insurance valid in Italy",
+        "ar": "تأمين صحي صالح في إيطاليا"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Pass the programme's entrance test (TOLC, SAT or its own exam) as set in its call",
+        "ar": "اجتياز اختبار القبول للبرنامج (TOLC أو SAT أو اختبار خاص) حسب إعلانه"
+       },
+       {
+        "en": "Restricted programmes reserve a quota for non-EU applicants living abroad",
+        "ar": "البرامج المحدودة تخصص حصة لغير الأوروبيين المقيمين في الخارج"
+       },
+       {
+        "en": "Italian-taught programmes require the Italian language requirement",
+        "ar": "البرامج باللغة الإيطالية تتطلب استيفاء شرط اللغة الإيطالية"
+       },
+       {
+        "en": "Dates are in each degree programme's call for applications",
+        "ar": "المواعيد موجودة في إعلان القبول لكل برنامج"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/enrolling-in-first-cycle-and-single-cycle-degree-programmes/enrolling-in-a-first-cycle-or-single-cycle-degree-programme-if-you-come-from-a-non-eu-country"
+     }
+    ]
+   }
+  },
+  "unibo-master": {
+   "url": "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/enrolling-in-second-cycle-degree-programmes/enrolling-in-a-second-cycle-degree-programme-if-you-come-from-a-non-eu-country",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "Each master's programme sets its own application windows in its call. Non-EU applicants then pre-enrol on Universitaly for the visa.",
+     "ar": "يحدد كل برنامج ماجستير مواعيد التقديم في إعلانه. ثم يسجل المتقدمون غير الأوروبيين مسبقًا على Universitaly للحصول على التأشيرة."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Second-cycle (master's) degrees, non-EU applicants living abroad",
+       "ar": "الماجستير، لغير الأوروبيين المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU citizens living outside Italy",
+       "ar": "مواطنو الدول غير الأوروبية المقيمون خارج إيطاليا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Documents for unconditional pre-enrolment (programmes paying the first instalment from 22 July)",
+         "ar": "مستندات القبول المسبق غير المشروط (للبرامج التي يبدأ دفع قسطها الأول من 22 يوليو)"
+        },
+        "opens": null,
+        "closes": "2026-07-21"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Pre-enrolment summary on Universitaly validated by the university",
+        "ar": "ملخص التسجيل المسبق على Universitaly بعد اعتماده من الجامعة"
+       },
+       {
+        "en": "Bachelor's degree and transcript with translation and declaration of value or CIMEA statements",
+        "ar": "شهادة البكالوريوس وكشف الدرجات مع الترجمة وإقرار القيمة أو بيانات CIMEA"
+       },
+       {
+        "en": "Proof of financial means for the visa: at least €10,179.85 for 2026",
+        "ar": "إثبات القدرة المالية للتأشيرة: 10,179.85 يورو على الأقل لعام 2026"
+       },
+       {
+        "en": "Language certificate required by the programme",
+        "ar": "شهادة اللغة المطلوبة في البرنامج"
+       },
+       {
+        "en": "Health insurance, or Italian health service registration (€700 a year)",
+        "ar": "تأمين صحي أو تسجيل في الخدمة الصحية الإيطالية (700 يورو سنويًا)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Meet the curricular requirements and pass the evaluation in the programme's call",
+        "ar": "استيفاء المتطلبات الدراسية واجتياز التقييم حسب إعلان البرنامج"
+       },
+       {
+        "en": "Application windows and dates are set by each programme's call",
+        "ar": "مواعيد التقديم يحددها إعلان كل برنامج"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/enrolling-in-second-cycle-degree-programmes/enrolling-in-a-second-cycle-degree-programme-if-you-come-from-a-non-eu-country"
+     }
+    ]
+   }
+  },
+  "unicatt": {
+   "url": "https://international.unicatt.it/ucscinternational-admission-and-tuition-application-timeline",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28 graduate rounds: 18 November 2026 – 20 January 2027, then to 10 March and 5 May 2027 (last for non-EU visa applicants). Dates shown are for Linguistic Computing; check each programme's timeline.",
+     "ar": "دورات الماجستير 2027/28: من 18 نوفمبر 2026 إلى 20 يناير 2027، ثم حتى 10 مارس و5 مايو 2027 (الأخيرة لطالبي التأشيرة). المواعيد لبرنامج Linguistic Computing؛ راجع جدول كل برنامج."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "2-year graduate degrees taught in English, application rounds",
+       "ar": "الماجستير لمدة سنتين بالإنجليزية، دورات التقديم"
+      },
+      "programme": "Linguistic Computing (other graduate programmes publish their own timeline)",
+      "level": "MASTER",
+      "applicants": {
+       "en": "International applicants; non-EU visa applicants must apply by round 3",
+       "ar": "المتقدمون الدوليون؛ على طالبي التأشيرة من خارج الاتحاد الأوروبي التقديم حتى الدورة الثالثة"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Round 1",
+         "ar": "الدورة 1"
+        },
+        "opens": "2026-11-18",
+        "closes": "2027-01-20"
+       },
+       {
+        "label": {
+         "en": "Round 2",
+         "ar": "الدورة 2"
+        },
+        "opens": "2027-01-21",
+        "closes": "2027-03-10"
+       },
+       {
+        "label": {
+         "en": "Round 3, last round for non-EU visa applicants",
+         "ar": "الدورة 3، الأخيرة لطالبي التأشيرة"
+        },
+        "opens": "2027-03-11",
+        "closes": "2027-05-05"
+       },
+       {
+        "label": {
+         "en": "Round 4, EU or non-EU already in Italy, only if places remain",
+         "ar": "الدورة 4، للأوروبيين أو المقيمين في إيطاليا، فقط إن بقيت مقاعد"
+        },
+        "opens": "2027-05-06",
+        "closes": "2027-06-23"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Only complete applications are accepted",
+        "ar": "تُقبل الطلبات المكتملة فقط"
+       },
+       {
+        "en": "Feedback 4–6 weeks after each deadline; waiting-list decisions by end of July 2027",
+        "ar": "الرد بعد 4–6 أسابيع من كل موعد؛ وقرارات قائمة الانتظار بنهاية يوليو 2027"
+       },
+       {
+        "en": "Rounds 1–2 recommended for visa applicants",
+        "ar": "يُنصح طالبو التأشيرة بالدورتين 1–2"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://international.unicatt.it/ucscinternational-admission-and-tuition-application-timeline"
+     }
+    ]
+   }
+  },
+  "unifi": {
+   "url": "https://www.unifi.it/en/study-us/your-learning-path/start-your-enrolment/international-students/pre-enrolment-and-study",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Non-EU students living abroad pre-enrol on Universitaly by 31 July (restricted programmes follow their own call). The page gives recurring dates without a year; shown here for the 2027/28 intake.",
+     "ar": "يسجل الطلاب من خارج الاتحاد الأوروبي المقيمون في الخارج مسبقًا على Universitaly قبل 31 يوليو (البرامج المحدودة حسب إعلانها). تذكر الصفحة مواعيد متكررة بلا سنة؛ وتظهر هنا لدفعة 2027/28."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's and single-cycle degrees, non-EU students living abroad",
+       "ar": "البكالوريوس والدرجات أحادية الدورة، للطلاب من خارج الاتحاد الأوروبي المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "Non-EU applicants living abroad who need a visa",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج ويحتاجون تأشيرة"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly (unrestricted programmes; restricted ones follow their call)",
+         "ar": "التسجيل المسبق على Universitaly (البرامج المفتوحة؛ المحدودة حسب إعلانها)"
+        },
+        "opens": null,
+        "closes": "2027-07-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Valid passport and passport-style photo",
+        "ar": "جواز سفر ساري وصورة شخصية"
+       },
+       {
+        "en": "Secondary school diploma in the original language, legalised or apostilled",
+        "ar": "شهادة الثانوية بلغتها الأصلية، مصدقة أو بختم أبوستيل"
+       },
+       {
+        "en": "Declaration of Value, or CIMEA verification and comparability statements (at enrolment)",
+        "ar": "إقرار القيمة أو بياني التحقق والمقارنة من CIMEA (عند التسجيل)"
+       },
+       {
+        "en": "Italian B2 certificate (Italian-taught programmes) or English certificate (English-taught programmes)",
+        "ar": "شهادة إيطالية B2 (للبرامج بالإيطالية) أو شهادة إنجليزية (للبرامج بالإنجليزية)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "At least 12 years of schooling; otherwise one or two years of university exams or a Foundation Year",
+        "ar": "12 سنة دراسة على الأقل؛ وإلا سنة أو سنتان من امتحانات جامعية أو سنة تأسيسية"
+       },
+       {
+        "en": "Apply for the residence permit within 8 working days of arriving in Italy",
+        "ar": "التقديم على تصريح الإقامة خلال 8 أيام عمل من الوصول إلى إيطاليا"
+       },
+       {
+        "en": "Documents in English, French or Spanish need no Italian translation; others need an official translation",
+        "ar": "المستندات بالإنجليزية أو الفرنسية أو الإسبانية لا تحتاج ترجمة إيطالية؛ غيرها يحتاج ترجمة رسمية"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unifi.it/en/study-us/your-learning-path/start-your-enrolment/international-students/pre-enrolment-and-study"
+     },
+     {
+      "title": {
+       "en": "Master's degrees, non-EU students living abroad",
+       "ar": "الماجستير، للطلاب من خارج الاتحاد الأوروبي المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU applicants with a foreign bachelor's degree",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي بشهادة بكالوريوس أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Request the Admission Document on Apply Unifi, then pre-enrol on Universitaly",
+         "ar": "طلب وثيقة القبول عبر Apply Unifi ثم التسجيل المسبق على Universitaly"
+        },
+        "opens": null,
+        "closes": "2027-07-31"
+       },
+       {
+        "label": {
+         "en": "Pre-enrolment if admitted to single courses",
+         "ar": "التسجيل المسبق للمقبولين في مقررات منفردة"
+        },
+        "opens": null,
+        "closes": "2027-12-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Valid passport and passport-style photo",
+        "ar": "جواز سفر ساري وصورة شخصية"
+       },
+       {
+        "en": "Bachelor's diploma and transcript of records in the original language, legalised or apostilled",
+        "ar": "شهادة البكالوريوس وكشف الدرجات بلغتها الأصلية، مصدقة أو بختم أبوستيل"
+       },
+       {
+        "en": "Admission Document from the programme",
+        "ar": "وثيقة القبول من البرنامج"
+       },
+       {
+        "en": "Declaration of Value, or CIMEA verification and comparability statements (at enrolment)",
+        "ar": "إقرار القيمة أو بياني التحقق والمقارنة من CIMEA (عند التسجيل)"
+       },
+       {
+        "en": "Italian B2 certificate (Italian-taught programmes) or English certificate (English-taught programmes)",
+        "ar": "شهادة إيطالية B2 (للبرامج بالإيطالية) أو شهادة إنجليزية (للبرامج بالإنجليزية)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Bachelor's degree from an accredited foreign university",
+        "ar": "شهادة بكالوريوس من جامعة أجنبية معتمدة"
+       },
+       {
+        "en": "Documents in English, French or Spanish need no Italian translation; others need an official translation",
+        "ar": "المستندات بالإنجليزية أو الفرنسية أو الإسبانية لا تحتاج ترجمة إيطالية؛ غيرها يحتاج ترجمة رسمية"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unifi.it/en/study-us/your-learning-path/start-your-enrolment/international-students/pre-enrolment-and-study"
+     }
+    ]
+   }
+  },
+  "unige": {
+   "url": "https://unige.it/en/iscrizione-studenti-non-eu-residenti-estero-con-titolo-studio-non-italiano",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2026/27 pre-selection closed on 20 March 2026. The 2027/28 UniGeApply pre-selection for visa applicants is expected to open in November 2026.",
+     "ar": "أُغلق الاختيار المبدئي لعام 2026/27 في 20 مارس 2026. ومن المتوقع فتح الاختيار المبدئي لعام 2027/28 على UniGeApply في نوفمبر 2026."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "UniGeApply pre-selection for visa applicants, 2027/28",
+       "ar": "الاختيار المبدئي على UniGeApply لطالبي التأشيرة، 2027/28"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants living abroad with a foreign qualification",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-selection opens (expected November 2026)",
+         "ar": "بدء الاختيار المبدئي (متوقع نوفمبر 2026)"
+        },
+        "opens": "2026-11-01",
+        "closes": null
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Pre-assessment on UniGeApply is required for all courses before Universitaly",
+        "ar": "التقييم المبدئي على UniGeApply مطلوب لجميع البرامج قبل Universitaly"
+       },
+       {
+        "en": "Then submit the visa application on Universitaly with the same documents; only one university and course can be chosen",
+        "ar": "ثم قدّم طلب التأشيرة على Universitaly بالمستندات نفسها؛ يمكن اختيار جامعة وبرنامج واحد فقط"
+       },
+       {
+        "en": "Enrolment is completed after arriving in Italy",
+        "ar": "يُستكمل التسجيل بعد الوصول إلى إيطاليا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://unige.it/en/iscrizione-studenti-non-eu-residenti-estero-con-titolo-studio-non-italiano"
+     },
+     {
+      "title": {
+       "en": "Universitaly visa applications, 2026/27 (for reference)",
+       "ar": "طلبات التأشيرة على Universitaly، 2026/27 (للاطلاع)"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Applicants with an approved UniGeApply application",
+       "ar": "المتقدمون بطلب مقبول على UniGeApply"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "UniGeApply pre-selection closed",
+         "ar": "انتهاء الاختيار المبدئي على UniGeApply"
+        },
+        "opens": null,
+        "closes": "2026-03-20"
+       },
+       {
+        "label": {
+         "en": "Universitaly applications open",
+         "ar": "فتح التقديم على Universitaly"
+        },
+        "opens": "2026-05-04",
+        "closes": null
+       }
+      ],
+      "documents": [],
+      "conditions": [],
+      "fee": null,
+      "sourceUrl": "https://unige.it/en/iscrizione-studenti-non-eu-residenti-estero-con-titolo-studio-non-italiano"
+     }
+    ]
+   }
+  },
+  "unimi-international-scholarships": {
+   "url": "https://www.unimi.it/it/studiare/borse-premi-mense-e-alloggi/borse-di-studio-internazionali",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "Unimi's 2026/27 European Futures Scholarships (30 × €10,000 for EU master's students) closed on 26 June 2026. Non-EU students should look at MAECI and the regional DSU scholarship.",
+     "ar": "أُغلقت منح European Futures لجامعة ميلانو 2026/27 (30 منحة × 10,000 يورو لطلاب الماجستير الأوروبيين) في 26 يونيو 2026. على الطلاب من خارج الاتحاد الأوروبي متابعة منح MAECI ومنحة DSU الإقليمية."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "European Futures Scholarships",
+       "ar": "منح European Futures"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Master's students coming from a university in an EU country",
+       "ar": "طلاب الماجستير القادمون من جامعة في دولة من الاتحاد الأوروبي"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application (extended)",
+         "ar": "التقديم الإلكتروني (مُمدد)"
+        },
+        "opens": "2026-05-05",
+        "closes": "2026-06-26"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Merit-based; 30 scholarships",
+        "ar": "حسب الجدارة؛ 30 منحة"
+       }
+      ],
+      "fee": {
+       "en": "€10,000 each",
+       "ar": "10,000 يورو لكل منحة"
+      },
+      "sourceUrl": "https://www.unimi.it/it/studiare/borse-premi-mense-e-alloggi/borse-di-studio-internazionali"
+     },
+     {
+      "title": {
+       "en": "MUR-CRUI scholarships for refugees",
+       "ar": "منح MUR-CRUI للاجئين"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Holders of international protection obtained in Italy (refugee, subsidiary or temporary protection)",
+       "ar": "حاملو الحماية الدولية الممنوحة في إيطاليا (لاجئ، حماية فرعية أو مؤقتة)"
+      },
+      "academicYear": "2025/26",
+      "deadlines": [],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "100 scholarships nationally; specific categories apply",
+        "ar": "100 منحة على المستوى الوطني؛ تنطبق فئات محددة"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unimi.it/it/studiare/borse-premi-mense-e-alloggi/borse-di-studio-internazionali"
+     }
+    ]
+   }
+  },
+  "unimi": {
+   "url": "https://www.unimi.it/en/international/coming-abroad/enrol-programme/international-enrolment-degree-programmes",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "For 2026/27, visa applicants to master's had to apply by 30 April 2026 and pre-enrol on Universitaly by 31 July 2026. New calls for 2027/28 are published between February and July 2027.",
+     "ar": "لعام 2026/27 كان على طالبي التأشيرة للماجستير التقديم قبل 30 أبريل 2026 والتسجيل المسبق على Universitaly قبل 31 يوليو 2026. تُنشر إعلانات 2027/28 بين فبراير ويوليو 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's and single-cycle degrees, non-EU applicants living abroad",
+       "ar": "البكالوريوس والدرجات أحادية الدورة، لغير الأوروبيين المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "Non-EU citizens living outside Italy",
+       "ar": "مواطنو الدول غير الأوروبية المقيمون خارج إيطاليا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly",
+         "ar": "التسجيل المسبق على Universitaly"
+        },
+        "opens": null,
+        "closes": "2026-07-31"
+       },
+       {
+        "label": {
+         "en": "Italian test (ITALIANO-L2) sessions: 25 June, 22 July, 18 September, 21 October 2026",
+         "ar": "جلسات اختبار الإيطالية: 25 يونيو، 22 يوليو، 18 سبتمبر، 21 أكتوبر 2026"
+        },
+        "opens": "2026-06-25",
+        "closes": "2026-10-21"
+       },
+       {
+        "label": {
+         "en": "Missing documents",
+         "ar": "المستندات الناقصة"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Documents listed on Universitaly for the pre-enrolment application",
+        "ar": "المستندات المذكورة على Universitaly لطلب التسجيل المسبق"
+       },
+       {
+        "en": "Foreign qualification with Declaration of Value or CIMEA statement",
+        "ar": "الشهادة الأجنبية مع إقرار القيمة أو بيان CIMEA"
+       },
+       {
+        "en": "Any missing documents through the Enrolment Document Integration Service",
+        "ar": "أي مستندات ناقصة عبر خدمة استكمال مستندات التسجيل"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Non-EU students living abroad compete for a fixed quota of places in each programme",
+        "ar": "يتنافس غير الأوروبيين المقيمون في الخارج على حصة ثابتة من المقاعد في كل برنامج"
+       },
+       {
+        "en": "Pre-enrolment on Universitaly for one university and one programme only",
+        "ar": "التسجيل المسبق على Universitaly لجامعة واحدة وبرنامج واحد فقط"
+       },
+       {
+        "en": "Italian-taught programmes require passing the Italian proficiency test (ITALIANO-L2) unless you hold certified B2 Italian",
+        "ar": "البرامج بالإيطالية تتطلب اجتياز اختبار الكفاءة الإيطالية (ITALIANO-L2) ما لم تكن لديك شهادة B2 في الإيطالية"
+       },
+       {
+        "en": "Programmes and calls are published every year between February and July",
+        "ar": "تُنشر البرامج والإعلانات كل عام بين فبراير ويوليو"
+       },
+       {
+        "en": "Pass the admission test or skills assessment (TOLC) for the programme",
+        "ar": "اجتياز اختبار القبول أو تقييم المهارات (TOLC) للبرنامج"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unimi.it/en/international/coming-abroad/enrol-programme/international-enrolment-degree-programmes"
+     },
+     {
+      "title": {
+       "en": "Master's degrees, non-EU applicants needing a visa",
+       "ar": "الماجستير، لغير الأوروبيين الذين يحتاجون تأشيرة"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU citizens living outside Italy",
+       "ar": "مواطنو الدول غير الأوروبية المقيمون خارج إيطاليا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application for visa applicants",
+         "ar": "التقديم لطالبي التأشيرة"
+        },
+        "opens": null,
+        "closes": "2026-04-30"
+       },
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly",
+         "ar": "التسجيل المسبق على Universitaly"
+        },
+        "opens": null,
+        "closes": "2026-07-31"
+       },
+       {
+        "label": {
+         "en": "Missing documents",
+         "ar": "المستندات الناقصة"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Documents listed on Universitaly for the pre-enrolment application",
+        "ar": "المستندات المذكورة على Universitaly لطلب التسجيل المسبق"
+       },
+       {
+        "en": "Foreign qualification with Declaration of Value or CIMEA statement",
+        "ar": "الشهادة الأجنبية مع إقرار القيمة أو بيان CIMEA"
+       },
+       {
+        "en": "Any missing documents through the Enrolment Document Integration Service",
+        "ar": "أي مستندات ناقصة عبر خدمة استكمال مستندات التسجيل"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Non-EU students living abroad compete for a fixed quota of places in each programme",
+        "ar": "يتنافس غير الأوروبيين المقيمون في الخارج على حصة ثابتة من المقاعد في كل برنامج"
+       },
+       {
+        "en": "Pre-enrolment on Universitaly for one university and one programme only",
+        "ar": "التسجيل المسبق على Universitaly لجامعة واحدة وبرنامج واحد فقط"
+       },
+       {
+        "en": "Italian-taught programmes require passing the Italian proficiency test (ITALIANO-L2) unless you hold certified B2 Italian",
+        "ar": "البرامج بالإيطالية تتطلب اجتياز اختبار الكفاءة الإيطالية (ITALIANO-L2) ما لم تكن لديك شهادة B2 في الإيطالية"
+       },
+       {
+        "en": "Programmes and calls are published every year between February and July",
+        "ar": "تُنشر البرامج والإعلانات كل عام بين فبراير ويوليو"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unimi.it/en/international/coming-abroad/enrol-programme/international-enrolment-degree-programmes"
+     }
+    ]
+   }
+  },
+  "unimib": {
+   "url": "https://en.unimib.it/study/information-international-students/access-students-international-qualification",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: apply on DreamApply; deadlines are set in each programme's call for admission and are not listed on this page.",
+     "ar": "2027/28: التقديم عبر DreamApply؛ المواعيد محددة في إعلان كل برنامج وغير مذكورة في هذه الصفحة."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's and single-cycle degrees, international qualification",
+       "ar": "البكالوريوس والدرجات أحادية الدورة، بشهادة دولية"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "Applicants with a qualification obtained abroad",
+       "ar": "المتقدمون بشهادة من الخارج"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "Secondary school diploma after at least 12 years of schooling, officially translated into Italian or English",
+        "ar": "شهادة الثانوية بعد 12 سنة دراسة على الأقل، مترجمة رسميًا إلى الإيطالية أو الإنجليزية"
+       },
+       {
+        "en": "Final-year transcript, translated",
+        "ar": "كشف درجات السنة الأخيرة، مترجم"
+       },
+       {
+        "en": "University entrance exam certificate, if required in your country",
+        "ar": "شهادة امتحان القبول الجامعي إن كانت مطلوبة في بلدك"
+       },
+       {
+        "en": "Universitaly pre-enrolment receipt (visa applicants)",
+        "ar": "إيصال التسجيل المسبق على Universitaly (لطالبي التأشيرة)"
+       },
+       {
+        "en": "B2 certificate in the language of the programme (Italian or English) for visa applicants",
+        "ar": "شهادة B2 بلغة البرنامج (الإيطالية أو الإنجليزية) لطالبي التأشيرة"
+       },
+       {
+        "en": "CIMEA certificates if requested, uploaded on DreamApply",
+        "ar": "شهادات CIMEA عند الطلب، تُرفع على DreamApply"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply on DreamApply (apply.unimib.it) by the deadline in each programme's call, then pre-enrol on Universitaly with the same documents",
+        "ar": "قدّم على DreamApply ‏(apply.unimib.it) قبل الموعد في إعلان كل برنامج، ثم سجّل مسبقًا على Universitaly بالمستندات نفسها"
+       },
+       {
+        "en": "From 2027/28, entry requirements depend on the country where you obtained your qualification",
+        "ar": "ابتداء من 2027/28 تعتمد شروط القبول على البلد الذي حصلت فيه على شهادتك"
+       },
+       {
+        "en": "Visa refusal ends your university career; pre-enrolment does not guarantee an embassy appointment",
+        "ar": "رفض التأشيرة ينهي مسارك الجامعي؛ والتسجيل المسبق لا يضمن موعدًا في السفارة"
+       },
+       {
+        "en": "Without an Italian certificate or exemption, take the CISIA ITA L-2 @CASA test (€30, minimum 48/72)",
+        "ar": "من دون شهادة إيطالية أو إعفاء، اجتز اختبار CISIA ITA L-2 @CASA ‏(30 يورو، الحد الأدنى 48/72)"
+       },
+       {
+        "en": "Medicine and Surgery has its own call",
+        "ar": "للطب والجراحة إعلان خاص"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://en.unimib.it/study/information-international-students/access-students-international-qualification"
+     },
+     {
+      "title": {
+       "en": "Master's degrees, international qualification",
+       "ar": "الماجستير، بشهادة دولية"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Applicants with a degree obtained abroad",
+       "ar": "المتقدمون بشهادة جامعية من الخارج"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "Bachelor's diploma, officially translated into Italian or English",
+        "ar": "شهادة البكالوريوس، مترجمة رسميًا إلى الإيطالية أو الإنجليزية"
+       },
+       {
+        "en": "Transcript of records, translated",
+        "ar": "كشف الدرجات، مترجم"
+       },
+       {
+        "en": "Universitaly pre-enrolment receipt (visa applicants)",
+        "ar": "إيصال التسجيل المسبق على Universitaly (لطالبي التأشيرة)"
+       },
+       {
+        "en": "B2 certificate in the language of the programme (Italian or English) for visa applicants",
+        "ar": "شهادة B2 بلغة البرنامج (الإيطالية أو الإنجليزية) لطالبي التأشيرة"
+       },
+       {
+        "en": "CIMEA certificates if requested, uploaded on DreamApply",
+        "ar": "شهادات CIMEA عند الطلب، تُرفع على DreamApply"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply on DreamApply (apply.unimib.it) by the deadline in each programme's call, then pre-enrol on Universitaly with the same documents",
+        "ar": "قدّم على DreamApply ‏(apply.unimib.it) قبل الموعد في إعلان كل برنامج، ثم سجّل مسبقًا على Universitaly بالمستندات نفسها"
+       },
+       {
+        "en": "From 2027/28, entry requirements depend on the country where you obtained your qualification",
+        "ar": "ابتداء من 2027/28 تعتمد شروط القبول على البلد الذي حصلت فيه على شهادتك"
+       },
+       {
+        "en": "Visa refusal ends your university career; pre-enrolment does not guarantee an embassy appointment",
+        "ar": "رفض التأشيرة ينهي مسارك الجامعي؛ والتسجيل المسبق لا يضمن موعدًا في السفارة"
+       },
+       {
+        "en": "Without an Italian certificate or exemption, take the CISIA ITA L-2 @CASA test (€30, minimum 48/72)",
+        "ar": "من دون شهادة إيطالية أو إعفاء، اجتز اختبار CISIA ITA L-2 @CASA ‏(30 يورو، الحد الأدنى 48/72)"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://en.unimib.it/study/information-international-students/pre-enrolment-language-proficiency-and-enrolment"
+     }
+    ]
+   }
+  },
+  "unina": {
+   "url": "https://www.international.unina.it/education/admission-regulation/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: pre-enrol on Universitaly for Federico II by 15 June 2026; visa applications by 30 November 2026. 2027/28 dates are not published yet.",
+     "ar": "2026/27: التسجيل المسبق لجامعة فيديريكو الثانية على Universitaly قبل 15 يونيو 2026؛ وطلبات التأشيرة قبل 30 نوفمبر 2026. لم تُنشر مواعيد 2027/28 بعد."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Pre-enrolment for non-EU students living abroad",
+       "ar": "التسجيل المسبق للطلاب من خارج الاتحاد الأوروبي المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants living abroad who need a visa",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج ويحتاجون تأشيرة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly (after this, restricted-access programmes only)",
+         "ar": "التسجيل المسبق على Universitaly (بعده للبرامج محدودة المقاعد فقط)"
+        },
+        "opens": null,
+        "closes": "2026-06-15"
+       },
+       {
+        "label": {
+         "en": "Visa application at the Italian embassy or consulate",
+         "ar": "طلب التأشيرة في السفارة أو القنصلية الإيطالية"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Universitaly pre-enrolment summary validated by Federico II",
+        "ar": "ملخص التسجيل المسبق على Universitaly بعد اعتماده من جامعة فيديريكو الثانية"
+       },
+       {
+        "en": "Language certificates (Italian B2 for Italian-taught programmes)",
+        "ar": "شهادات اللغة (الإيطالية B2 للبرامج بالإيطالية)"
+       },
+       {
+        "en": "Foreign qualification with translations, legalisation, Diploma Supplement or CIMEA certificates, or Declaration of Value",
+        "ar": "الشهادة الأجنبية مع الترجمات والتصديق أو ملحق الشهادة أو شهادات CIMEA أو إقرار القيمة"
+       },
+       {
+        "en": "Health insurance where applicable",
+        "ar": "تأمين صحي عند الاقتضاء"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Federico II does not issue admission letters for the visa",
+        "ar": "لا تصدر جامعة فيديريكو الثانية خطابات قبول لأجل التأشيرة"
+       },
+       {
+        "en": "Pre-enrolment is not admission: you must still pass the programme's entry checks or admission test",
+        "ar": "التسجيل المسبق ليس قبولًا: يجب اجتياز تحقق الشروط أو اختبار القبول للبرنامج"
+       },
+       {
+        "en": "Medicine, Dentistry, Veterinary Medicine and Architecture need the national admission test",
+        "ar": "الطب وطب الأسنان والطب البيطري والعمارة تتطلب اختبار القبول الوطني"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.international.unina.it/education/admission-regulation/"
+     }
+    ]
+   }
+  },
+  "unipd-calls": {
+   "url": "https://www.unipd.it/en/avvisi-ammissione-titoli-esteri",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Limited-access programmes publish their own call (places, timing, requirements, ranking). Includes Information Engineering, Economics, Governance and Decision-Making, Psychological Science, Medical Biotechnologies and several psychology master's.",
+     "ar": "البرامج محدودة القبول تنشر إعلانها الخاص (المقاعد والمواعيد والشروط والترتيب)، ومنها هندسة المعلومات والاقتصاد والحوكمة وعلوم النفس والتقنيات الحيوية الطبية وعدة برامج ماجستير في علم النفس."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Limited-access programmes with their own call",
+       "ar": "البرامج محدودة القبول ذات الإعلان الخاص"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Applicants with a foreign qualification",
+       "ar": "المتقدمون بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Bachelor's: Information Engineering, Economics, Governance and Decision-Making, Psychological Science, Techniques and Methods in Psychological Science, Biology of Human and Environmental Health, Animal Care, and Italian-taught programmes",
+        "ar": "البكالوريوس: هندسة المعلومات، الاقتصاد والحوكمة واتخاذ القرار، العلوم النفسية، تقنيات وأساليب العلوم النفسية، بيولوجيا صحة الإنسان والبيئة، رعاية الحيوان، وبرامج باللغة الإيطالية"
+       },
+       {
+        "en": "Master's: Medical Biotechnologies, Pharmaceutical Biotechnologies, Applied Child and Adolescent Psychology, Clinical, Social and Intercultural Psychology, Cognitive Neuroscience and Clinical Neuropsychology, Cognitive Science for Human-Centric Technologies, Social Sciences and Digital Data",
+        "ar": "الماجستير: التقنيات الحيوية الطبية، التقنيات الحيوية الصيدلانية، علم نفس الطفل والمراهق التطبيقي، علم النفس الإكلينيكي والاجتماعي والثقافي، علم الأعصاب المعرفي، العلوم المعرفية للتقنيات المتمحورة حول الإنسان، العلوم الاجتماعية والبيانات الرقمية"
+       },
+       {
+        "en": "Each call sets the places, application dates, requirements and selection criteria",
+        "ar": "يحدد كل إعلان المقاعد ومواعيد التقديم والشروط ومعايير الاختيار"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipd.it/en/avvisi-ammissione-titoli-esteri"
+     }
+    ]
+   }
+  },
+  "unipd-english": {
+   "url": "https://www.unipd.it/en/studiare-inglese-come-fare-domanda",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "English-taught degrees for 2027/28: unlimited-place programmes take applications in three rounds (Call Two runs 1 December 2026 – 1 March 2027); limited-place programmes for non-EU applicants abroad run 7 January – 7 March 2027.",
+     "ar": "البرامج الإنجليزية لعام 2027/28: البرامج غير المحدودة تقبل الطلبات على ثلاث جولات (الجولة الثانية 1 ديسمبر 2026 – 1 مارس 2027)؛ والبرامج المحدودة لغير الأوروبيين في الخارج من 7 يناير إلى 7 مارس 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "English-taught bachelor's and master's, unlimited places",
+       "ar": "البكالوريوس والماجستير بالإنجليزية، مقاعد غير محدودة"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "All international applicants (Call Three: EU citizens and non-EU residents in Italy only)",
+       "ar": "جميع المتقدمين الدوليين (الجولة الثالثة: لمواطني الاتحاد الأوروبي وغير الأوروبيين المقيمين في إيطاليا فقط)"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Call One",
+         "ar": "الجولة الأولى"
+        },
+        "opens": "2026-09-15",
+        "closes": "2026-11-15"
+       },
+       {
+        "label": {
+         "en": "Call Two",
+         "ar": "الجولة الثانية"
+        },
+        "opens": "2026-12-01",
+        "closes": "2027-03-01"
+       },
+       {
+        "label": {
+         "en": "Call Three",
+         "ar": "الجولة الثالثة"
+        },
+        "opens": "2027-04-01",
+        "closes": "2027-06-01"
+       }
+      ],
+      "documents": [
+       {
+        "en": "CV and motivation letter(s) in English",
+        "ar": "سيرة ذاتية وخطاب (خطابات) تحفيزي بالإنجليزية"
+       },
+       {
+        "en": "CEnT-S registration and results, if required",
+        "ar": "تسجيل ونتيجة اختبار CEnT-S عند الطلب"
+       },
+       {
+        "en": "Transcript of records",
+        "ar": "كشف الدرجات"
+       },
+       {
+        "en": "Upper secondary school certificate after at least 12 years of schooling (enrolment or provisional certificate accepted)",
+        "ar": "شهادة الثانوية بعد 12 سنة دراسة على الأقل (تقبل شهادة القيد أو الشهادة المؤقتة)"
+       },
+       {
+        "en": "University entrance exam certificate, if your country requires it",
+        "ar": "شهادة امتحان القبول الجامعي إذا كان بلدك يشترطها"
+       },
+       {
+        "en": "Passport",
+        "ar": "جواز السفر"
+       },
+       {
+        "en": "English or other language certificate, if required",
+        "ar": "شهادة اللغة الإنجليزية أو غيرها عند الطلب"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two degree programmes",
+        "ar": "التقديم على برنامجين كحد أقصى"
+       },
+       {
+        "en": "No Italian language certificate is needed for English-taught programmes",
+        "ar": "لا حاجة لشهادة اللغة الإيطالية للبرامج باللغة الإنجليزية"
+       },
+       {
+        "en": "CIMEA statements may be requested to verify your qualification",
+        "ar": "قد تُطلب بيانات CIMEA للتحقق من الشهادة"
+       }
+      ],
+      "fee": {
+       "en": "€60, non-refundable. If the programme requires CEnT-S, pay the €55 test fee to CISIA instead",
+       "ar": "60 يورو غير مستردة. إذا كان البرنامج يتطلب CEnT-S فادفع رسوم الاختبار 55 يورو لـ CISIA بدلًا منها"
+      },
+      "sourceUrl": "https://www.unipd.it/en/studiare-inglese-come-fare-domanda"
+     },
+     {
+      "title": {
+       "en": "English-taught programmes with limited places, non-EU applicants living abroad",
+       "ar": "البرامج الإنجليزية ذات المقاعد المحدودة، لغير الأوروبيين المقيمين في الخارج"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU citizens residing outside Italy",
+       "ar": "مواطنو الدول غير الأوروبية المقيمون خارج إيطاليا"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application",
+         "ar": "التقديم"
+        },
+        "opens": "2027-01-07",
+        "closes": "2027-03-07"
+       }
+      ],
+      "documents": [
+       {
+        "en": "CV and motivation letter(s) in English",
+        "ar": "سيرة ذاتية وخطاب (خطابات) تحفيزي بالإنجليزية"
+       },
+       {
+        "en": "CEnT-S registration and results, if required",
+        "ar": "تسجيل ونتيجة اختبار CEnT-S عند الطلب"
+       },
+       {
+        "en": "Transcript of records",
+        "ar": "كشف الدرجات"
+       },
+       {
+        "en": "Upper secondary school certificate after at least 12 years of schooling (enrolment or provisional certificate accepted)",
+        "ar": "شهادة الثانوية بعد 12 سنة دراسة على الأقل (تقبل شهادة القيد أو الشهادة المؤقتة)"
+       },
+       {
+        "en": "University entrance exam certificate, if your country requires it",
+        "ar": "شهادة امتحان القبول الجامعي إذا كان بلدك يشترطها"
+       },
+       {
+        "en": "Passport",
+        "ar": "جواز السفر"
+       },
+       {
+        "en": "English or other language certificate, if required",
+        "ar": "شهادة اللغة الإنجليزية أو غيرها عند الطلب"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two degree programmes",
+        "ar": "التقديم على برنامجين كحد أقصى"
+       },
+       {
+        "en": "No Italian language certificate is needed for English-taught programmes",
+        "ar": "لا حاجة لشهادة اللغة الإيطالية للبرامج باللغة الإنجليزية"
+       },
+       {
+        "en": "CIMEA statements may be requested to verify your qualification",
+        "ar": "قد تُطلب بيانات CIMEA للتحقق من الشهادة"
+       },
+       {
+        "en": "Places, selection criteria and ranking dates are in each programme's call for admission",
+        "ar": "عدد المقاعد ومعايير الاختيار ومواعيد الترتيب في إعلان كل برنامج"
+       }
+      ],
+      "fee": {
+       "en": "€60, non-refundable. If the programme requires CEnT-S, pay the €55 test fee to CISIA instead",
+       "ar": "60 يورو غير مستردة. إذا كان البرنامج يتطلب CEnT-S فادفع رسوم الاختبار 55 يورو لـ CISIA بدلًا منها"
+      },
+      "sourceUrl": "https://www.unipd.it/en/studiare-inglese-come-fare-domanda"
+     },
+     {
+      "title": {
+       "en": "English-taught programmes with limited places, EU and equivalent applicants",
+       "ar": "البرامج الإنجليزية ذات المقاعد المحدودة، للمتقدمين الأوروبيين ومن في حكمهم"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "EU citizens and non-EU citizens living in Italy",
+       "ar": "مواطنو الاتحاد الأوروبي وغير الأوروبيين المقيمون في إيطاليا"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application",
+         "ar": "التقديم"
+        },
+        "opens": "2027-03-15",
+        "closes": "2027-04-07"
+       }
+      ],
+      "documents": [
+       {
+        "en": "CV and motivation letter(s) in English",
+        "ar": "سيرة ذاتية وخطاب (خطابات) تحفيزي بالإنجليزية"
+       },
+       {
+        "en": "CEnT-S registration and results, if required",
+        "ar": "تسجيل ونتيجة اختبار CEnT-S عند الطلب"
+       },
+       {
+        "en": "Transcript of records",
+        "ar": "كشف الدرجات"
+       },
+       {
+        "en": "Upper secondary school certificate after at least 12 years of schooling (enrolment or provisional certificate accepted)",
+        "ar": "شهادة الثانوية بعد 12 سنة دراسة على الأقل (تقبل شهادة القيد أو الشهادة المؤقتة)"
+       },
+       {
+        "en": "University entrance exam certificate, if your country requires it",
+        "ar": "شهادة امتحان القبول الجامعي إذا كان بلدك يشترطها"
+       },
+       {
+        "en": "Passport",
+        "ar": "جواز السفر"
+       },
+       {
+        "en": "English or other language certificate, if required",
+        "ar": "شهادة اللغة الإنجليزية أو غيرها عند الطلب"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two degree programmes",
+        "ar": "التقديم على برنامجين كحد أقصى"
+       },
+       {
+        "en": "No Italian language certificate is needed for English-taught programmes",
+        "ar": "لا حاجة لشهادة اللغة الإيطالية للبرامج باللغة الإنجليزية"
+       },
+       {
+        "en": "CIMEA statements may be requested to verify your qualification",
+        "ar": "قد تُطلب بيانات CIMEA للتحقق من الشهادة"
+       }
+      ],
+      "fee": {
+       "en": "€60, non-refundable. If the programme requires CEnT-S, pay the €55 test fee to CISIA instead",
+       "ar": "60 يورو غير مستردة. إذا كان البرنامج يتطلب CEnT-S فادفع رسوم الاختبار 55 يورو لـ CISIA بدلًا منها"
+      },
+      "sourceUrl": "https://www.unipd.it/en/studiare-inglese-come-fare-domanda"
+     },
+     {
+      "title": {
+       "en": "Master's application documents",
+       "ar": "مستندات التقديم للماجستير"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": null,
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "CV and motivation letter(s) in English",
+        "ar": "سيرة ذاتية وخطاب (خطابات) تحفيزي بالإنجليزية"
+       },
+       {
+        "en": "Transcript of records",
+        "ar": "كشف الدرجات"
+       },
+       {
+        "en": "Bachelor's degree (enrolment or provisional certificate accepted)",
+        "ar": "شهادة البكالوريوس (تقبل شهادة القيد أو الشهادة المؤقتة)"
+       },
+       {
+        "en": "Passport",
+        "ar": "جواز السفر"
+       },
+       {
+        "en": "English or other language certificate, if required",
+        "ar": "شهادة اللغة الإنجليزية أو غيرها عند الطلب"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two degree programmes",
+        "ar": "التقديم على برنامجين كحد أقصى"
+       },
+       {
+        "en": "No Italian language certificate is needed for English-taught programmes",
+        "ar": "لا حاجة لشهادة اللغة الإيطالية للبرامج باللغة الإنجليزية"
+       },
+       {
+        "en": "CIMEA statements may be requested to verify your qualification",
+        "ar": "قد تُطلب بيانات CIMEA للتحقق من الشهادة"
+       }
+      ],
+      "fee": {
+       "en": "€60, non-refundable",
+       "ar": "60 يورو غير مستردة"
+      },
+      "sourceUrl": "https://www.unipd.it/en/studiare-inglese-come-fare-domanda"
+     },
+     {
+      "title": {
+       "en": "Medicine and Surgery (English)",
+       "ar": "الطب والجراحة (بالإنجليزية)"
+      },
+      "programme": null,
+      "level": "SINGLE_CYCLE",
+      "applicants": {
+       "en": "All applicants",
+       "ar": "جميع المتقدمين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "IMAT registration on Universitaly (around June–July 2027)",
+         "ar": "التسجيل في IMAT على Universitaly (حوالي يونيو–يوليو 2027)"
+        },
+        "opens": null,
+        "closes": null
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Pass the IMAT test with the minimum score and ranking",
+        "ar": "اجتياز اختبار IMAT بالحد الأدنى من الدرجات والترتيب"
+       },
+       {
+        "en": "Non-EU applicants living abroad also pre-enrol at the Italian embassy or consulate",
+        "ar": "يسجل غير الأوروبيين المقيمون في الخارج مسبقًا أيضًا في السفارة أو القنصلية الإيطالية"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipd.it/en/ammissioni-medicine-surgery"
+     }
+    ]
+   }
+  },
+  "unipd-excellence": {
+   "url": "https://www.unipd.it/en/padua-international-excellence-scholarship-programme",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: up to 76 scholarships of €8,000/year plus fee waiver for English-taught degrees. Details come with the calls published in November 2026; no separate application is needed.",
+     "ar": "2027/28: حتى 76 منحة بقيمة 8,000 يورو سنويًا مع إعفاء من الرسوم للبرامج بالإنجليزية. تصدر التفاصيل مع الإعلانات في نوفمبر 2026؛ ولا يلزم طلب منفصل."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Padua International Excellence Scholarship",
+       "ar": "منحة بادوفا الدولية للتميز"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-Italian applicants living abroad who apply to an English-taught bachelor's or master's at Padua",
+       "ar": "المتقدمون غير الإيطاليين المقيمون في الخارج الذين يتقدمون لبكالوريوس أو ماجستير بالإنجليزية في بادوفا"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Calls for applications published (November 2026); apply by the first call's deadline",
+         "ar": "نشر إعلانات التقديم (نوفمبر 2026)؛ قدّم قبل موعد الإعلان الأول"
+        },
+        "opens": "2026-11-01",
+        "closes": null
+       }
+      ],
+      "documents": [
+       {
+        "en": "No separate application: applying to the degree programme makes you eligible",
+        "ar": "لا يلزم طلب منفصل: التقديم على البرنامج يجعلك مؤهلًا"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Not an Italian citizen (dual citizenship allowed), not resident in Italy, with a foreign diploma or degree",
+        "ar": "غير حامل للجنسية الإيطالية (يُسمح بالمزدوجة)، وغير مقيم في إيطاليا، وبشهادة أجنبية"
+       },
+       {
+        "en": "Mainly awarded in the first call, on academic excellence",
+        "ar": "تُمنح أساسًا في الإعلان الأول حسب التميز الأكاديمي"
+       },
+       {
+        "en": "Must not hold other scholarships; at least 20 credits by 30 November of the following year or it is revoked",
+        "ar": "يجب ألا تحمل منحًا أخرى؛ و20 ساعة معتمدة على الأقل قبل 30 نوفمبر من السنة التالية وإلا تُسحب"
+       }
+      ],
+      "fee": {
+       "en": "€8,000 gross per year (two instalments) plus tuition exemption; up to 76 scholarships, 3 years for bachelor's, 2 for master's",
+       "ar": "8,000 يورو إجمالي سنويًا (قسطان) مع إعفاء من الرسوم؛ حتى 76 منحة، 3 سنوات للبكالوريوس وسنتان للماجستير"
+      },
+      "sourceUrl": "https://www.unipd.it/en/padua-international-excellence-scholarship-programme"
+     }
+    ]
+   }
+  },
+  "unipi-dsu": {
+   "url": "https://www.unipi.it/didattica/iscrizioni/immatricolazioni-e-iscrizioni/iscrizioni-per-studenti-internazionali/borsa-di-studio-del-dsu/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: DSU Toscana scholarship applications for Pisa students closed on 7 September 2026. Covers fees, housing, meals and a cash amount; apply again each year.",
+     "ar": "2026/27: أُغلق التقديم لمنحة DSU توسكانا لطلاب بيزا في 7 سبتمبر 2026. تغطي الرسوم والسكن والوجبات ومبلغًا نقديًا؛ ويجب التقديم كل سنة."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "DSU Toscana scholarship for Pisa students",
+       "ar": "منحة DSU توسكانا لطلاب بيزا"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Students of any nationality enrolling or enrolled at the University of Pisa",
+       "ar": "الطلاب من أي جنسية المسجلون أو الراغبون في التسجيل في جامعة بيزا"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Online application on Sportello Studente (until 13:00)",
+         "ar": "التقديم الإلكتروني على Sportello Studente (حتى الساعة 13:00)"
+        },
+        "opens": null,
+        "closes": "2026-09-07"
+       },
+       {
+        "label": {
+         "en": "Final ranking (usually by end of November)",
+         "ar": "الترتيب النهائي (عادة بنهاية نوفمبر)"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Non-EU: family composition, family income and family and personal assets (Appendix B), translated into Italian and legalised by the Italian embassy",
+        "ar": "من خارج الاتحاد الأوروبي: تكوين الأسرة ودخلها وممتلكاتها والممتلكات الشخصية (الملحق B)، مترجمة إلى الإيطالية ومصدقة من السفارة الإيطالية"
+       },
+       {
+        "en": "Students from particularly poor countries (Appendix C): certificate that the family is not well-off, from the Italian embassy or your country's embassy in Italy, legalised by the Prefecture",
+        "ar": "طلاب الدول الأشد فقرًا (الملحق C): شهادة بأن الأسرة غير ميسورة من السفارة الإيطالية أو سفارة بلدك في إيطاليا، مصدقة من المحافظة"
+       },
+       {
+        "en": "Documents for a family abroad are sent by registered mail with return receipt by the deadline",
+        "ar": "تُرسل مستندات الأسرة المقيمة في الخارج بالبريد المسجل مع إشعار الاستلام قبل الموعد"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Not available if you already hold a degree at the same level",
+        "ar": "غير متاحة إذا كنت تحمل شهادة بالمستوى نفسه"
+       },
+       {
+        "en": "Annual: apply again every year; renewal needs income and merit requirements",
+        "ar": "سنوية: قدّم كل سنة؛ ويتطلب التجديد شروط الدخل والجدارة"
+       }
+      ],
+      "fee": {
+       "en": "Tuition exemption, free housing or rent contribution for out-of-town students, free meals, plus a cash amount",
+       "ar": "إعفاء من الرسوم، سكن مجاني أو دعم إيجار للقادمين من خارج المدينة، وجبات مجانية، ومبلغ نقدي"
+      },
+      "sourceUrl": "https://www.unipi.it/didattica/iscrizioni/immatricolazioni-e-iscrizioni/iscrizioni-per-studenti-internazionali/borsa-di-studio-del-dsu/"
+     }
+    ]
+   }
+  },
+  "unipi-english-masters": {
+   "url": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/masters-degree-held-in-english/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28 English-taught master's: applications open 9–12 November 2026; most non-EU deadlines are 1 February 2027, some 30 April 2027. Space Engineering, Bionics Engineering and Materials and Nanotechnology use their own procedures.",
+     "ar": "ماجستير بالإنجليزية 2027/28: يبدأ التقديم 9–12 نوفمبر 2026؛ معظم المواعيد لغير الأوروبيين 1 فبراير 2027 وبعضها 30 أبريل 2027. لبرامج هندسة الفضاء والهندسة البيونية والمواد والنانو إجراءات خاصة."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "English-taught master's, 1 February deadline",
+       "ar": "ماجستير بالإنجليزية، موعد 1 فبراير"
+      },
+      "programme": "AI and Data Engineering, Communications Engineering, Computer Engineering, Cybersecurity, Data Science and Business Informatics, Computer Science, Informatics for Digital Health, Nuclear Engineering",
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU applicants with a foreign degree",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application on the Unipi portal (non-EU)",
+         "ar": "التقديم على بوابة جامعة بيزا (من خارج الاتحاد الأوروبي)"
+        },
+        "opens": "2026-11-09",
+        "closes": "2027-02-01"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Valid passport and passport photo",
+        "ar": "جواز سفر ساري المفعول وصورة شخصية"
+       },
+       {
+        "en": "Bachelor's diploma (or certificate of expected graduation) and transcript of records",
+        "ar": "شهادة البكالوريوس (أو إفادة التخرج المتوقع) وكشف الدرجات"
+       },
+       {
+        "en": "Admission letter from the Pisa master's programme (needed for Universitaly)",
+        "ar": "خطاب القبول من برنامج الماجستير في بيزا (مطلوب لـ Universitaly)"
+       },
+       {
+        "en": "English B2 certificate covering all four skills",
+        "ar": "شهادة إنجليزية B2 تغطي المهارات الأربع"
+       },
+       {
+        "en": "Declaration of Value or CIMEA Statement of Comparability (at enrolment)",
+        "ar": "إقرار القيمة أو بيان المقارنة من CIMEA (عند التسجيل)"
+       },
+       {
+        "en": "Italian tax code and proof of residence permit application (at enrolment)",
+        "ar": "الرمز الضريبي الإيطالي وإثبات طلب تصريح الإقامة (عند التسجيل)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Requirements differ by programme: read each programme's call for applications",
+        "ar": "تختلف الشروط حسب البرنامج: اقرأ إعلان كل برنامج"
+       },
+       {
+        "en": "Pre-enrol on Universitaly only after receiving the admission letter, then apply for a Type D study visa",
+        "ar": "سجّل مسبقًا على Universitaly فقط بعد استلام خطاب القبول، ثم قدّم على تأشيرة دراسة من النوع D"
+       },
+       {
+        "en": "Enrolment is completed in person after arriving in Pisa",
+        "ar": "يُستكمل التسجيل حضوريًا بعد الوصول إلى بيزا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/masters-degree-held-in-english/"
+     },
+     {
+      "title": {
+       "en": "English-taught master's, 30 April deadline",
+       "ar": "ماجستير بالإنجليزية، موعد 30 أبريل"
+      },
+      "programme": "Digital Intelligence and Change Management, Economics, Engineering of Paper and Cardboard",
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU applicants with a foreign degree",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application on the Unipi portal (non-EU)",
+         "ar": "التقديم على بوابة جامعة بيزا (من خارج الاتحاد الأوروبي)"
+        },
+        "opens": "2026-11-09",
+        "closes": "2027-04-30"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Valid passport and passport photo",
+        "ar": "جواز سفر ساري المفعول وصورة شخصية"
+       },
+       {
+        "en": "Bachelor's diploma (or certificate of expected graduation) and transcript of records",
+        "ar": "شهادة البكالوريوس (أو إفادة التخرج المتوقع) وكشف الدرجات"
+       },
+       {
+        "en": "Admission letter from the Pisa master's programme (needed for Universitaly)",
+        "ar": "خطاب القبول من برنامج الماجستير في بيزا (مطلوب لـ Universitaly)"
+       },
+       {
+        "en": "English B2 certificate covering all four skills",
+        "ar": "شهادة إنجليزية B2 تغطي المهارات الأربع"
+       },
+       {
+        "en": "Declaration of Value or CIMEA Statement of Comparability (at enrolment)",
+        "ar": "إقرار القيمة أو بيان المقارنة من CIMEA (عند التسجيل)"
+       },
+       {
+        "en": "Italian tax code and proof of residence permit application (at enrolment)",
+        "ar": "الرمز الضريبي الإيطالي وإثبات طلب تصريح الإقامة (عند التسجيل)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Requirements differ by programme: read each programme's call for applications",
+        "ar": "تختلف الشروط حسب البرنامج: اقرأ إعلان كل برنامج"
+       },
+       {
+        "en": "Pre-enrol on Universitaly only after receiving the admission letter, then apply for a Type D study visa",
+        "ar": "سجّل مسبقًا على Universitaly فقط بعد استلام خطاب القبول، ثم قدّم على تأشيرة دراسة من النوع D"
+       },
+       {
+        "en": "Enrolment is completed in person after arriving in Pisa",
+        "ar": "يُستكمل التسجيل حضوريًا بعد الوصول إلى بيزا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/masters-degree-held-in-english/"
+     },
+     {
+      "title": {
+       "en": "Applied and Exploration Geophysics",
+       "ar": "الجيوفيزياء التطبيقية والاستكشافية"
+      },
+      "programme": "Applied and Exploration Geophysics",
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU applicants with a foreign degree",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application on the Unipi portal (non-EU)",
+         "ar": "التقديم على بوابة جامعة بيزا (من خارج الاتحاد الأوروبي)"
+        },
+        "opens": "2026-11-09",
+        "closes": "2027-09-05"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Valid passport and passport photo",
+        "ar": "جواز سفر ساري المفعول وصورة شخصية"
+       },
+       {
+        "en": "Bachelor's diploma (or certificate of expected graduation) and transcript of records",
+        "ar": "شهادة البكالوريوس (أو إفادة التخرج المتوقع) وكشف الدرجات"
+       },
+       {
+        "en": "Admission letter from the Pisa master's programme (needed for Universitaly)",
+        "ar": "خطاب القبول من برنامج الماجستير في بيزا (مطلوب لـ Universitaly)"
+       },
+       {
+        "en": "English B2 certificate covering all four skills",
+        "ar": "شهادة إنجليزية B2 تغطي المهارات الأربع"
+       },
+       {
+        "en": "Declaration of Value or CIMEA Statement of Comparability (at enrolment)",
+        "ar": "إقرار القيمة أو بيان المقارنة من CIMEA (عند التسجيل)"
+       },
+       {
+        "en": "Italian tax code and proof of residence permit application (at enrolment)",
+        "ar": "الرمز الضريبي الإيطالي وإثبات طلب تصريح الإقامة (عند التسجيل)"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Requirements differ by programme: read each programme's call for applications",
+        "ar": "تختلف الشروط حسب البرنامج: اقرأ إعلان كل برنامج"
+       },
+       {
+        "en": "Pre-enrol on Universitaly only after receiving the admission letter, then apply for a Type D study visa",
+        "ar": "سجّل مسبقًا على Universitaly فقط بعد استلام خطاب القبول، ثم قدّم على تأشيرة دراسة من النوع D"
+       },
+       {
+        "en": "Enrolment is completed in person after arriving in Pisa",
+        "ar": "يُستكمل التسجيل حضوريًا بعد الوصول إلى بيزا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/masters-degree-held-in-english/"
+     }
+    ]
+   }
+  },
+  "unipi-preenrolment": {
+   "url": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/pre-registration-on-universitaly/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27: non-EU visa applicants pre-enrol on Universitaly by 30 September 2026; visas must be issued by 30 November 2026.",
+     "ar": "2026/27: يسجل طالبو التأشيرة من خارج الاتحاد الأوروبي مسبقًا على Universitaly قبل 30 سبتمبر 2026؛ ويجب إصدار التأشيرة قبل 30 نوفمبر 2026."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Pre-enrolment on Universitaly for non-EU students needing a visa",
+       "ar": "التسجيل المسبق على Universitaly للطلاب من خارج الاتحاد الأوروبي الذين يحتاجون تأشيرة"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants living abroad who need a study visa",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج والذين يحتاجون تأشيرة دراسة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly (earlier for limited-enrolment programmes, see their calls)",
+         "ar": "التسجيل المسبق على Universitaly (أبكر للبرامج محدودة المقاعد، راجع إعلاناتها)"
+        },
+        "opens": null,
+        "closes": "2026-09-30"
+       },
+       {
+        "label": {
+         "en": "Study visa must be issued by",
+         "ar": "يجب إصدار تأشيرة الدراسة قبل"
+        },
+        "opens": null,
+        "closes": "2026-11-30"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "4,500 places in total for non-EU visa applicants, with a maximum per programme",
+        "ar": "4,500 مقعد إجمالًا لطالبي التأشيرة من خارج الاتحاد الأوروبي، مع حد أقصى لكل برنامج"
+       },
+       {
+        "en": "You can only enrol in the university and programme chosen on Universitaly",
+        "ar": "لا يمكنك التسجيل إلا في الجامعة والبرنامج المختارين على Universitaly"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unipi.it/en/education/registration/enrolment-and-registration/enrolment-for-international-students/pre-registration-on-universitaly/"
+     }
+    ]
+   }
+  },
+  "unipv": {
+   "url": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/after-admission/non-eu-prospective-students",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: three application windows (12–18 November 2026, 12–20 January 2027, 12–22 March 2027). Pre-enrolment and visa by 24 May 2027, or 31 August 2027 for restricted-access programmes.",
+     "ar": "2027/28: ثلاث نوافذ للتقديم (12–18 نوفمبر 2026، و12–20 يناير 2027، و12–22 مارس 2027). التسجيل المسبق والتأشيرة قبل 24 مايو 2027، أو 31 أغسطس 2027 للبرامج محدودة المقاعد."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Unrestricted-access programmes, non-EU applicants abroad",
+       "ar": "البرامج ذات القبول المفتوح، للمتقدمين من خارج الاتحاد الأوروبي في الخارج"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants living abroad",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application window 1",
+         "ar": "نافذة التقديم 1"
+        },
+        "opens": "2026-11-12",
+        "closes": "2026-11-18"
+       },
+       {
+        "label": {
+         "en": "Application window 2",
+         "ar": "نافذة التقديم 2"
+        },
+        "opens": "2027-01-12",
+        "closes": "2027-01-20"
+       },
+       {
+        "label": {
+         "en": "Application window 3",
+         "ar": "نافذة التقديم 3"
+        },
+        "opens": "2027-03-12",
+        "closes": "2027-03-22"
+       },
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly and visa application",
+         "ar": "التسجيل المسبق على Universitaly وطلب التأشيرة"
+        },
+        "opens": null,
+        "closes": "2027-05-24"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Passport and photo",
+        "ar": "جواز السفر وصورة شخصية"
+       },
+       {
+        "en": "Secondary school diploma (bachelor's) or bachelor's degree (master's) in English, Spanish or French, or officially translated into Italian",
+        "ar": "شهادة الثانوية (للبكالوريوس) أو شهادة البكالوريوس (للماجستير) بالإنجليزية أو الإسبانية أو الفرنسية، أو مترجمة رسميًا إلى الإيطالية"
+       },
+       {
+        "en": "Admission letter or conditional offer from Pavia",
+        "ar": "خطاب القبول أو العرض المشروط من جامعة بافيا"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Italian-taught programmes: pass the CISIA online Italian test (≥ 54/72, €35) by 30 September 2027 unless exempt",
+        "ar": "البرامج بالإيطالية: اجتياز اختبار CISIA الإلكتروني للإيطالية (≥ 54/72، 35 يورو) قبل 30 سبتمبر 2027 ما لم تكن معفيًا"
+       },
+       {
+        "en": "English requirements are set by each programme",
+        "ar": "يحدد كل برنامج شروط اللغة الإنجليزية"
+       },
+       {
+        "en": "Unrestricted bachelor's: non-selective TOLC or department test (failing adds first-year catch-up credits)",
+        "ar": "البكالوريوس المفتوح: اختبار TOLC غير انتقائي أو اختبار القسم (الرسوب يضيف متطلبات استدراكية في السنة الأولى)"
+       },
+       {
+        "en": "Send your visa to admission@unipv.it to confirm enrolment",
+        "ar": "أرسل تأشيرتك إلى admission@unipv.it لتأكيد التسجيل"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/after-admission/non-eu-prospective-students"
+     },
+     {
+      "title": {
+       "en": "Restricted-access programmes, non-EU applicants abroad",
+       "ar": "البرامج محدودة المقاعد، للمتقدمين من خارج الاتحاد الأوروبي في الخارج"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants living abroad",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي المقيمون في الخارج"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Pre-enrolment on Universitaly and visa application",
+         "ar": "التسجيل المسبق على Universitaly وطلب التأشيرة"
+        },
+        "opens": null,
+        "closes": "2027-08-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Passport and photo",
+        "ar": "جواز السفر وصورة شخصية"
+       },
+       {
+        "en": "Secondary school diploma (bachelor's) or bachelor's degree (master's) in English, Spanish or French, or officially translated into Italian",
+        "ar": "شهادة الثانوية (للبكالوريوس) أو شهادة البكالوريوس (للماجستير) بالإنجليزية أو الإسبانية أو الفرنسية، أو مترجمة رسميًا إلى الإيطالية"
+       },
+       {
+        "en": "Admission letter or conditional offer from Pavia",
+        "ar": "خطاب القبول أو العرض المشروط من جامعة بافيا"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Italian-taught programmes: pass the CISIA online Italian test (≥ 54/72, €35) by 30 September 2027 unless exempt",
+        "ar": "البرامج بالإيطالية: اجتياز اختبار CISIA الإلكتروني للإيطالية (≥ 54/72، 35 يورو) قبل 30 سبتمبر 2027 ما لم تكن معفيًا"
+       },
+       {
+        "en": "English requirements are set by each programme",
+        "ar": "يحدد كل برنامج شروط اللغة الإنجليزية"
+       },
+       {
+        "en": "Selective admission test",
+        "ar": "اختبار قبول انتقائي"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/after-admission/non-eu-prospective-students"
+     }
+    ]
+   }
+  },
+  "unisi": {
+   "url": "https://admission.unisi.it/?p=3003",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2026/27 admissions are closed. 2027/28 applications open in November 2026; the calendar is not finalised. Last year non-EU visa applicants had until 6 May.",
+     "ar": "أُغلق القبول لعام 2026/27. يُفتح التقديم لعام 2027/28 في نوفمبر 2026 والتقويم غير نهائي. في العام الماضي كان آخر موعد لطالبي التأشيرة 6 مايو."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's, single-cycle and master's degrees, 2027/28 intake",
+       "ar": "البكالوريوس والدرجات أحادية الدورة والماجستير، دفعة 2027/28"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "All international applicants",
+       "ar": "جميع المتقدمين الدوليين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Applications open (November 2026; calendar not finalised)",
+         "ar": "فتح التقديم (نوفمبر 2026؛ التقويم غير نهائي)"
+        },
+        "opens": "2026-11-01",
+        "closes": null
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Apply on apply.unisi.it; an Admission Letter is needed before pre-enrolling on Universitaly for the visa",
+        "ar": "التقديم على apply.unisi.it؛ يلزم خطاب القبول قبل التسجيل المسبق على Universitaly للتأشيرة"
+       },
+       {
+        "en": "Applications outside your category's period are rejected and fees are not refunded",
+        "ar": "تُرفض الطلبات خارج فترة فئتك ولا تُسترد الرسوم"
+       },
+       {
+        "en": "Non-EU visa applicants can only apply in the winter intake",
+        "ar": "يمكن لطالبي التأشيرة من خارج الاتحاد الأوروبي التقديم في الدورة الشتوية فقط"
+       },
+       {
+        "en": "Siena does not work with agents promising guaranteed admission",
+        "ar": "لا تتعامل جامعة سيينا مع وكلاء يعدون بقبول مضمون"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://admission.unisi.it/?p=3003"
+     },
+     {
+      "title": {
+       "en": "Bachelor's, single-cycle and master's degrees, last cycle (for reference)",
+       "ar": "البكالوريوس والدرجات أحادية الدورة والماجستير، الدورة الماضية (للاطلاع)"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Non-EU applicants needing a visa",
+       "ar": "المتقدمون من خارج الاتحاد الأوروبي الذين يحتاجون تأشيرة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Winter intake, non-EU visa applicants",
+         "ar": "الدورة الشتوية، لطالبي التأشيرة"
+        },
+        "opens": null,
+        "closes": "2026-05-06"
+       },
+       {
+        "label": {
+         "en": "Summer intake (EU and non-EU without a visa only)",
+         "ar": "الدورة الصيفية (للأوروبيين وغير الأوروبيين بلا تأشيرة فقط)"
+        },
+        "opens": "2026-05-07",
+        "closes": "2026-09-30"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Apply on apply.unisi.it; an Admission Letter is needed before pre-enrolling on Universitaly for the visa",
+        "ar": "التقديم على apply.unisi.it؛ يلزم خطاب القبول قبل التسجيل المسبق على Universitaly للتأشيرة"
+       },
+       {
+        "en": "Applications outside your category's period are rejected and fees are not refunded",
+        "ar": "تُرفض الطلبات خارج فترة فئتك ولا تُسترد الرسوم"
+       },
+       {
+        "en": "Non-EU visa applicants can only apply in the winter intake",
+        "ar": "يمكن لطالبي التأشيرة من خارج الاتحاد الأوروبي التقديم في الدورة الشتوية فقط"
+       },
+       {
+        "en": "Siena does not work with agents promising guaranteed admission",
+        "ar": "لا تتعامل جامعة سيينا مع وكلاء يعدون بقبول مضمون"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://admission.unisi.it/?p=3003"
+     }
+    ]
+   }
+  },
+  "unito": {
+   "url": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28: master's applications run 25 November 2026 – 29 January 2027; free-admission bachelor's 19 February – 15 April 2027. Visa applicants pre-enrol on Universitaly by 15 July 2027.",
+     "ar": "2027/28: التقديم للماجستير من 25 نوفمبر 2026 إلى 29 يناير 2027؛ والبكالوريوس المفتوح من 19 فبراير إلى 15 أبريل 2027. يسجل طالبو التأشيرة مسبقًا على Universitaly قبل 15 يوليو 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Master's (postgraduate) degrees, all applicants",
+       "ar": "الماجستير، جميع المتقدمين"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "All applicants with a foreign qualification",
+       "ar": "جميع المتقدمين بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application on Apply@UniTo",
+         "ar": "التقديم على Apply@UniTo"
+        },
+        "opens": "2026-11-25",
+        "closes": "2027-01-29"
+       },
+       {
+        "label": {
+         "en": "Universitaly pre-enrolment (visa applicants)",
+         "ar": "التسجيل المسبق على Universitaly (طالبو التأشيرة)"
+        },
+        "opens": null,
+        "closes": "2027-07-15"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Foreign qualification and transcripts as listed in the required documents page",
+        "ar": "الشهادة الأجنبية وكشوف الدرجات حسب صفحة المستندات المطلوبة"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Each programme has a quota for non-EU visa applicants; from 2027/28 only four times the quota in applications are accepted, first come first served",
+        "ar": "لكل برنامج حصة لطالبي التأشيرة من غير الأوروبيين؛ ابتداء من 2027/28 تُقبل طلبات بحد أقصى أربعة أضعاف الحصة بأسبقية التقديم"
+       },
+       {
+        "en": "Universitaly pre-enrolment for one programme only",
+        "ar": "التسجيل المسبق على Universitaly لبرنامج واحد فقط"
+       },
+       {
+        "en": "Fewer than 12 years of schooling: Foundation Programme available",
+        "ar": "أقل من 12 سنة دراسة: يتوفر برنامج تأسيسي"
+       }
+      ],
+      "fee": {
+       "en": "€70 per application on Apply@UniTo, up to two programmes",
+       "ar": "70 يورو لكل طلب على Apply@UniTo، حتى برنامجين"
+      },
+      "sourceUrl": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students"
+     },
+     {
+      "title": {
+       "en": "Bachelor's and single-cycle degrees with free admission",
+       "ar": "البكالوريوس والدرجات أحادية الدورة ذات القبول المفتوح"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "All applicants with a foreign qualification",
+       "ar": "جميع المتقدمين بشهادة أجنبية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Application on Apply@UniTo",
+         "ar": "التقديم على Apply@UniTo"
+        },
+        "opens": "2027-02-19",
+        "closes": "2027-04-15"
+       },
+       {
+        "label": {
+         "en": "Universitaly pre-enrolment (visa applicants)",
+         "ar": "التسجيل المسبق على Universitaly (طالبو التأشيرة)"
+        },
+        "opens": null,
+        "closes": "2027-07-15"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Foreign qualification and transcripts as listed in the required documents page",
+        "ar": "الشهادة الأجنبية وكشوف الدرجات حسب صفحة المستندات المطلوبة"
+       },
+       {
+        "en": "TOLC result showing your Italian tax code (for free-admission bachelor's and single-cycle programmes)",
+        "ar": "نتيجة اختبار TOLC مع الرمز الضريبي الإيطالي (لبرامج البكالوريوس والدرجات أحادية الدورة ذات القبول المفتوح)"
+       },
+       {
+        "en": "Italian B2 certificate (CLIQ: CELI 3, CILS DUE, CERT.IT, PLIDA, or CISIA ITA-L2 ≥ 50/72) for Italian-taught programmes, obtained from 2024",
+        "ar": "شهادة إيطالية B2 ‏(CLIQ: CELI 3 أو CILS DUE أو CERT.IT أو PLIDA أو CISIA ITA-L2 ≥ 50/72) للبرامج بالإيطالية، صادرة من 2024"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Each programme has a quota for non-EU visa applicants; from 2027/28 only four times the quota in applications are accepted, first come first served",
+        "ar": "لكل برنامج حصة لطالبي التأشيرة من غير الأوروبيين؛ ابتداء من 2027/28 تُقبل طلبات بحد أقصى أربعة أضعاف الحصة بأسبقية التقديم"
+       },
+       {
+        "en": "Universitaly pre-enrolment for one programme only",
+        "ar": "التسجيل المسبق على Universitaly لبرنامج واحد فقط"
+       },
+       {
+        "en": "Fewer than 12 years of schooling: Foundation Programme available",
+        "ar": "أقل من 12 سنة دراسة: يتوفر برنامج تأسيسي"
+       },
+       {
+        "en": "Sit the CISIA TOLC test",
+        "ar": "اجتياز اختبار TOLC من CISIA"
+       }
+      ],
+      "fee": {
+       "en": "€70 per application on Apply@UniTo, up to two programmes",
+       "ar": "70 يورو لكل طلب على Apply@UniTo، حتى برنامجين"
+      },
+      "sourceUrl": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students"
+     },
+     {
+      "title": {
+       "en": "Bachelor's with restricted places (e.g. Business and Management, Economics and Finance with Data Science)",
+       "ar": "البكالوريوس محدود المقاعد (مثل إدارة الأعمال، الاقتصاد والمالية مع علم البيانات)"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "All applicants",
+       "ar": "جميع المتقدمين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Universitaly pre-enrolment (visa applicants)",
+         "ar": "التسجيل المسبق على Universitaly (طالبو التأشيرة)"
+        },
+        "opens": null,
+        "closes": "2027-07-15"
+       }
+      ],
+      "documents": [],
+      "conditions": [
+       {
+        "en": "Sit the programme's entrance test first; documents are assessed after the ranking list",
+        "ar": "اجتياز اختبار القبول للبرنامج أولًا؛ تُقيَّم المستندات بعد صدور الترتيب"
+       }
+      ],
+      "fee": {
+       "en": "€70 per application on Apply@UniTo, up to two programmes",
+       "ar": "70 يورو لكل طلب على Apply@UniTo، حتى برنامجين"
+      },
+      "sourceUrl": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students"
+     }
+    ]
+   }
+  },
+  "unive": {
+   "url": "https://www.unive.it/pag/40976/",
+   "checkedAt": "2026-11-30",
+   "changedAt": "2026-11-30",
+   "data": {
+    "academicYear": "2026/27",
+    "summary": {
+     "en": "2026/27 enrolment for visa students: from mid-July 2026, final deadline 18 December 2026. 2027/28 dates are not published yet.",
+     "ar": "تسجيل طلاب التأشيرة 2026/27: من منتصف يوليو 2026 وآخر موعد 18 ديسمبر 2026. لم تُنشر مواعيد 2027/28 بعد."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's enrolment, non-EU students needing a visa",
+       "ar": "التسجيل في البكالوريوس، للطلاب من خارج الاتحاد الأوروبي الذين يحتاجون تأشيرة"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "Non-EU degree-seeking students who need a visa",
+       "ar": "الطلاب من خارج الاتحاد الأوروبي الساعون لدرجة ويحتاجون تأشيرة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Enrolment opens (usually mid-July)",
+         "ar": "بدء التسجيل (عادة منتصف يوليو)"
+        },
+        "opens": "2026-07-15",
+        "closes": null
+       },
+       {
+        "label": {
+         "en": "Final enrolment and first instalment for visa students",
+         "ar": "آخر موعد للتسجيل ودفع القسط الأول لطلاب التأشيرة"
+        },
+        "opens": null,
+        "closes": "2026-12-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Italian study visa",
+        "ar": "تأشيرة الدراسة الإيطالية"
+       },
+       {
+        "en": "Secondary school diploma and transcript, in the original and translated into Italian or English if needed",
+        "ar": "شهادة الثانوية وكشف الدرجات بالأصل ومترجمة إلى الإيطالية أو الإنجليزية عند الحاجة"
+       },
+       {
+        "en": "CIMEA Statement of Comparability, or Declaration of Value, or ARDI Statement of Correspondence with CIMEA Statement of Verification",
+        "ar": "بيان المقارنة من CIMEA، أو إقرار القيمة، أو بيان التوافق من ARDI مع بيان التحقق من CIMEA"
+       },
+       {
+        "en": "English and/or Italian language certificate at the level set by the programme",
+        "ar": "شهادة اللغة الإنجليزية و/أو الإيطالية بالمستوى الذي يحدده البرنامج"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply on apply.unive.it, pass the pre-evaluation, then pre-enrol on Universitaly with the eligibility letter",
+        "ar": "قدّم على apply.unive.it واجتز التقييم المبدئي، ثم سجّل مسبقًا على Universitaly بخطاب الأهلية"
+       },
+       {
+        "en": "Choose on Universitaly the same programme you were accepted to",
+        "ar": "اختر على Universitaly البرنامج نفسه الذي قُبلت فيه"
+       },
+       {
+        "en": "Pay the first fee instalment only after getting the visa; missing documents make enrolment impossible",
+        "ar": "ادفع القسط الأول بعد الحصول على التأشيرة فقط؛ نقص أي مستند يجعل التسجيل مستحيلًا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unive.it/pag/40976/"
+     },
+     {
+      "title": {
+       "en": "Master's enrolment, non-EU students needing a visa",
+       "ar": "التسجيل في الماجستير، للطلاب من خارج الاتحاد الأوروبي الذين يحتاجون تأشيرة"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "Non-EU degree-seeking students who need a visa",
+       "ar": "الطلاب من خارج الاتحاد الأوروبي الساعون لدرجة ويحتاجون تأشيرة"
+      },
+      "academicYear": "2026/27",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Enrolment opens (usually mid-July)",
+         "ar": "بدء التسجيل (عادة منتصف يوليو)"
+        },
+        "opens": "2026-07-15",
+        "closes": null
+       },
+       {
+        "label": {
+         "en": "Final enrolment and first instalment for visa students",
+         "ar": "آخر موعد للتسجيل ودفع القسط الأول لطلاب التأشيرة"
+        },
+        "opens": null,
+        "closes": "2026-12-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Italian study visa",
+        "ar": "تأشيرة الدراسة الإيطالية"
+       },
+       {
+        "en": "Bachelor's diploma and transcript, in the original and translated into Italian or English if needed",
+        "ar": "شهادة البكالوريوس وكشف الدرجات بالأصل ومترجمة إلى الإيطالية أو الإنجليزية عند الحاجة"
+       },
+       {
+        "en": "Or, instead of the equivalence documents, an EHEA Diploma Supplement",
+        "ar": "أو بدلًا من مستندات المعادلة، ملحق شهادة من دول منطقة التعليم العالي الأوروبية"
+       },
+       {
+        "en": "CIMEA Statement of Comparability, or Declaration of Value, or ARDI Statement of Correspondence with CIMEA Statement of Verification",
+        "ar": "بيان المقارنة من CIMEA، أو إقرار القيمة، أو بيان التوافق من ARDI مع بيان التحقق من CIMEA"
+       },
+       {
+        "en": "English and/or Italian language certificate at the level set by the programme",
+        "ar": "شهادة اللغة الإنجليزية و/أو الإيطالية بالمستوى الذي يحدده البرنامج"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply on apply.unive.it, pass the pre-evaluation, then pre-enrol on Universitaly with the eligibility letter",
+        "ar": "قدّم على apply.unive.it واجتز التقييم المبدئي، ثم سجّل مسبقًا على Universitaly بخطاب الأهلية"
+       },
+       {
+        "en": "Choose on Universitaly the same programme you were accepted to",
+        "ar": "اختر على Universitaly البرنامج نفسه الذي قُبلت فيه"
+       },
+       {
+        "en": "Pay the first fee instalment only after getting the visa; missing documents make enrolment impossible",
+        "ar": "ادفع القسط الأول بعد الحصول على التأشيرة فقط؛ نقص أي مستند يجعل التسجيل مستحيلًا"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.unive.it/pag/40976/"
+     }
+    ]
+   }
+  }
+ }
+}
