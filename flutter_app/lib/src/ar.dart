@@ -54,6 +54,7 @@ const arabic = <String, String>{
   'Add the first advisor so students can be assigned to them.': 'أضف أول مستشار حتى يمكن إسناد الطلاب إليه.',
   'Adding…': 'جارٍ الإضافة…',
   'Admission': 'القبول',
+  'Admission calls and deadlines': 'إعلانات القبول والمواعيد',
   'Admission of foreign students': 'قبول الطلاب الأجانب',
   'Admission test': 'اختبار قبول',
   'Admissions': 'القبول',
