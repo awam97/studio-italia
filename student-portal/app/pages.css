@@ -871,3 +871,8 @@
 .profile-photo-controls { inset-inline-start: 0; position: absolute; top: 80px; width: 220px; }
 @media (max-width: 620px) { .form-grid-spacer { display: none; } }
 
+.official-sources-table td small { display: block; font-size: 12px; }
+.official-sources-table td a { display: inline; text-decoration: none; }
+.official-sources-table td small.muted-line { line-height: 1.4; margin: 4px 0 0; }
+.official-sources-wrap { max-height: none; }
+.official-sources-table .secondary-button { white-space: nowrap; }

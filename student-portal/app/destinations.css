@@ -192,3 +192,32 @@
 .programme-panel-title { flex: 1; min-width: 0; }
 .programme-panel .side-panel-header > .category-icon { margin-top: 4px; }
 @media (max-width: 860px) { .programme-name { align-items: flex-start; } .programme-name .category-icon { margin-top: 2px; } }
+
+/* Official calls collected by the scraper (lib/official-calls) */
+.official-calls-title { font-size: 15px; margin: 4px 0 10px; }
+.official-calls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.official-source { display: flex; flex-direction: column; gap: 10px; }
+.official-source-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.official-source-head h3 { font-size: 14px; margin: 0; }
+.official-source-head small, .official-source-summary { color: var(--muted); font-size: 13px; }
+.official-source-summary { line-height: 1.55; margin: 0; }
+.official-call { border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.official-call header { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; }
+.official-call h3 { font-size: 14px; line-height: 1.4; margin: 0; }
+.official-call-for { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.official-call-chips { display: flex; flex: none; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.official-call-dates { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.official-call-dates li { display: flex; flex-wrap: wrap; font-size: 13px; gap: 2px 12px; justify-content: space-between; }
+.official-call-dates li span { color: var(--muted); }
+.official-call-details > details > summary { font-size: 13px; padding: 8px 0; }
+.official-call-details > details > summary small { color: var(--muted); font-weight: 500; margin-inline-end: auto; }
+.official-call-details ul { color: var(--ink); font-size: 13px; line-height: 1.55; margin: 0 0 10px; padding-inline-start: 18px; }
+.official-call-details p { font-size: 13px; }
+.official-call-meta { border-top: 1px solid var(--line); color: var(--muted); display: flex; flex-wrap: wrap; font-size: 12px; gap: 4px 14px; padding-top: 8px; }
+.official-call-meta a { align-items: center; display: inline-flex; font-weight: 600; gap: 4px; margin-inline-start: auto; text-decoration: none; }
+@media (max-width: 640px) {
+  .official-call { padding: 12px; }
+  .official-call header { flex-direction: column; }
+  .official-call-chips { justify-content: flex-start; }
+  .official-call-meta a { margin-inline-start: 0; }
+}

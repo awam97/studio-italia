@@ -4,6 +4,8 @@ import { ENTRY_REQUIREMENTS, SCHOLARSHIP_RULES, type GuideItem } from "../../lib
 import { UNIVERSITY_TYPE_LABELS } from "../../lib/study-catalog";
 import { regions } from "./study-destinations";
 import ProgrammeExplorer from "./programme-explorer";
+import OfficialCalls from "./official-calls";
+import { getOfficialCalls } from "../../lib/official-calls";
 import Icon from "./portal-icon";
 import InfoTip from "./info-tip";
 import { Tabs } from "./compact-ui";
@@ -27,7 +29,7 @@ function Figure({ value, label }: { value: string; label: string }) {
 }
 
 export default async function UniversityProfileView({ profile, backHref, applyHref, applyBase, initialProgrammeId }: { profile: UniversityProfile; backHref: string; applyHref?: string; applyBase?: string; initialProgrammeId?: string }) {
-  const t = await getTranslator();
+  const [t, officialCalls] = await Promise.all([getTranslator(), getOfficialCalls(profile.university)]);
   const euro = (value: number) => t.number(value, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   const count = (value: number) => t.number(value);
   const { university, programmes, facts, housing } = profile;
@@ -87,10 +89,14 @@ export default async function UniversityProfileView({ profile, backHref, applyHr
           </div>
           </> : <p className="profile-empty">{t("No regional DSU data for this school.")}</p>}
         {facts.universityAid?.scholarships ? <p className="profile-note"><strong>{t("University awards:")}</strong> {t("{count} scholarships paid from the university's own or MUR funds in 2024/25.", { count: count(facts.universityAid.scholarships) })}</p> : null}
+        <h3 className="official-calls-title">{t("Scholarship calls and deadlines")}</h3>
+        <OfficialCalls t={t} views={officialCalls.scholarships} emptyText={t("No scholarship calls have been collected for this university yet.")} />
         <Guide t={t} items={SCHOLARSHIP_RULES} />
       </section> },
         { id: "admissions", label: t("Admissions"), content: <section className="profile-section">
         <SectionHead t={t} title={t("Entry requirements and deadlines")}><p>{t("Sources: Universitaly procedures for international students and the MUR admission decrees for 2026/27.")}</p></SectionHead>
+        <h3 className="official-calls-title">{t("Calls for applications")}</h3>
+        <OfficialCalls t={t} views={officialCalls.admissions} emptyText={t("No calls have been collected for this university yet. Each programme's admission route is in the Programmes tab.")} />
         <div className="profile-callout"><Icon name="graduation" size={18} /><span>{t("Each programme has its own admission route (entrance test, IMAT, semestre filtro). Open one in the Programmes tab to see it.")}</span></div>
         <Guide t={t} items={ENTRY_REQUIREMENTS} />
       </section> },
