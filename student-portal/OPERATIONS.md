@@ -76,6 +76,16 @@ Refresh tokens are encrypted with a key derived from `SESSION_SECRET`; if it cha
 
 Accounts created by an advisor (students) or by the IT admin (advisors) get a temporary password and must choose their own on first sign-in.
 
+### Enable official calls and scholarships (scraper)
+
+The portal reads official university, DSU and MAECI pages once a day and shows the calls, deadlines, required documents and conditions on each university's Admissions and Scholarships tabs, with the academic year and the date of the last change. The pages are listed in `lib/official-calls/sources.ts`.
+
+1. Create an API key at [platform.claude.com](https://platform.claude.com/) and set `ANTHROPIC_API_KEY` in Vercel (Production). The scraper uses Claude only when a page has changed; unchanged pages cost one HTTP request.
+2. Set `CRON_SECRET` in Vercel (Production) to a long random string. Vercel Cron sends it when it calls `/api/cron/official-calls` every day at 04:00 UTC (`vercel.json`).
+3. Redeploy. To fill the data the first time without waiting for the daily runs, open IT admin → Settings → Official data and press **Check now** on each page.
+
+The scraper identifies itself as `StudioItaliaBot`, obeys each site's robots.txt, and keeps the last good data when a page fails. Pages blocked by robots.txt show "Blocked by the site". To add a university or agency, add one line to `sources.ts`.
+
 ## Rollback
 
 - Keep the previous container image available.

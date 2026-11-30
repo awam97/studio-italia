@@ -306,3 +306,18 @@ model PushDevice {
 
   @@index([userId])
 }
+
+/// What the scraper last read from one official page (lib/official-calls/sources.ts): calls, deadlines, documents, conditions.
+model OfficialCallSource {
+  id          String    @id
+  url         String
+  status      String    @default("PENDING")
+  error       String?
+  contentHash String?
+  /// When the page was last fetched.
+  checkedAt   DateTime?
+  /// When the page content last changed and was read again: the "last update" shown to students.
+  changedAt   DateTime?
+  data        Json?
+  updatedAt   DateTime  @updatedAt
+}

@@ -53,6 +53,7 @@ export type LocalData = {
   passwordResetTokens?: Array<{ id: string; userId: string; tokenHash: string; expiresAt: string; usedAt?: string; createdAt: string }>;
   googleConnections?: Array<{ userId: string; googleEmail: string; encryptedRefreshToken: string; needsReconnect: boolean; connectedAt: string }>;
   pushDevices?: Array<{ userId: string; token: string; platform: string; updatedAt: string }>;
+  officialCallSources?: Array<{ id: string; url: string; status: string; error?: string; contentHash?: string; checkedAt?: string; changedAt?: string; data?: unknown }>;
 };
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
