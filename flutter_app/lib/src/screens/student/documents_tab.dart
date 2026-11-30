@@ -35,7 +35,7 @@ class _DocumentsTabState extends State<DocumentsTab> {
     final shown = [toUpload, inReview, approved][_segment];
     return Scaffold(
       appBar: studentBar(context, widget.store, title: t('Documents')),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !widget.store.hasApplication ? null : FloatingActionButton.extended(
         backgroundColor: AppColors.orange,
         foregroundColor: AppColors.navy,
         onPressed: () => uploadDocument(context, widget.store),
@@ -45,7 +45,9 @@ class _DocumentsTabState extends State<DocumentsTab> {
       body: RefreshIndicator(
         color: AppColors.orange,
         onRefresh: widget.store.load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 96), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 96), children: !widget.store.hasApplication
+            ? [NoApplicationCard(icon: Icons.description_outlined, message: t('Start an application first, then upload the documents your advisor asks for.'))]
+            : [
           Segments(
             labels: ['${t('To upload')} ${toUpload.length}', '${t('In review')} ${inReview.length}', '${t('Approved')} ${approved.length}'],
             selected: _segment,

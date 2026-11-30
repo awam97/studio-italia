@@ -44,11 +44,21 @@ class HomeTab extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           Text(_greeting(t, overview.student.name), style: display(context, 27)),
           const SizedBox(height: 14),
-          if (application?.archived == true) ...[_ArchivedBanner(store: store), const SizedBox(height: 14)],
-          _NextStep(store: store, goTo: goTo),
-          const SizedBox(height: 14),
-          _JourneyCard(store: store, onTap: () => goTo(1)),
+          if (application == null) ...[
+            NoApplicationCard(icon: Icons.school_outlined, message: t('Choose your university and type of study. Your advisor is notified as soon as you create it.')),
+            const SizedBox(height: 14),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: _Row(icon: Icons.map_outlined, tone: Tone.orange, title: t('Explore universities'), subtitle: t('Regions, programmes and scholarships'), onTap: () => goTo(2)),
+            ),
+          ] else ...[
+            if (application.archived) ...[_ArchivedBanner(store: store), const SizedBox(height: 14)],
+            _NextStep(store: store, goTo: goTo),
+            const SizedBox(height: 14),
+            _JourneyCard(store: store, onTap: () => goTo(1)),
+          ],
           if (store.nextCall != null) ...[const SizedBox(height: 14), _CallCard(call: store.nextCall!, advisor: overview.advisor)],
+          if (application != null || overview.advisor != null) ...[
           const SizedBox(height: 14),
           AppCard(
             padding: EdgeInsets.zero,
@@ -73,11 +83,12 @@ class HomeTab extends StatelessWidget {
                   onTap: () => goTo(2),
                 ),
               if (overview.advisor != null) ...[
-                const Divider(),
+                if (application != null) const Divider(),
                 _Row(icon: Icons.chat_bubble_outline_rounded, title: overview.advisor!.name, subtitle: t('Your advisor'), onTap: () => goTo(4)),
               ],
             ]),
           ),
+          ],
           if (application != null && !application.archived) ...[
             const SizedBox(height: 6),
             Align(

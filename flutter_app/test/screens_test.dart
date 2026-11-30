@@ -17,6 +17,7 @@ import 'package:studio_italia/main.dart';
 import 'package:studio_italia/src/api.dart';
 import 'package:studio_italia/src/app_state.dart';
 import 'package:studio_italia/src/widgets.dart';
+import 'package:studio_italia/src/screens/student/student_shell.dart';
 
 Future<void> _loadFont(String family, List<String> files) async {
   final loader = FontLoader(family);
@@ -267,8 +268,16 @@ Map<String, dynamic> _adminSample() => {
       },
     };
 
-Future<void> _start(WidgetTester tester, String locale, {bool signedIn = true, String role = 'student', bool mustChangePassword = false}) async {
+Future<void> _start(WidgetTester tester, String locale, {bool signedIn = true, String role = 'student', bool mustChangePassword = false, bool noApplication = false}) async {
   final data = switch (role) { 'advisor' => _advisorSample(), 'admin' => _adminSample(), _ => _sample() };
+  if (noApplication) {
+    // Like the portal: the overview is a 404 and the other lists are empty for a student with no application.
+    data.remove('/api/student/overview');
+    data['/api/student/payments'] = {'payments': [], 'phases': []};
+    data['/api/student/appointments'] = {'appointments': []};
+    data['/api/messages'] = {'messages': []};
+    data['/api/notifications'] = {'notifications': []};
+  }
   if (mustChangePassword) data['/api/auth/me'] = {'session': {'userId': 's1', 'role': 'student', 'mustChangePassword': true}};
   data['/api/universities'] = jsonDecode(File('test/fixtures/universities.json').readAsStringSync());
   data['/api/universities/politecnico-di-milano'] = jsonDecode(File('test/fixtures/politecnico-di-milano.json').readAsStringSync());
@@ -358,6 +367,22 @@ void main() {
       await tester.tap(tabs.at(4));
       await tester.pump(const Duration(milliseconds: 300));
       await _shot(tester, 'student-messages-$locale');
+    });
+
+    testWidgets('student without an application ($locale)', (tester) async {
+      await _start(tester, locale, noApplication: true);
+      expect(find.byType(NoApplicationCard), findsOneWidget);
+      await _shot(tester, 'student-none-home-$locale');
+      final tabs = find.byType(NavigationDestination);
+      for (final (index, name) in [(1, 'journey'), (3, 'documents'), (4, 'messages')]) {
+        await tester.tap(tabs.at(index));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(NoApplicationCard), findsWidgets);
+        await _shot(tester, 'student-none-$name-$locale');
+      }
+      await tester.tap(tabs.at(2));
+      await _shot(tester, 'student-none-explore-$locale');
+      expect(find.byType(FloatingActionButton), findsNothing);
     });
 
     testWidgets('universities ($locale)', (tester) async {

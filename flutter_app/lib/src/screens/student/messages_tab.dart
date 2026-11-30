@@ -8,6 +8,7 @@ import '../../models.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import '../common/chat.dart';
+import 'student_shell.dart';
 import 'student_store.dart';
 
 /// Chat with the advisor, like the portal's Messages page.
@@ -68,7 +69,11 @@ class _MessagesTabState extends State<MessagesTab> {
           Expanded(child: Text(advisor?.name ?? t('Your advisor'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
         ]),
       ),
-      body: ChatThread(
+      body: !widget.store.hasApplication
+          ? ListView(padding: const EdgeInsets.all(16), children: [
+              NoApplicationCard(icon: Icons.chat_bubble_outline_rounded, message: t('Start an application and your advisor can chat with you here.')),
+            ])
+          : ChatThread(
         messages: _messages,
         myId: me,
         loading: _loading,

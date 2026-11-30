@@ -131,3 +131,34 @@ PreferredSizeWidget studentBar(BuildContext context, StudentStore store, {String
     ],
   );
 }
+
+/// What Home, Journey, Documents and Messages show to a student who hasn't started an application yet, like the
+/// portal's empty states, with a button to start one.
+class NoApplicationCard extends StatelessWidget {
+  const NoApplicationCard({super.key, required this.icon, required this.message, this.title});
+  final IconData icon;
+  final String? title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    return AppCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Align(alignment: AlignmentDirectional.centerStart, child: IconTile(icon, background: AppColors.orangeSoft, color: AppColors.orangeInk)),
+        const SizedBox(height: 12),
+        Text(title ?? t('You have no application yet'), style: display(context, 19)),
+        const SizedBox(height: 6),
+        Text(message, style: const TextStyle(color: AppColors.muted, height: 1.5)),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.orange, foregroundColor: AppColors.navy),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NewApplicationScreen())),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(t('Start an application')),
+        ),
+      ]),
+    );
+  }
+}

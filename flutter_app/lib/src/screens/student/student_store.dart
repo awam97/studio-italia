@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../api.dart';
 import '../../app_state.dart';
 import '../../models.dart';
 
@@ -18,11 +19,11 @@ class StudentStore extends ChangeNotifier {
     try {
       final api = appState.api;
       final results = await Future.wait([
-        api.get('/api/student/overview$_query'),
+        api.get('/api/student/overview$_query').catchError((Object caught) => caught is ApiException && caught.status == 404 ? null : throw caught),
         api.get('/api/student/payments$_query'),
         api.get('/api/student/appointments$_query'),
       ]);
-      overview = StudentOverview(results[0] as Map<String, dynamic>);
+      overview = StudentOverview(results[0] as Map<String, dynamic>? ?? await _withoutApplication());
       applicationId ??= overview!.application?.id;
       payments = paymentsFrom(results[1]);
       appointments = appointmentsFrom(results[2]);
@@ -33,6 +34,24 @@ class StudentStore extends ChangeNotifier {
     loading = false;
     notifyListeners();
   }
+
+  /// The portal answers 404 to a student who has no application yet. The tabs still work for them: Explore, profile
+  /// and notifications as usual, and Home, Journey, Documents and Messages invite them to start an application.
+  Future<Map<String, dynamic>> _withoutApplication() async {
+    final results = await Future.wait([appState.api.get('/api/profile'), appState.api.get('/api/notifications')]);
+    return {
+      'student': (results[0] as Map<String, dynamic>)['user'],
+      'advisor': null,
+      'application': null,
+      'applications': const [],
+      'phases': const [],
+      'documents': const [],
+      'notifications': (results[1] as Map<String, dynamic>)['notifications'] ?? const [],
+    };
+  }
+
+  /// False for a student who hasn't started any application yet.
+  bool get hasApplication => overview?.application != null;
 
   Future<void> switchApplication(String id) async {
     applicationId = id;
