@@ -3,6 +3,22 @@ import { extractCalls, type ExtractedCalls } from "./extract";
 import { fetchSource, RobotsBlockedError } from "./fetch";
 import { getOfficialSource, OFFICIAL_SOURCES, type OfficialSource } from "./sources";
 import { listStoredSources, saveStoredSource, type StoredSource } from "./store";
+import snapshotFile from "../data/official-calls.json";
+
+/**
+ * Calls read by hand from the official pages (lib/data/official-calls.json), so students see data
+ * before the scheduled scraper has run. Stored scraper data wins when it is at least as recent.
+ */
+type SnapshotEntry = { url: string; checkedAt: string; changedAt: string; data: ExtractedCalls };
+const SNAPSHOT = (snapshotFile as unknown as { sources: Record<string, SnapshotEntry> }).sources;
+
+function withSnapshot(id: string, row: StoredSource | undefined): StoredSource | undefined {
+  const snap = SNAPSHOT[id];
+  if (!snap) return row;
+  const snapChanged = new Date(snap.changedAt);
+  if (row?.data && row.data.calls.length && (row.changedAt?.getTime() ?? 0) >= snapChanged.getTime()) return row;
+  return { ...(row ?? { id, url: snap.url, status: "OK" as const }), data: snap.data, changedAt: snapChanged, checkedAt: row?.checkedAt ?? new Date(snap.checkedAt) };
+}
 
 /** A source is checked again once this much time has passed. Unchanged pages cost one HTTP request and no AI call. */
 const RECHECK_AFTER_MS = 6 * 24 * 60 * 60 * 1000;
@@ -54,10 +70,10 @@ export async function getOfficialCalls(university: { name: string; region: strin
   const relevant = OFFICIAL_SOURCES.filter((source) => source.university === university.name || source.region === university.region || source.national);
   if (!relevant.length) return { admissions: [], scholarships: [] };
   let stored: StoredSource[] = [];
-  try { stored = await listStoredSources(relevant.map((source) => source.id)); } catch { return { admissions: [], scholarships: [] }; }
+  try { stored = await listStoredSources(relevant.map((source) => source.id)); } catch { /* no database: the snapshot still shows */ }
   const byId = new Map(stored.map((row) => [row.id, row]));
   const views = relevant.flatMap((source): OfficialCallsView[] => {
-    const row = byId.get(source.id);
+    const row = withSnapshot(source.id, byId.get(source.id));
     return row?.data && row.data.calls.length ? [{ source, checkedAt: row.checkedAt, changedAt: row.changedAt, data: row.data }] : [];
   });
   // University-specific first, then regional, then national.
@@ -70,7 +86,7 @@ export async function getOfficialCalls(university: { name: string; region: strin
 export async function getOfficialSourceStatus() {
   const stored = new Map((await listStoredSources()).map((row) => [row.id, row]));
   return OFFICIAL_SOURCES.map((source) => {
-    const row = stored.get(source.id);
+    const row = withSnapshot(source.id, stored.get(source.id));
     return { source, status: row?.status ?? "PENDING", error: row?.error, checkedAt: row?.checkedAt, changedAt: row?.changedAt, calls: row?.data?.calls.length ?? 0, academicYear: row?.data?.academicYear ?? null };
   });
 }
