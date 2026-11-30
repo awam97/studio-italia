@@ -28,13 +28,10 @@ on:
 env:
   FLUTTER_VERSION: "3.50.1"
   API_BASE: ${{ inputs.api_base || 'https://studioinitalia.net' }}
-  # Push notifications: the Firebase project's app settings, from repository variables (Settings > Secrets and variables >
-  # Actions > Variables). They are not secret. Without them the app builds without push notifications.
+  # Push notifications use the Firebase project in flutter_app/lib/src/push.dart. The iOS app id (once an iOS app is
+  # added to Firebase) comes from the repository variable FIREBASE_IOS_APP_ID (Settings > Secrets and variables >
+  # Actions > Variables). It is not secret.
   FIREBASE_DEFINES: >-
-    --dart-define=FIREBASE_API_KEY=${{ vars.FIREBASE_API_KEY }}
-    --dart-define=FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}
-    --dart-define=FIREBASE_SENDER_ID=${{ vars.FIREBASE_SENDER_ID }}
-    --dart-define=FIREBASE_ANDROID_APP_ID=${{ vars.FIREBASE_ANDROID_APP_ID }}
     --dart-define=FIREBASE_IOS_APP_ID=${{ vars.FIREBASE_IOS_APP_ID }}
 
 jobs:
