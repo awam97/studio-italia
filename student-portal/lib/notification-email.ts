@@ -8,7 +8,7 @@ import { translateNotificationMessage } from "./i18n/notification-text";
 import { toLocale } from "./user-locale";
 import type { Locale } from "./i18n/config";
 
-export type NotificationEmail = { userId: string; title: string; message: string; relatedType?: string };
+export type NotificationEmail = { userId: string; title: string; message: string; relatedType?: string; relatedId?: string };
 
 type Recipient = { email: string; name: string; role: "student" | "advisor_admin" | "it_admin"; locale: Locale };
 
@@ -49,8 +49,12 @@ export async function sendNotificationEmails(items: NotificationEmail[]) {
   }
 }
 
+/** Emails each new notification and pushes it to the recipient's phones (lib/push.ts), after the response. */
 export function scheduleNotificationEmails(items: NotificationEmail[]) {
-  const task = () => sendNotificationEmails(items).catch((error) => console.error("[email] Notification emails failed:", error));
+  const task = () => Promise.all([
+    sendNotificationEmails(items).catch((error) => console.error("[email] Notification emails failed:", error)),
+    import("./push").then(({ sendNotificationPushes }) => sendNotificationPushes(items)).catch((error) => console.error("[push] Push notifications failed:", error)),
+  ]);
   try {
     after(task);
   } catch {

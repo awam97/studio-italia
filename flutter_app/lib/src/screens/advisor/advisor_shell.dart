@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app_state.dart';
 import '../../i18n.dart';
 import '../../models.dart';
+import '../../push.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import '../common/conversations.dart';
@@ -29,11 +30,16 @@ class _AdvisorShellState extends State<AdvisorShell> with WidgetsBindingObserver
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     store.load();
+    Push.received.addListener(_pushReceived);
+    Push.opened.addListener(_pushOpened);
+    _pushOpened();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    Push.received.removeListener(_pushReceived);
+    Push.opened.removeListener(_pushOpened);
     store.dispose();
     super.dispose();
   }
@@ -44,6 +50,24 @@ class _AdvisorShellState extends State<AdvisorShell> with WidgetsBindingObserver
   }
 
   void goTo(int tab) => setState(() => _tab = tab);
+
+  void _pushReceived() => store.load();
+
+  /// A tapped push notification opens the tab its item lives on.
+  void _pushOpened() {
+    final kind = Push.opened.value;
+    if (kind == null) return;
+    Push.opened.value = null;
+    final tab = switch (kind) {
+      'Message' => 3,
+      'Appointment' => 2,
+      'Document' => 1,
+      'Application' => 1,
+      'Payment' => 4,
+      _ => null,
+    };
+    if (tab != null && mounted) goTo(tab);
+  }
 
   @override
   Widget build(BuildContext context) {
