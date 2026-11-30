@@ -14,6 +14,7 @@ class AdvisorStudent {
   String get university => '${application['university'] ?? ''}';
   String get programme => '${application['programme'] ?? ''}';
   String get status => '${application['status'] ?? ''}';
+  bool get archived => application['archived'] == true;
   List<Phase> get phases => _list(json['phases']).map(Phase.new).toList()..sort((a, b) => a.order.compareTo(b.order));
   List<StudentDocument> get documents => _list(json['documents']).map(StudentDocument.new).toList();
   List<Payment> get payments => _list(json['payments']).map(Payment.new).toList();
@@ -63,7 +64,19 @@ class AdvisorStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<AdvisorStudent> get students => (workspace?['students'] as List? ?? const []).whereType<Map<String, dynamic>>().map(AdvisorStudent.new).toList();
+  List<AdvisorStudent> get _all => (workspace?['students'] as List? ?? const []).whereType<Map<String, dynamic>>().map(AdvisorStudent.new).toList();
+
+  /// Active applications; archived ones are listed separately.
+  List<AdvisorStudent> get students => _all.where((item) => !item.archived).toList();
+  List<AdvisorStudent> get archivedStudents => _all.where((item) => item.archived).toList();
+
+  /// Calls whose time has passed (last 30 days, newest first). BOOKED ones were not marked as held: missed.
+  List<Map<String, dynamic>> get pastAppointments => (workspace?['pastAppointments'] as List? ?? const []).whereType<Map<String, dynamic>>().toList();
+
+  Future<void> setArchived(String applicationId, bool archived) async {
+    await appState.api.post('/api/advisor/applications/${Uri.encodeComponent(applicationId)}/archive', {'archived': archived});
+    await load();
+  }
   List<Person> get notStarted => (workspace?['notStarted'] as List? ?? const []).whereType<Map<String, dynamic>>().map(Person.new).toList();
   List<Map<String, dynamic>> get appointments => (workspace?['appointments'] as List? ?? const []).whereType<Map<String, dynamic>>().toList()
     ..sort((a, b) => '${a['startsAt']}'.compareTo('${b['startsAt']}'));
@@ -71,7 +84,7 @@ class AdvisorStore extends ChangeNotifier {
   Map<String, dynamic> get stats => workspace?['stats'] as Map<String, dynamic>? ?? const {};
   Map<String, dynamic> get google => workspace?['google'] as Map<String, dynamic>? ?? const {};
 
-  AdvisorStudent? byApplication(String applicationId) => students.where((item) => item.applicationId == applicationId).firstOrNull;
+  AdvisorStudent? byApplication(String applicationId) => _all.where((item) => item.applicationId == applicationId).firstOrNull;
 
   int get unreadCount => conversations.fold(0, (sum, item) => sum + item.unreadFor(appState.userId));
 

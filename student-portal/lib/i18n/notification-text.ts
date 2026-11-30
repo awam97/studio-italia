@@ -7,6 +7,9 @@ import type { MessageKey, Translate } from "./translate";
 const TEMPLATES: MessageKey[] = [
   "{student} booked a call on {when} (Rome time).",
   "Your call with {advisor} on {when} (Rome time) is confirmed.",
+  "{advisor} scheduled a call with you on {when} (Rome time).",
+  "{title} was archived.",
+  "{title} is active again.",
   "Your call with {advisor} on {when} (Rome time) now has a video link.",
   "{phase} pricing was updated for your application.",
   "{title} is ready for your review.",

@@ -80,16 +80,20 @@ async function createMeetFor(call: CallDetails) {
 }
 
 /** Runs after a call is booked: adds a Meet link if possible, then notifies both people. */
-export async function announceBookedCall(appointmentId: string) {
+export async function announceBookedCall(appointmentId: string, bookedBy: "student" | "advisor" = "student") {
   const call = await loadCall(appointmentId);
   if (!call) return null;
   const meetingUrl = await createMeetFor(call);
   const when = formatCallTime(call.startsAt);
   const connection = meetingUrl ? null : await getGoogleConnection(call.advisorId);
   const advisorHint = meetingUrl ? ` ${MEET_LINK_PREFIX} ${meetingUrl}` : connection?.needsReconnect ? " Reconnect your Google account on Calls to add Google Meet links again." : connection ? " The Google Meet link could not be created; add it from Calls." : " Connect your Google account on Calls to add Google Meet links automatically.";
-  await notify([
+  const studentHint = meetingUrl ? ` ${MEET_LINK_PREFIX} ${meetingUrl}` : " Your advisor will share how to join.";
+  await notify(bookedBy === "advisor" ? [
+    // The advisor scheduled it themselves, so only the student needs to hear about it.
+    { userId: call.studentId, title: "Call scheduled", message: `${call.advisorName} scheduled a call with you on ${when} (Rome time).${studentHint}` },
+  ] : [
     { userId: call.advisorId, title: "Appointment booked", message: `${call.studentName} booked a call on ${when} (Rome time).${advisorHint}` },
-    { userId: call.studentId, title: "Call confirmed", message: `Your call with ${call.advisorName} on ${when} (Rome time) is confirmed.${meetingUrl ? ` ${MEET_LINK_PREFIX} ${meetingUrl}` : " Your advisor will share how to join."}` },
+    { userId: call.studentId, title: "Call confirmed", message: `Your call with ${call.advisorName} on ${when} (Rome time) is confirmed.${studentHint}` },
   ]);
   return meetingUrl;
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_state.dart';
 import '../../i18n.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
@@ -125,7 +126,7 @@ PreferredSizeWidget studentBar(BuildContext context, StudentStore store, {String
       BarButton(icon: Icons.notifications_none_rounded, dot: (store.overview?.unreadNotifications ?? 0) > 0, tooltip: tr(context)('Notifications'), onPressed: () => showNotificationsSheet(context)),
       Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
-        child: GestureDetector(onTap: () => showAccountSheet(context), child: Avatar(store.overview?.student.initials ?? '', size: 34)),
+        child: GestureDetector(onTap: () => showAccountSheet(context), child: PersonAvatar(store.overview?.student.name ?? '', size: 34, userId: store.overview?.student.id ?? appState.userId, hasPhoto: store.overview?.student.hasPhoto)),
       ),
     ],
   );

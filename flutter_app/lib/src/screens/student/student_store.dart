@@ -41,6 +41,18 @@ class StudentStore extends ChangeNotifier {
     await load();
   }
 
+  /// Archives the shown application (or restores it). After archiving, the next active application is shown.
+  Future<void> setArchived(bool archived) async {
+    final id = applicationId ?? overview?.application?.id;
+    if (id == null) return;
+    await appState.api.post('/api/student/applications/${Uri.encodeComponent(id)}/archive', {'archived': archived});
+    if (archived) {
+      final next = (overview?.applications ?? const <Application>[]).where((app) => app.id != id && !app.archived).firstOrNull;
+      if (next != null) applicationId = next.id;
+    }
+    await load();
+  }
+
   List<Phase> get phases => overview?.phases ?? const [];
   Phase? get currentPhase => phases.where((phase) => phase.isCurrent).firstOrNull;
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'app_state.dart';
 import 'i18n.dart';
 import 'theme.dart';
 
@@ -257,15 +258,50 @@ const _avatarTones = [
   (Color(0xFFE3DDF5), Color(0xFF4A3A85)),
 ];
 
+/// The person's profile photo (from /api/profile/avatar) when they set one, otherwise their initials.
+/// Pass [userId] to show the photo; [hasPhoto] false skips the request when the API already says there is none.
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar(this.name, {super.key, this.size = 40});
+  const PersonAvatar(this.name, {super.key, this.size = 40, this.userId, this.hasPhoto});
   final String name;
   final double size;
+  final String? userId;
+  final bool? hasPhoto;
+
+  /// People known to have no photo, so lists don't ask again on every rebuild.
+  static final _missing = <String>{};
+
+  /// Bumped after the signed-in person uploads a new photo, so cached images reload.
+  static final version = ValueNotifier<int>(0);
+
+  static void photoChanged(String userId) {
+    _missing.remove(userId);
+    version.value++;
+  }
 
   @override
   Widget build(BuildContext context) {
     final tone = _avatarTones[name.codeUnits.fold<int>(0, (sum, unit) => sum + unit) % _avatarTones.length];
-    return Avatar(initialsOf(name), size: size, background: tone.$1, color: tone.$2);
+    final initials = Avatar(initialsOf(name), size: size, background: tone.$1, color: tone.$2);
+    final id = userId ?? '';
+    if (id.isEmpty || hasPhoto == false || _missing.contains(id) || !appState.api.hasSession) return initials;
+    return ValueListenableBuilder<int>(
+      valueListenable: version,
+      builder: (context, v, _) => ClipOval(
+        child: Image.network(
+          appState.api.portalUrl('/api/profile/avatar?userId=${Uri.encodeQueryComponent(id)}&v=$v').toString(),
+          headers: appState.api.imageHeaders,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          frameBuilder: (context, child, frame, synchronous) => frame == null && !synchronous ? initials : child,
+          errorBuilder: (context, error, stack) {
+            _missing.add(id);
+            return initials;
+          },
+        ),
+      ),
+    );
   }
 }
 
@@ -421,7 +457,11 @@ const activityVerbs = {
   'APPLICATION_CREATED': 'created an application',
   'APPLICATION_DETAILS_UPDATED': 'updated application details',
   'APPLICATION_SUBMITTED': 'submitted an application',
+  'APPLICATION_ARCHIVED': 'archived an application',
+  'APPLICATION_RESTORED': 'restored an archived application',
   'APPOINTMENT_BOOKED': 'booked a call',
+  'APPOINTMENT_SCHEDULED': 'scheduled a call',
+  'APPOINTMENT_COMPLETED': 'marked a call as held',
   'APPOINTMENT_CANCELLED': 'cancelled a call',
   'DOCUMENT_DELETED': 'deleted a document',
   'DOCUMENT_REQUESTED': 'requested a document',

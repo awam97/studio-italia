@@ -26,16 +26,18 @@ class StudentsTab extends StatefulWidget {
 
 class _StudentsTabState extends State<StudentsTab> {
   String _query = '';
-  // null: all, 0: waiting on me, n: phase n
+  // null: all, 0: waiting on me, n: phase n, -1: archived
   int? _filter;
 
   @override
   Widget build(BuildContext context) {
     final t = tr(context);
     final store = widget.store;
-    final students = store.students;
-    final waiting = students.where(store.waitingOnMe).length;
-    final orders = students.map((item) => item.currentPhase?.order).whereType<int>().toSet().toList()..sort();
+    final archived = store.archivedStudents;
+    final active = store.students;
+    final students = _filter == -1 ? archived : active;
+    final waiting = active.where(store.waitingOnMe).length;
+    final orders = active.map((item) => item.currentPhase?.order).whereType<int>().toSet().toList()..sort();
     final query = _query.trim().toLowerCase();
     final shown = students.where((item) {
       if (_filter == 0 && !store.waitingOnMe(item)) return false;
@@ -60,9 +62,10 @@ class _StudentsTabState extends State<StudentsTab> {
           SizedBox(
             height: 38,
             child: ListView(scrollDirection: Axis.horizontal, children: [
-              FilterPill(label: t('All'), count: students.length, selected: _filter == null, onTap: () => setState(() => _filter = null)),
+              FilterPill(label: t('All'), count: active.length, selected: _filter == null, onTap: () => setState(() => _filter = null)),
               FilterPill(label: t('Waiting on me'), count: waiting, selected: _filter == 0, onTap: () => setState(() => _filter = 0)),
               for (final order in orders) FilterPill(label: t('Phase {number}', {'number': order}), selected: _filter == order, onTap: () => setState(() => _filter = order)),
+              if (archived.isNotEmpty) FilterPill(label: t('Archived'), count: archived.length, selected: _filter == -1, onTap: () => setState(() => _filter = -1)),
             ]),
           ),
           const SizedBox(height: 12),
@@ -87,7 +90,7 @@ class _StudentsTabState extends State<StudentsTab> {
                 for (var i = 0; i < notStarted.length; i++) ...[
                   if (i > 0) const Divider(),
                   ListTile(
-                    leading: PersonAvatar(notStarted[i].name, size: 38),
+                    leading: PersonAvatar(notStarted[i].name, size: 38, userId: notStarted[i].id, hasPhoto: notStarted[i].hasPhoto),
                     title: Text(notStarted[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(notStarted[i].email, textDirection: TextDirection.ltr),
                   ),
@@ -117,7 +120,7 @@ class _StudentRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(children: [
-          PersonAvatar(student.student.name, size: 40),
+          PersonAvatar(student.student.name, size: 40, userId: student.student.id, hasPhoto: student.student.hasPhoto),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -170,12 +173,21 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         if (item == null) return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.person_off_outlined, title: t('This student is no longer assigned to you')));
         final current = item.currentPhase;
         return Scaffold(
-          appBar: AppBar(title: Text(t('Students'))),
+          appBar: AppBar(title: Text(t('Students')), actions: [
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (value) => value == 'archive' ? _setArchived(context, widget.store, item, !item.archived) : showScheduleCallSheet(context, widget.store, item),
+              itemBuilder: (context) => [
+                if (!item.archived) PopupMenuItem(value: 'call', child: Text(t('Schedule a call'))),
+                PopupMenuItem(value: 'archive', child: Text(t(item.archived ? 'Restore application' : 'Archive application'))),
+              ],
+            ),
+          ]),
           body: RefreshIndicator(
             color: AppColors.orange,
             onRefresh: widget.store.load,
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
-              Center(child: PersonAvatar(item.student.name, size: 72)),
+              Center(child: PersonAvatar(item.student.name, size: 72, userId: item.student.id, hasPhoto: item.student.hasPhoto)),
               const SizedBox(height: 10),
               Text(item.student.name, textAlign: TextAlign.center, style: display(context, 24)),
               const SizedBox(height: 2),
@@ -185,6 +197,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 style: const TextStyle(color: AppColors.muted),
               ),
               if (item.programme.isNotEmpty) Text(item.programme, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              if (item.archived) ...[
+                const SizedBox(height: 8),
+                Center(child: StatusChip(t('Archived'), icon: Icons.archive_outlined)),
+              ],
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 _Action(
@@ -194,6 +210,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 ),
                 const SizedBox(width: 28),
                 _Action(icon: Icons.upload_file_outlined, label: t('Request'), onTap: () => showRequestDocumentSheet(context, widget.store, item)),
+                if (!item.archived) ...[
+                  const SizedBox(width: 28),
+                  _Action(icon: Icons.event_outlined, label: t('Call'), onTap: () => showScheduleCallSheet(context, widget.store, item)),
+                ],
               ]),
               const SizedBox(height: 16),
               Segments(labels: [t('Journey'), t('Documents'), t('Payments')], selected: _tab, onChanged: (value) => setState(() => _tab = value)),
@@ -206,6 +226,23 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         );
       },
     );
+  }
+}
+
+Future<void> _setArchived(BuildContext context, AdvisorStore store, AdvisorStudent item, bool archived) async {
+  final t = tr(context);
+  if (archived) {
+    final ok = await confirmAction(context,
+        title: t('Archive this application?'),
+        message: t('Use this when the student abandons it. It leaves your active students, keeps its history, and the student is told. You can restore it from the Archived filter.'),
+        confirm: t('Archive'));
+    if (!ok || !context.mounted) return;
+  }
+  try {
+    await store.setArchived(item.applicationId, archived);
+    if (context.mounted) showMessage(context, t(archived ? 'Application archived' : 'Application restored'));
+  } catch (error) {
+    if (context.mounted) showMessage(context, errorText(context, error));
   }
 }
 
@@ -619,7 +656,7 @@ class _RequestFormState extends State<_RequestForm> {
         child: InputDecorator(
           decoration: const InputDecoration(),
           child: Row(children: [
-            PersonAvatar(widget.item.student.name, size: 26),
+            PersonAvatar(widget.item.student.name, size: 26, userId: widget.item.student.id, hasPhoto: widget.item.student.hasPhoto),
             const SizedBox(width: 8),
             Expanded(child: Text('${widget.item.student.name} · ${widget.item.university}', maxLines: 1, overflow: TextOverflow.ellipsis)),
           ]),
@@ -757,6 +794,189 @@ class CreatedAccount extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       FilledButton(onPressed: () => Navigator.pop(context), child: Text(t('Done'))),
+    ]);
+  }
+}
+
+/// The advisor books a call for a student who didn't book it themselves. [item] is preselected when opened from a student.
+Future<void> showScheduleCallSheet(BuildContext context, AdvisorStore store, [AdvisorStudent? item]) {
+  final t = tr(context);
+  if (item == null && store.students.isEmpty) {
+    showMessage(context, t('Add a student first'));
+    return Future.value();
+  }
+  return showFormSheet<void>(context, title: t('Schedule a call'), builder: (sheet) => _ScheduleCallForm(store: store, item: item));
+}
+
+class _ScheduleCallForm extends StatefulWidget {
+  const _ScheduleCallForm({required this.store, this.item});
+  final AdvisorStore store;
+  final AdvisorStudent? item;
+
+  @override
+  State<_ScheduleCallForm> createState() => _ScheduleCallFormState();
+}
+
+class _ScheduleCallFormState extends State<_ScheduleCallForm> {
+  static const _lengths = [30, 45, 60];
+  late AdvisorStudent? _student = widget.item ?? (widget.store.students.length == 1 ? widget.store.students.first : null);
+  late DateTime _day = _defaultDay();
+  TimeOfDay _time = const TimeOfDay(hour: 10, minute: 0);
+  int _minutes = 30;
+  bool _busy = false;
+  String? _error;
+
+  static DateTime _defaultDay() {
+    final tomorrow = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 1));
+    // Skip the weekend for the suggested day.
+    return tomorrow.weekday == DateTime.saturday ? tomorrow.add(const Duration(days: 2)) : tomorrow.weekday == DateTime.sunday ? tomorrow.add(const Duration(days: 1)) : tomorrow;
+  }
+
+  DateTime get _start => DateTime(_day.year, _day.month, _day.day, _time.hour, _time.minute);
+
+  Future<void> _pickDay() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await showDatePicker(context: context, firstDate: today, lastDate: today.add(const Duration(days: 365)), initialDate: _day.isBefore(today) ? today : _day);
+    if (picked != null) setState(() => _day = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _time, builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!));
+    if (picked != null) setState(() => _time = picked);
+  }
+
+  Future<void> _pickStudent() async {
+    final t = tr(context);
+    final students = widget.store.students;
+    final picked = await showModalBottomSheet<AdvisorStudent>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .7),
+          child: ListView(shrinkWrap: true, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 8), child: Text(t('Student'), style: display(context, 19))),
+            for (final student in students)
+              ListTile(
+                leading: PersonAvatar(student.student.name, size: 36, userId: student.student.id, hasPhoto: student.student.hasPhoto),
+                title: Text(student.student.name),
+                subtitle: Text(student.university, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.pop(context, student),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (picked != null) setState(() => _student = picked);
+  }
+
+  Future<void> _submit() async {
+    final t = tr(context);
+    final student = _student;
+    if (student == null) {
+      setState(() => _error = t('Choose a student'));
+      return;
+    }
+    if (_start.isBefore(DateTime.now())) {
+      setState(() => _error = t('Choose a time in the future'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await appState.api.post('/api/advisor/appointments', {
+        'applicationId': student.applicationId,
+        'studentId': student.student.id,
+        'startsAt': _start.toUtc().toIso8601String(),
+        'endsAt': _start.add(Duration(minutes: _minutes)).toUtc().toIso8601String(),
+      });
+      await widget.store.load();
+      if (mounted) {
+        Navigator.pop(context);
+        showMessage(context, t('Call scheduled. {name} has been told.', {'name': student.student.name.split(' ').first}));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final student = _student;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LabeledField(
+        label: t('Student'),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(13),
+          onTap: widget.item == null ? _pickStudent : null,
+          child: InputDecorator(
+            decoration: InputDecoration(suffixIcon: widget.item == null ? const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.muted) : null),
+            child: student == null
+                ? Text(t('Choose a student'), style: const TextStyle(color: AppColors.muted))
+                : Row(children: [
+                    PersonAvatar(student.student.name, size: 26, userId: student.student.id, hasPhoto: student.student.hasPhoto),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(student.student.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ]),
+          ),
+        ),
+      ),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: LabeledField(
+            label: t('Day'),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: _pickDay,
+              child: InputDecorator(
+                decoration: const InputDecoration(suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.muted)),
+                child: Text(t.date(_day)),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: LabeledField(
+            label: t('Time'),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(13),
+              onTap: _pickTime,
+              child: InputDecorator(
+                decoration: const InputDecoration(suffixIcon: Icon(Icons.schedule_rounded, size: 18, color: AppColors.muted)),
+                child: Text(t.time(_start), textDirection: TextDirection.ltr),
+              ),
+            ),
+          ),
+        ),
+      ]),
+      LabeledField(
+        label: t('Length'),
+        child: Wrap(spacing: 8, children: [
+          for (final minutes in _lengths)
+            ChoiceChip(
+              label: Text(t('{count} min', {'count': minutes})),
+              selected: _minutes == minutes,
+              onSelected: (_) => setState(() => _minutes = minutes),
+            ),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          widget.store.google['connected'] == true ? t('The student is told and the call gets a Google Meet link.') : t('The student is told. Connect Google in More to add Meet links automatically.'),
+          style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4),
+        ),
+      ),
+      FormError(_error),
+      OrangeButton(label: t('Schedule call'), icon: Icons.event_available_outlined, busy: _busy, onPressed: _submit),
     ]);
   }
 }
