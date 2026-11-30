@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'src/api.dart';
 import 'src/app_state.dart';
 import 'src/i18n.dart';
+import 'src/push.dart';
 import 'src/screens/login_screen.dart';
 import 'src/screens/admin/admin_shell.dart';
 import 'src/screens/advisor/advisor_shell.dart';
@@ -37,6 +38,7 @@ class StudioItaliaApp extends StatelessWidget {
         builder: (context, _) {
           final locale = appState.locale.value;
           return MaterialApp(
+            scaffoldMessengerKey: Push.messengerKey,
             title: 'Studio Italia',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(locale),

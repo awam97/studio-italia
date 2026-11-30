@@ -52,6 +52,7 @@ export type LocalData = {
   settings?: Record<string, string>;
   passwordResetTokens?: Array<{ id: string; userId: string; tokenHash: string; expiresAt: string; usedAt?: string; createdAt: string }>;
   googleConnections?: Array<{ userId: string; googleEmail: string; encryptedRefreshToken: string; needsReconnect: boolean; connectedAt: string }>;
+  pushDevices?: Array<{ userId: string; token: string; platform: string; updatedAt: string }>;
 };
 
 const dataFile = path.join(process.cwd(), "data", "studio-italia.json");
@@ -142,7 +143,7 @@ export async function saveLocalData(data: LocalData): Promise<void> {
   added.forEach((notification) => known.add(notification.id));
   if (added.length) {
     const { scheduleNotificationEmails } = await import("./notification-email");
-    scheduleNotificationEmails(added.map(({ userId, title, message, relatedType }) => ({ userId, title, message, relatedType })));
+    scheduleNotificationEmails(added.map(({ userId, title, message, relatedType, relatedId }) => ({ userId, title, message, relatedType, relatedId })));
   }
 }
 

@@ -81,6 +81,7 @@ model User {
   studentAppointments Appointment[] @relation("StudentAppointments")
   advisorAppointments Appointment[] @relation("AdvisorAppointments")
   notifications Notification[]
+  pushDevices   PushDevice[]
   auditLogs      AuditLog[]
   sentMessages   Message[]      @relation("SentMessages")
   receivedMessages Message[]    @relation("ReceivedMessages")
@@ -291,4 +292,17 @@ model GoogleCalendarConnection {
   connectedAt           DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A phone that receives push notifications (Firebase Cloud Messaging registration token) for the signed-in person.
+model PushDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

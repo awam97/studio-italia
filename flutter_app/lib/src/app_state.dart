@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
 import 'api.dart';
 import 'i18n.dart';
+import 'push.dart';
 
 enum AuthStage { starting, offline, signedOut, signedIn }
 
@@ -32,6 +35,7 @@ class AppState extends ChangeNotifier {
       userId = session?['userId'] as String?;
       mustChangePassword = session?['mustChangePassword'] == true;
       stage = role == null ? AuthStage.signedOut : AuthStage.signedIn;
+      if (stage == AuthStage.signedIn) unawaited(Push.register());
     } on ApiException {
       stage = api.hasSession ? AuthStage.offline : AuthStage.signedOut;
     }
@@ -56,6 +60,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    await Push.unregister();
     await api.signOut();
     role = null;
     mustChangePassword = false;

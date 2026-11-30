@@ -28,6 +28,14 @@ on:
 env:
   FLUTTER_VERSION: "3.50.1"
   API_BASE: ${{ inputs.api_base || 'https://studioinitalia.net' }}
+  # Push notifications: the Firebase project's app settings, from repository variables (Settings > Secrets and variables >
+  # Actions > Variables). They are not secret. Without them the app builds without push notifications.
+  FIREBASE_DEFINES: >-
+    --dart-define=FIREBASE_API_KEY=${{ vars.FIREBASE_API_KEY }}
+    --dart-define=FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}
+    --dart-define=FIREBASE_SENDER_ID=${{ vars.FIREBASE_SENDER_ID }}
+    --dart-define=FIREBASE_ANDROID_APP_ID=${{ vars.FIREBASE_ANDROID_APP_ID }}
+    --dart-define=FIREBASE_IOS_APP_ID=${{ vars.FIREBASE_IOS_APP_ID }}
 
 jobs:
   check:
@@ -87,14 +95,14 @@ jobs:
           PROPS
       - name: Build APK
         run: |
-          flutter build apk --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          flutter build apk --release --dart-define=API_BASE="$API_BASE" $FIREBASE_DEFINES --build-number=${{ github.run_number }}
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk dist/studio-italia.apk
       # Without the keystore secrets the bundle is signed with the debug key; re-sign it with the upload key
       # (jarsigner) before sending it to Google Play.
       - name: Build app bundle for Google Play
         run: |
-          flutter build appbundle --release --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          flutter build appbundle --release --dart-define=API_BASE="$API_BASE" $FIREBASE_DEFINES --build-number=${{ github.run_number }}
           cp build/app/outputs/bundle/release/app-release.aab dist/studio-italia.aab
       - uses: actions/upload-artifact@v4
         with:
@@ -123,7 +131,7 @@ jobs:
       - name: Build unsigned IPA
         if: ${{ env.HAS_SIGNING != 'true' }}
         run: |
-          flutter build ios --release --no-codesign --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          flutter build ios --release --no-codesign --dart-define=API_BASE="$API_BASE" $FIREBASE_DEFINES --build-number=${{ github.run_number }}
           mkdir -p dist/Payload
           cp -R build/ios/iphoneos/Runner.app dist/Payload/
           (cd dist && zip -qry studio-italia-unsigned.ipa Payload && rm -rf Payload)
@@ -165,7 +173,7 @@ jobs:
           </dict></plist>
           PLIST
 
-          flutter build ios --release --config-only --dart-define=API_BASE="$API_BASE" --build-number=${{ github.run_number }}
+          flutter build ios --release --config-only --dart-define=API_BASE="$API_BASE" $FIREBASE_DEFINES --build-number=${{ github.run_number }}
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/Runner.xcarchive \
             DEVELOPMENT_TEAM="$IOS_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
