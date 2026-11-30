@@ -105,7 +105,7 @@ class Segments extends StatelessWidget {
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+                padding: EdgeInsets.symmetric(vertical: 9, horizontal: labels.length > 3 ? 2 : 4),
                 decoration: BoxDecoration(
                   color: i == selected ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
@@ -115,7 +115,7 @@ class Segments extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, fontWeight: i == selected ? FontWeight.w600 : FontWeight.w500, color: i == selected ? AppColors.ink : AppColors.muted2)),
+                    style: TextStyle(fontSize: labels.length > 3 ? 12 : 13, fontWeight: i == selected ? FontWeight.w600 : FontWeight.w500, color: i == selected ? AppColors.ink : AppColors.muted2)),
               ),
             ),
           ),

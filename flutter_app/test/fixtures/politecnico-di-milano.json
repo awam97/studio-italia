@@ -1,1 +1,540 @@
-{"university": {"name": "Politecnico di Milano", "type": "PUBLIC", "region": "Lombardia", "city": "Milan"}, "slug": "politecnico-di-milano", "programmes": [{"access": "TEST", "cities": ["Milan"], "classCode": "L-4", "field": "Disegno industriale", "id": "1627211", "language": "IT", "level": "BACHELOR", "name": "Design degli Interni", "nameEn": "Interior Design", "url": "https://www.interiordesign.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-4", "field": "Disegno industriale", "id": "1627214", "language": "IT", "level": "BACHELOR", "name": "Design della Comunicazione", "nameEn": "Communication Design", "url": "https://www.designdellacomunicazione.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-4", "field": "Disegno industriale", "id": "1627217", "language": "IT", "level": "BACHELOR", "name": "Design della Moda", "nameEn": "Fashion design", "url": "http://www.moda.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-4", "field": "Disegno industriale", "id": "1627209", "language": "IT", "level": "BACHELOR", "name": "Design del Prodotto Industriale", "nameEn": "Product Design", "url": "http://productdesign.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1625451", "language": "EN", "level": "BACHELOR", "name": "Engineering Science", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1625569", "language": "EN", "level": "BACHELOR", "name": "Industrial Engineering", "url": "https://www.ingindinf.polimi.it/", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1627232", "language": "IT", "level": "BACHELOR", "name": "Ingegneria Aerospaziale", "nameEn": "Aerospace Engineering", "url": "https://ccs-aerospaziale.polimi.it/", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-8", "field": "Ingegneria dell'informazione", "id": "1627226", "language": "IT", "level": "BACHELOR", "name": "Ingegneria Biomedica", "nameEn": "Biomedical Engineering", "url": "http://www.ccsbio.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1627234", "language": "IT", "level": "BACHELOR", "name": "Ingegneria Chimica", "nameEn": "Chemical Engineering", "url": "http://www.ccs-chimica.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-7", "field": "Ingegneria civile e ambientale", "id": "1627220", "language": "IT/EN", "level": "BACHELOR", "name": "Ingegneria Civile", "nameEn": "Civil Engineering", "url": "http://www.ingciv.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Milan"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1627233", "language": "IT", "level": "BACHELOR", "name": "Ingegneria dei Materiali e delle Nanotecnologie", "nameEn": "Materials Engineering and Nanotechnology", "url": "https://www.ccs-matnano.polimi.it", "years": 3}, {"access": "TEST", "cities": ["Lecco"], "classCode": "L-9", "field": "Ingegneria industriale", "id": "1627230", "language": "IT/EN", "level": "BACHELOR", "name": "Ingegneria della Produzione Industriale", "nameEn": "Industrial and Production Engineering", "url": "https://www.polimi.it/formazione/corsi-di-laurea/dettaglio-corso/ingegneria-della-produzione-industriale", "years": 3}], "facts": {"dsu": {"agency": "Politecnico di Milano - Servizio DSU e mobilità internazionale", "applications": 10403, "averageScholarship": 5619, "awarded": 6409, "awardedNonEu": 4109, "eligible": 6409, "housingAssigned": 985}, "enrolled": 49223, "fees": {"averageAllStudents": 1946, "averagePaid": 2510, "noTaxAreaStudents": 4952, "studentsByBand": {"upTo1000": 6664, "upTo10000": 50, "upTo2000": 7411, "upTo3000": 8509, "upTo5000": 15444}}, "universityAid": {"scholarships": 2239}}, "housing": [{"city": "Milan", "collegeBeds": 852, "dsuBeds": 5836}, {"city": "Lecco", "dsuBeds": 198}, {"city": "Piacenza", "dsuBeds": 251}, {"city": "Mantua", "dsuBeds": 63}, {"city": "Cremona", "dsuBeds": 48}], "programmeLabels": {"1627211": "Design degli Interni", "1627214": "Design della Comunicazione", "1627217": "Design della Moda", "1627209": "Design del Prodotto Industriale", "1625451": "Engineering Science", "1625569": "Industrial Engineering", "1627232": "Ingegneria Aerospaziale", "1627226": "Ingegneria Biomedica", "1627234": "Ingegneria Chimica", "1627220": "Ingegneria Civile", "1627233": "Ingegneria dei Materiali e delle Nanotecnologie", "1627230": "Ingegneria della Produzione Industriale"}}
+{
+ "university": {
+  "name": "Politecnico di Milano",
+  "type": "PUBLIC",
+  "region": "Lombardia",
+  "city": "Milan"
+ },
+ "slug": "politecnico-di-milano",
+ "programmes": [
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-4",
+   "field": "Disegno industriale",
+   "id": "1627211",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Design degli Interni",
+   "nameEn": "Interior Design",
+   "url": "https://www.interiordesign.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-4",
+   "field": "Disegno industriale",
+   "id": "1627214",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Design della Comunicazione",
+   "nameEn": "Communication Design",
+   "url": "https://www.designdellacomunicazione.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-4",
+   "field": "Disegno industriale",
+   "id": "1627217",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Design della Moda",
+   "nameEn": "Fashion design",
+   "url": "http://www.moda.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-4",
+   "field": "Disegno industriale",
+   "id": "1627209",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Design del Prodotto Industriale",
+   "nameEn": "Product Design",
+   "url": "http://productdesign.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1625451",
+   "language": "EN",
+   "level": "BACHELOR",
+   "name": "Engineering Science",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1625569",
+   "language": "EN",
+   "level": "BACHELOR",
+   "name": "Industrial Engineering",
+   "url": "https://www.ingindinf.polimi.it/",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1627232",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Ingegneria Aerospaziale",
+   "nameEn": "Aerospace Engineering",
+   "url": "https://ccs-aerospaziale.polimi.it/",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-8",
+   "field": "Ingegneria dell'informazione",
+   "id": "1627226",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Ingegneria Biomedica",
+   "nameEn": "Biomedical Engineering",
+   "url": "http://www.ccsbio.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1627234",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Ingegneria Chimica",
+   "nameEn": "Chemical Engineering",
+   "url": "http://www.ccs-chimica.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-7",
+   "field": "Ingegneria civile e ambientale",
+   "id": "1627220",
+   "language": "IT/EN",
+   "level": "BACHELOR",
+   "name": "Ingegneria Civile",
+   "nameEn": "Civil Engineering",
+   "url": "http://www.ingciv.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Milan"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1627233",
+   "language": "IT",
+   "level": "BACHELOR",
+   "name": "Ingegneria dei Materiali e delle Nanotecnologie",
+   "nameEn": "Materials Engineering and Nanotechnology",
+   "url": "https://www.ccs-matnano.polimi.it",
+   "years": 3
+  },
+  {
+   "access": "TEST",
+   "cities": [
+    "Lecco"
+   ],
+   "classCode": "L-9",
+   "field": "Ingegneria industriale",
+   "id": "1627230",
+   "language": "IT/EN",
+   "level": "BACHELOR",
+   "name": "Ingegneria della Produzione Industriale",
+   "nameEn": "Industrial and Production Engineering",
+   "url": "https://www.polimi.it/formazione/corsi-di-laurea/dettaglio-corso/ingegneria-della-produzione-industriale",
+   "years": 3
+  }
+ ],
+ "facts": {
+  "dsu": {
+   "agency": "Politecnico di Milano - Servizio DSU e mobilità internazionale",
+   "applications": 10403,
+   "averageScholarship": 5619,
+   "awarded": 6409,
+   "awardedNonEu": 4109,
+   "eligible": 6409,
+   "housingAssigned": 985
+  },
+  "enrolled": 49223,
+  "fees": {
+   "averageAllStudents": 1946,
+   "averagePaid": 2510,
+   "noTaxAreaStudents": 4952,
+   "studentsByBand": {
+    "upTo1000": 6664,
+    "upTo10000": 50,
+    "upTo2000": 7411,
+    "upTo3000": 8509,
+    "upTo5000": 15444
+   }
+  },
+  "universityAid": {
+   "scholarships": 2239
+  }
+ },
+ "housing": [
+  {
+   "city": "Milan",
+   "collegeBeds": 852,
+   "dsuBeds": 5836
+  },
+  {
+   "city": "Lecco",
+   "dsuBeds": 198
+  },
+  {
+   "city": "Piacenza",
+   "dsuBeds": 251
+  },
+  {
+   "city": "Mantua",
+   "dsuBeds": 63
+  },
+  {
+   "city": "Cremona",
+   "dsuBeds": 48
+  }
+ ],
+ "programmeLabels": {
+  "1627211": "Design degli Interni",
+  "1627214": "Design della Comunicazione",
+  "1627217": "Design della Moda",
+  "1627209": "Design del Prodotto Industriale",
+  "1625451": "Engineering Science",
+  "1625569": "Industrial Engineering",
+  "1627232": "Ingegneria Aerospaziale",
+  "1627226": "Ingegneria Biomedica",
+  "1627234": "Ingegneria Chimica",
+  "1627220": "Ingegneria Civile",
+  "1627233": "Ingegneria dei Materiali e delle Nanotecnologie",
+  "1627230": "Ingegneria della Produzione Industriale"
+ },
+ "officialCalls": {
+  "admissions": [
+   {
+    "source": {
+     "id": "polimi-master",
+     "kind": "ADMISSION",
+     "label": "Master's, application for international students",
+     "url": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/application"
+    },
+    "checkedAt": "2026-11-30T00:00:00.000Z",
+    "changedAt": "2026-11-30T00:00:00.000Z",
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Master's applications for September 2027 open on 1 October 2026; applying by 1 December 2026 costs €50 and gives results sooner. Results by the end of May 2027.",
+     "ar": "يبدأ التقديم للماجستير لدفعة سبتمبر 2027 في 1 أكتوبر 2026؛ التقديم قبل 1 ديسمبر 2026 يكلف 50 يورو ويعطي نتائج أسرع. النتائج بحلول نهاية مايو 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Engineering master's, September 2027 intake",
+       "ar": "ماجستير الهندسة، دفعة سبتمبر 2027"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "All international applicants",
+       "ar": "جميع المتقدمين الدوليين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "1st call (early bird)",
+         "ar": "الجولة الأولى (تقديم مبكر)"
+        },
+        "opens": "2026-10-01",
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "2nd call",
+         "ar": "الجولة الثانية"
+        },
+        "opens": "2027-01-12",
+        "closes": "2027-02-25"
+       },
+       {
+        "label": {
+         "en": "Additional call, EEA and non-EEA residents in Italy only",
+         "ar": "جولة إضافية لمواطني المنطقة الاقتصادية الأوروبية والمقيمين في إيطاليا فقط"
+        },
+        "opens": "2027-03-01",
+        "closes": "2027-03-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Original university transcript, scanned front and back",
+        "ar": "كشف الدرجات الجامعي الأصلي ممسوحًا من الوجهين"
+       },
+       {
+        "en": "Bachelor's degree certificate or certificate of attendance",
+        "ar": "شهادة البكالوريوس أو شهادة القيد"
+       },
+       {
+        "en": "English language certificate",
+        "ar": "شهادة اللغة الإنجليزية"
+       },
+       {
+        "en": "Other documents listed in the online application",
+        "ar": "مستندات أخرى مذكورة في طلب التقديم الإلكتروني"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two programmes per semester",
+        "ar": "التقديم على برنامجين كحد أقصى في كل فصل"
+       },
+       {
+        "en": "GPA must meet the minimum for your country",
+        "ar": "يجب أن يستوفي المعدل الحد الأدنى المحدد لبلدك"
+       },
+       {
+        "en": "Architecture and Design admit only in September",
+        "ar": "العمارة والتصميم تقبل في سبتمبر فقط"
+       }
+      ],
+      "fee": {
+       "en": "€50 early bird (1 October – 1 December 2026), then €150; non-refundable",
+       "ar": "50 يورو للتقديم المبكر (1 أكتوبر – 1 ديسمبر 2026)، ثم 150 يورو؛ غير مستردة"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+     },
+     {
+      "title": {
+       "en": "Architecture and Design master's, September 2027 intake",
+       "ar": "ماجستير العمارة والتصميم، دفعة سبتمبر 2027"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "All international applicants",
+       "ar": "جميع المتقدمين الدوليين"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "General call",
+         "ar": "الجولة العامة"
+        },
+        "opens": "2026-10-01",
+        "closes": "2027-01-28"
+       },
+       {
+        "label": {
+         "en": "Early bird deadline",
+         "ar": "الموعد المبكر"
+        },
+        "opens": null,
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "Additional call, EEA and non-EEA residents in Italy only",
+         "ar": "جولة إضافية لمواطني المنطقة الاقتصادية الأوروبية والمقيمين في إيطاليا فقط"
+        },
+        "opens": "2027-03-01",
+        "closes": "2027-03-18"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Original university transcript, scanned front and back",
+        "ar": "كشف الدرجات الجامعي الأصلي ممسوحًا من الوجهين"
+       },
+       {
+        "en": "Bachelor's degree certificate or certificate of attendance",
+        "ar": "شهادة البكالوريوس أو شهادة القيد"
+       },
+       {
+        "en": "English language certificate",
+        "ar": "شهادة اللغة الإنجليزية"
+       },
+       {
+        "en": "Other documents listed in the online application",
+        "ar": "مستندات أخرى مذكورة في طلب التقديم الإلكتروني"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Apply to at most two programmes per semester",
+        "ar": "التقديم على برنامجين كحد أقصى في كل فصل"
+       },
+       {
+        "en": "GPA must meet the minimum for your country",
+        "ar": "يجب أن يستوفي المعدل الحد الأدنى المحدد لبلدك"
+       },
+       {
+        "en": "Architecture and Design admit only in September",
+        "ar": "العمارة والتصميم تقبل في سبتمبر فقط"
+       }
+      ],
+      "fee": {
+       "en": "€50 early bird (1 October – 1 December 2026), then €150; non-refundable",
+       "ar": "50 يورو للتقديم المبكر (1 أكتوبر – 1 ديسمبر 2026)، ثم 150 يورو؛ غير مستردة"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-magistrale/foreign-qualification/deadlines"
+     }
+    ]
+   }
+  ],
+  "scholarships": [
+   {
+    "source": {
+     "id": "dsu-polimi",
+     "kind": "SCHOLARSHIP",
+     "label": "DSU and university scholarships",
+     "url": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships"
+    },
+    "checkedAt": "2026-11-30T00:00:00.000Z",
+    "changedAt": "2026-11-30T00:00:00.000Z",
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "2027/28 merit scholarships (full fee waiver, some with up to €10,000/year) for international MSc applicants who apply in the Early bird window, 1 October – 1 December 2026. DSU need-based scholarships follow a yearly call.",
+     "ar": "منح الجدارة 2027/28 (إعفاء كامل، وبعضها حتى 10,000 يورو سنويًا) للمتقدمين الدوليين للماجستير في نافذة Early bird من 1 أكتوبر إلى 1 ديسمبر 2026. منح DSU حسب الحاجة تتبع إعلانًا سنويًا."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Merit-based scholarships for international MSc students",
+       "ar": "منح الجدارة لطلاب الماجستير الدوليين"
+      },
+      "programme": null,
+      "level": "MASTER",
+      "applicants": {
+       "en": "International applicants to English-taught MSc programmes who applied in the Early bird period",
+       "ar": "المتقدمون الدوليون لبرامج الماجستير بالإنجليزية الذين قدّموا في فترة Early bird"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "Early bird MSc application with fee paid",
+         "ar": "التقديم المبكر للماجستير مع دفع الرسوم"
+        },
+        "opens": "2026-10-01",
+        "closes": "2026-12-01"
+       },
+       {
+        "label": {
+         "en": "English certificate submitted by",
+         "ar": "تقديم شهادة اللغة الإنجليزية قبل"
+        },
+        "opens": null,
+        "closes": "2027-03-04"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Scholarship application form on Polimi Online Services",
+        "ar": "نموذج طلب المنحة على خدمات بوليتكنيكو ميلانو الإلكترونية"
+       },
+       {
+        "en": "Valid English proficiency certificate",
+        "ar": "شهادة كفاءة لغة إنجليزية سارية"
+       },
+       {
+        "en": "Portfolio where the programme requires one",
+        "ar": "ملف أعمال إذا طلبه البرنامج"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Selection on previous education, GPA, academic achievements and fit with the MSc",
+        "ar": "الاختيار حسب التعليم السابق والمعدل والإنجازات الأكاديمية والتوافق مع برنامج الماجستير"
+       }
+      ],
+      "fee": {
+       "en": "Full tuition waiver (pay only about €170 admin fee); some include up to €10,000 gross per year",
+       "ar": "إعفاء كامل من الرسوم (تدفع نحو 170 يورو رسومًا إدارية فقط)؛ وبعضها يشمل حتى 10,000 يورو إجمالي سنويًا"
+      },
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships"
+     },
+     {
+      "title": {
+       "en": "DSU right-to-study scholarships",
+       "ar": "منح حق الدراسة DSU"
+      },
+      "programme": null,
+      "level": "ANY",
+      "applicants": {
+       "en": "Admitted bachelor's and master's students",
+       "ar": "طلاب البكالوريوس والماجستير المقبولون"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [],
+      "documents": [
+       {
+        "en": "Economic documents on family income and assets abroad, translated and legalised as the call requires",
+        "ar": "المستندات الاقتصادية عن دخل الأسرة وممتلكاتها في الخارج، مترجمة ومصدقة كما يشترط الإعلان"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Family income (university ISEE, or the equivalent for income abroad) below the call's thresholds",
+        "ar": "دخل الأسرة (ISEE الجامعي أو ما يعادله للدخل في الخارج) أقل من حدود الإعلان"
+       },
+       {
+        "en": "Merit: first-year students must earn a minimum number of credits by the call's deadline to keep the scholarship",
+        "ar": "الجدارة: على طلاب السنة الأولى تحقيق حد أدنى من الساعات المعتمدة قبل موعد الإعلان للاحتفاظ بالمنحة"
+       },
+       {
+        "en": "You can apply before enrolling; a new application is needed every year",
+        "ar": "يمكنك التقديم قبل التسجيل؛ ويلزم طلب جديد كل سنة"
+       },
+       {
+        "en": "The DSU call (bando) is issued yearly, usually in summer",
+        "ar": "يصدر إعلان DSU سنويًا، عادة في الصيف"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -6,6 +6,7 @@ import '../../i18n.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import '../auth_screens.dart';
+import 'official_calls.dart';
 
 const levelShort = {'BACHELOR': "Bachelor's", 'MASTER': "Master's", 'SINGLE_CYCLE': 'Single-cycle'};
 const _studyTypeForLevel = {'BACHELOR': 'BACHELOR', 'MASTER': 'MASTER', 'SINGLE_CYCLE': 'MASTER'};
@@ -211,6 +212,8 @@ class _UniversityScreenState extends State<UniversityScreen> {
           final housing = (data['housing'] as List? ?? const []).whereType<Map<String, dynamic>>().toList();
           final dsu = facts['dsu'] as Map<String, dynamic>?;
           final fees = facts['fees'] as Map<String, dynamic>?;
+          final official = data['officialCalls'] as Map<String, dynamic>? ?? const {};
+          List<Map<String, dynamic>> calls(String key) => (official[key] as List? ?? const []).whereType<Map<String, dynamic>>().toList();
           if (!_openedProgramme && widget.programmeId != null) {
             _openedProgramme = true;
             final match = programmes.where((item) => item['id'] == widget.programmeId).firstOrNull;
@@ -258,7 +261,7 @@ class _UniversityScreenState extends State<UniversityScreen> {
                 ]),
                 const SizedBox(height: 14),
                 Segments(
-                  labels: ['${t('Programmes')} ${programmes.length}', t('Scholarships'), t('Housing')],
+                  labels: [t('Programmes'), t('Admissions'), t('Scholarships'), t('Housing')],
                   selected: _tab,
                   onChanged: (value) => setState(() => _tab = value),
                 ),
@@ -290,8 +293,18 @@ class _UniversityScreenState extends State<UniversityScreen> {
                       ]),
                     ),
                 ],
-                if (_tab == 1) _Scholarships(dsu: dsu, fees: fees, aid: facts['universityAid'] as Map<String, dynamic>?),
-                if (_tab == 2)
+                if (_tab == 1)
+                  OfficialCallsList(
+                    views: calls('admissions'),
+                    emptyText: t('No calls have been collected for this university yet. Each programme\'s admission route is in the Programmes tab.'),
+                  ),
+                if (_tab == 2) ...[
+                  _Scholarships(dsu: dsu, fees: fees, aid: facts['universityAid'] as Map<String, dynamic>?),
+                  const SizedBox(height: 16),
+                  SectionTitle(t('Scholarship calls and deadlines')),
+                  OfficialCallsList(views: calls('scholarships'), emptyText: t('No scholarship calls have been collected for this university yet.')),
+                ],
+                if (_tab == 3)
                   housing.isEmpty
                       ? EmptyState(icon: Icons.bed_outlined, title: t('No housing data for this university'))
                       : AppCard(
