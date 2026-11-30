@@ -253,6 +253,108 @@
   "admissions": [
    {
     "source": {
+     "id": "polimi-bachelor",
+     "kind": "ADMISSION",
+     "label": "Bachelor's, students with a foreign degree",
+     "url": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-programmes/students-with-non-italian-qualification"
+    },
+    "checkedAt": "2026-11-30",
+    "changedAt": "2026-11-30",
+    "academicYear": "2027/28",
+    "summary": {
+     "en": "Bachelor's applicants with a non-Italian qualification take the admission test like everyone else and upload school documents; final documents are due 9 September and 31 October 2027.",
+     "ar": "يخضع المتقدمون للبكالوريوس بشهادة غير إيطالية لاختبار القبول مثل الجميع ويرفعون مستنداتهم المدرسية؛ آخر موعد للمستندات النهائية 9 سبتمبر و31 أكتوبر 2027."
+    },
+    "calls": [
+     {
+      "title": {
+       "en": "Bachelor's degrees, non-Italian school qualification",
+       "ar": "البكالوريوس، شهادة ثانوية غير إيطالية"
+      },
+      "programme": null,
+      "level": "BACHELOR",
+      "applicants": {
+       "en": "All applicants with a non-Italian secondary school qualification",
+       "ar": "جميع المتقدمين الحاصلين على شهادة ثانوية غير إيطالية"
+      },
+      "academicYear": "2027/28",
+      "deadlines": [
+       {
+        "label": {
+         "en": "School grades and enrolment certificate",
+         "ar": "درجات المدرسة وشهادة القيد"
+        },
+        "opens": null,
+        "closes": null
+       },
+       {
+        "label": {
+         "en": "Final diploma and additional documents",
+         "ar": "الشهادة النهائية والمستندات الإضافية"
+        },
+        "opens": null,
+        "closes": "2027-09-09"
+       },
+       {
+        "label": {
+         "en": "Declaration of Value, Diploma Supplement or CIMEA statement; apostille or CIMEA verification",
+         "ar": "إقرار القيمة أو ملحق الشهادة أو بيان CIMEA؛ أبوستيل أو تحقق CIMEA"
+        },
+        "opens": null,
+        "closes": "2027-10-31"
+       }
+      ],
+      "documents": [
+       {
+        "en": "Detailed grades from the last three years of school, stamped and signed",
+        "ar": "درجات السنوات الثلاث الأخيرة من المدرسة مختومة وموقعة"
+       },
+       {
+        "en": "Letter from the school confirming enrolment in the final year, or the final diploma",
+        "ar": "خطاب من المدرسة يؤكد القيد في السنة النهائية، أو الشهادة النهائية"
+       },
+       {
+        "en": "Official translation if not in English, French or Spanish",
+        "ar": "ترجمة رسمية إذا لم تكن بالإنجليزية أو الفرنسية أو الإسبانية"
+       },
+       {
+        "en": "Final secondary school diploma",
+        "ar": "شهادة الثانوية النهائية"
+       },
+       {
+        "en": "Declaration of Value, Diploma Supplement or CIMEA Statement of Comparability or Correspondence",
+        "ar": "إقرار القيمة أو ملحق الشهادة أو بيان المقارنة أو المطابقة من CIMEA"
+       },
+       {
+        "en": "e-Apostille or CIMEA Statement of Verification for the diploma",
+        "ar": "أبوستيل إلكتروني أو بيان تحقق CIMEA للشهادة"
+       }
+      ],
+      "conditions": [
+       {
+        "en": "Pass the Politecnico admission test (or record an accepted alternative test)",
+        "ar": "اجتياز اختبار القبول في البوليتكنيكو (أو تسجيل اختبار بديل مقبول)"
+       },
+       {
+        "en": "Meet the MUR minimum years of schooling (usually 12)",
+        "ar": "استيفاء الحد الأدنى لسنوات الدراسة حسب وزارة MUR (عادة 12 سنة)"
+       },
+       {
+        "en": "Italian or English language certificate, depending on the programme language",
+        "ar": "شهادة لغة إيطالية أو إنجليزية حسب لغة البرنامج"
+       },
+       {
+        "en": "Non-EU students living abroad need a study visa",
+        "ar": "يحتاج الطلاب غير الأوروبيين المقيمون في الخارج إلى تأشيرة دراسة"
+       }
+      ],
+      "fee": null,
+      "sourceUrl": "https://www.polimi.it/en/prospective-students/how-to-apply/admission-to-laurea-programmes/students-with-non-italian-qualification/documents"
+     }
+    ]
+   },
+   {
+    "source": {
      "id": "polimi-master",
      "kind": "ADMISSION",
      "label": "Master's, application for international students",

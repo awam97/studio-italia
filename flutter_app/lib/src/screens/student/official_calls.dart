@@ -40,6 +40,20 @@ class OfficialCallsList extends StatelessWidget {
   }
 }
 
+/// The admission calls that apply to a programme of [level] (BACHELOR, MASTER, SINGLE_CYCLE): calls for that
+/// level plus calls open to every level. Sources left with no calls are dropped.
+List<Map<String, dynamic>> callsForLevel(List<Map<String, dynamic>> views, String level) {
+  final result = <Map<String, dynamic>>[];
+  for (final view in views) {
+    final calls = (view['calls'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .where((call) => call['level'] == level || call['level'] == 'ANY' || call['level'] == null)
+        .toList();
+    if (calls.isNotEmpty) result.add({...view, 'calls': calls});
+  }
+  return result;
+}
+
 String _pick(Tr t, dynamic text) {
   if (text is! Map) return '';
   final ar = '${text['ar'] ?? ''}';

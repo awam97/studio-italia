@@ -219,7 +219,7 @@ class _UniversityScreenState extends State<UniversityScreen> {
             final match = programmes.where((item) => item['id'] == widget.programmeId).firstOrNull;
             if (match != null) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _showProgramme(context, university, match, '${labels[match['id']] ?? match['name']}');
+                if (mounted) _showProgramme(context, university, match, '${labels[match['id']] ?? match['name']}', calls('admissions'));
               });
             }
           }
@@ -261,7 +261,7 @@ class _UniversityScreenState extends State<UniversityScreen> {
                 ]),
                 const SizedBox(height: 14),
                 Segments(
-                  labels: [t('Programmes'), t('Admissions'), t('Scholarships'), t('Housing')],
+                  labels: [t('Programmes'), t('Scholarships'), t('Housing')],
                   selected: _tab,
                   onChanged: (value) => setState(() => _tab = value),
                 ),
@@ -287,24 +287,19 @@ class _UniversityScreenState extends State<UniversityScreen> {
                           if (i > 0) const Divider(),
                           _ProgrammeRow(
                             programme: shown[i],
-                            onTap: () => _showProgramme(context, university, shown[i], '${labels[shown[i]['id']] ?? shown[i]['name']}'),
+                            onTap: () => _showProgramme(context, university, shown[i], '${labels[shown[i]['id']] ?? shown[i]['name']}', calls('admissions')),
                           ),
                         ],
                       ]),
                     ),
                 ],
-                if (_tab == 1)
-                  OfficialCallsList(
-                    views: calls('admissions'),
-                    emptyText: t('No calls have been collected for this university yet. Each programme\'s admission route is in the Programmes tab.'),
-                  ),
-                if (_tab == 2) ...[
+                if (_tab == 1) ...[
                   _Scholarships(dsu: dsu, fees: fees, aid: facts['universityAid'] as Map<String, dynamic>?),
                   const SizedBox(height: 16),
                   SectionTitle(t('Scholarship calls and deadlines')),
                   OfficialCallsList(views: calls('scholarships'), emptyText: t('No scholarship calls have been collected for this university yet.')),
                 ],
-                if (_tab == 3)
+                if (_tab == 2)
                   housing.isEmpty
                       ? EmptyState(icon: Icons.bed_outlined, title: t('No housing data for this university'))
                       : AppCard(
@@ -341,11 +336,12 @@ class _UniversityScreenState extends State<UniversityScreen> {
     return '${value.toInt()}';
   }
 
-  void _showProgramme(BuildContext context, Map<String, dynamic> university, Map<String, dynamic> programme, String label) {
+  void _showProgramme(BuildContext context, Map<String, dynamic> university, Map<String, dynamic> programme, String label, List<Map<String, dynamic>> admissions) {
     final t = tr(context);
     final name = '${programme['nameEn'] ?? programme['name']}';
     final (access, accessTone) = _accessLabel('${programme['access']}');
     final url = '${programme['url'] ?? ''}';
+    final calls = callsForLevel(admissions, '${programme['level']}');
     showFormSheet<void>(
       context,
       title: name,
@@ -368,6 +364,11 @@ class _UniversityScreenState extends State<UniversityScreen> {
             value: Uri.tryParse(url)?.host.replaceFirst('www.', '') ?? url,
             onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
           ),
+        if (calls.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          SectionTitle(t('Admission calls and deadlines')),
+          OfficialCallsList(views: calls, emptyText: ''),
+        ],
         const SizedBox(height: 16),
         // Advisors explore too, but only students apply.
         if (appState.role == 'student') OrangeButton(
