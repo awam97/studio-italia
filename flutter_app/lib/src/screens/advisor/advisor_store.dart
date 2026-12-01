@@ -68,6 +68,7 @@ class AdvisorStore extends ChangeNotifier {
 
   /// Active applications; archived ones are listed separately.
   List<AdvisorStudent> get students => _all.where((item) => !item.archived).toList();
+  List<AdvisorStudent> get studentsIncludingArchived => _all;
   List<AdvisorStudent> get archivedStudents => _all.where((item) => item.archived).toList();
 
   /// Calls whose time has passed (last 30 days, newest first). BOOKED ones were not marked as held: missed.

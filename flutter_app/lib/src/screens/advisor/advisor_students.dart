@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_state.dart';
@@ -13,6 +14,7 @@ import '../student/universities.dart' show FilterPill;
 import 'advisor_shell.dart';
 import 'advisor_store.dart';
 
+/// Opens a student's screen. [tab]: 0 profile, 1 journey, 2 documents, 3 payments.
 Future<void> openStudent(BuildContext context, AdvisorStore store, String applicationId, {int tab = 0}) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudentDetailScreen(store: store, applicationId: applicationId, initialTab: tab)));
 
@@ -216,11 +218,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 ],
               ]),
               const SizedBox(height: 16),
-              Segments(labels: [t('Journey'), t('Documents'), t('Payments')], selected: _tab, onChanged: (value) => setState(() => _tab = value)),
+              Segments(labels: [t('Profile'), t('Journey'), t('Documents'), t('Payments')], selected: _tab, onChanged: (value) => setState(() => _tab = value)),
               const SizedBox(height: 12),
-              if (_tab == 0) _JourneyList(store: widget.store, item: item),
-              if (_tab == 1) _DocumentList(store: widget.store, item: item),
-              if (_tab == 2) _PaymentList(store: widget.store, item: item),
+              if (_tab == 0) StudentProfileDetails(store: widget.store, item: item),
+              if (_tab == 1) _JourneyList(store: widget.store, item: item),
+              if (_tab == 2) _DocumentList(store: widget.store, item: item),
+              if (_tab == 3) _PaymentList(store: widget.store, item: item),
             ]),
           ),
         );
@@ -267,6 +270,134 @@ class _Action extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          ]),
+        ),
+      );
+}
+
+/// The student's personal details, study destination, other applications and calls: what an advisor
+/// needs to know about the person before a call or a review.
+class StudentProfileDetails extends StatelessWidget {
+  const StudentProfileDetails({super.key, required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  static const _studyTypes = {'COURSE': 'Course', 'BACHELOR': 'Bachelor', 'MASTER': 'Master', 'PHD': 'PhD'};
+
+  static int? ageFrom(String dateOfBirth, [DateTime? today]) {
+    final birth = DateTime.tryParse(dateOfBirth.length >= 10 ? dateOfBirth.substring(0, 10) : dateOfBirth);
+    if (birth == null) return null;
+    final now = today ?? DateTime.now();
+    var age = now.year - birth.year;
+    if (now.month < birth.month || (now.month == birth.month && now.day < birth.day)) age -= 1;
+    return age >= 0 && age < 130 ? age : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final json = item.json['student'] as Map<String, dynamic>? ?? const {};
+    final phone = '${json['phone'] ?? ''}'.trim();
+    final city = '${json['city'] ?? ''}'.trim();
+    final dateOfBirth = '${json['dateOfBirth'] ?? ''}'.trim();
+    final birth = DateTime.tryParse(dateOfBirth);
+    final age = ageFrom(dateOfBirth);
+    final application = item.application;
+    final studyType = _studyTypes['${application['studyType'] ?? ''}'];
+    final applied = DateTime.tryParse('${application['applicationDate'] ?? ''}');
+    final others = store.studentsIncludingArchived.where((other) => other.student.id == item.student.id && other.applicationId != item.applicationId).toList();
+    final upcoming = store.appointments.where((call) => call['applicationId'] == item.applicationId).toList();
+    final past = store.pastAppointments.where((call) => call['applicationId'] == item.applicationId).toList();
+    final missing = Text(t('Not filled'), style: const TextStyle(color: AppColors.muted));
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Section(title: t('Personal details'), rows: [
+        _DetailRow(label: t('Email'), value: Text(item.student.email, textDirection: TextDirection.ltr), onTap: item.student.email.isEmpty ? null : () => launchUrl(Uri(scheme: 'mailto', path: item.student.email))),
+        _DetailRow(label: t('Phone'), value: phone.isEmpty ? missing : Text(phone, textDirection: TextDirection.ltr), onTap: phone.isEmpty ? null : () => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'\s+'), '')))),
+        _DetailRow(label: t('City'), value: city.isEmpty ? missing : Text(city)),
+        _DetailRow(label: t('Date of birth'), value: birth == null ? missing : Text(age == null ? t.date(birth) : '${t.date(birth)} · ${t('{age} years', {'age': age})}')),
+      ]),
+      const SizedBox(height: 14),
+      _Section(title: t('Study destination'), rows: [
+        _DetailRow(label: t('University'), value: item.university.isEmpty ? missing : Text(item.university)),
+        if (item.programme.isNotEmpty) _DetailRow(label: t('Programme'), value: Text(item.programme)),
+        _DetailRow(label: t('Type of study'), value: studyType == null ? missing : Text(t(studyType))),
+        _DetailRow(label: t('Date of application'), value: applied == null ? missing : Text(t.date(applied))),
+      ]),
+      if (others.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        _Section(title: t('Applications'), rows: [
+          for (final other in others)
+            _DetailRow(
+              label: other.university.isEmpty ? '${other.application['title'] ?? ''}' : other.university,
+              value: Text(other.archived ? t('Archived') : t('Phase {number}', {'number': other.currentPhase?.order ?? '-'})),
+              onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => StudentDetailScreen(store: store, applicationId: other.applicationId))),
+            ),
+        ]),
+      ],
+      const SizedBox(height: 14),
+      _Section(title: t('Calls'), rows: [
+        if (upcoming.isEmpty && past.isEmpty) _DetailRow(label: t('No calls yet'), value: const SizedBox.shrink()),
+        for (final call in upcoming) _callRow(context, call, upcoming: true),
+        for (final call in past) _callRow(context, call, upcoming: false),
+      ]),
+    ]);
+  }
+
+  Widget _callRow(BuildContext context, Map<String, dynamic> call, {required bool upcoming}) {
+    final t = tr(context);
+    final starts = DateTime.tryParse('${call['startsAt']}')?.toLocal();
+    final held = call['status'] == 'COMPLETED';
+    final url = '${call['meetingUrl'] ?? ''}';
+    return _DetailRow(
+      label: starts == null ? '' : '${t.dayMonth(starts)} · ${t.time(starts)}',
+      value: StatusChip(t(upcoming ? 'Upcoming' : held ? 'Held' : 'Missed'), tone: upcoming ? Tone.blue : held ? Tone.green : Tone.red),
+      onTap: upcoming && url.isNotEmpty ? () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication) : null,
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.rows});
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(title, style: display(context, 17)),
+          const SizedBox(height: 4),
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) const Divider(height: 1), rows[i]],
+        ]),
+      );
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value, this.onTap});
+  final String label;
+  final Widget value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Row(children: [
+            Expanded(child: Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 13))),
+            const SizedBox(width: 12),
+            Flexible(
+              flex: 2,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: DefaultTextStyle.merge(
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: onTap == null ? AppColors.ink : AppColors.link),
+                  child: value,
+                ),
+              ),
+            ),
           ]),
         ),
       );

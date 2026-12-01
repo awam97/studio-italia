@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       if (seen.has(entry.student.id)) continue;
       if (!normalise(`${entry.student.name} ${entry.student.email}`).includes(query)) continue;
       seen.add(entry.student.id);
-      results.push({ kind: "student", title: entry.student.name, detail: `${entry.student.email} · ${entry.application.title}`, href: `/advisor/messages?studentId=${encodeURIComponent(entry.student.id)}` });
+      results.push({ kind: "student", title: entry.student.name, detail: `${entry.student.email} · ${entry.application.title}`, href: `/advisor/students/${encodeURIComponent(entry.student.id)}` });
       if (seen.size >= 5) break;
     }
   }

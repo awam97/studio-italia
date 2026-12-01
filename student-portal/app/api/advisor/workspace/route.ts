@@ -21,7 +21,7 @@ export async function GET() {
   const nameOf = (applicationId: string, studentId: string) => (workspace.students.find((item) => item.application.id === applicationId) ?? workspace.students.find((item) => item.student.id === studentId))?.student.name ?? "Student";
   return NextResponse.json({
     students: workspace.students.map(({ student, application, phases, documents, payments }) => ({
-      student: { id: student.id, name: student.name, email: student.email, hasPhoto: Boolean(student.avatarStorageKey) },
+      student: { id: student.id, name: student.name, email: student.email, hasPhoto: Boolean(student.avatarStorageKey), phone: student.phone ?? "", city: student.city ?? "", dateOfBirth: student.dateOfBirth ?? "" },
       application: { id: application.id, archived: Boolean(application.archivedAt), archivedAt: application.archivedAt ?? null, title: application.title, status: application.status, university: application.university ?? "", programme: application.programme ?? "", studyType: application.studyType ?? "", applicationDate: application.applicationDate ?? "", progress: application.progress },
       phases: phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })),
       documents: documents.map((document) => ({ id: document.id, name: document.name, status: document.status, mimeType: document.mimeType ?? "", hasFile: Boolean(document.storageKey), advisorNote: document.advisorNote ?? "" })),

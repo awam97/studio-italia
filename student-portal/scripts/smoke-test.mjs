@@ -187,6 +187,11 @@ for (const path of ["/advisor", "/advisor/students", "/advisor/phases", "/adviso
   const page = await request(path, { headers: { cookie: advisorCookie } });
   assert(page.status === 200, `advisor page failed: ${path}`);
 }
+const advisorStudentProfile = await request("/advisor/students/student-001", { headers: { cookie: advisorCookie } });
+const advisorStudentProfileHtml = await advisorStudentProfile.text();
+assert(advisorStudentProfile.status === 200 && advisorStudentProfileHtml.includes("student-profile-head") && advisorStudentProfileHtml.includes("Personal details") && advisorStudentProfileHtml.includes("student@studio-italia.local"), "advisor student profile page is missing the student's details");
+const advisorUnknownStudentHtml = await (await request("/advisor/students/advisor-001", { headers: { cookie: advisorCookie } })).text();
+assert(advisorUnknownStudentHtml.includes("Student not found") && !advisorUnknownStudentHtml.includes("student-profile-head"), "advisor can open a profile of someone who is not their student");
 const advisorKanbanPage = await request("/advisor/students", { headers: { cookie: advisorCookie } });
 const advisorKanbanHtml = await advisorKanbanPage.text();
 assert(advisorKanbanHtml.includes("student-kanban-board"), "advisor student page is missing the Kanban board");

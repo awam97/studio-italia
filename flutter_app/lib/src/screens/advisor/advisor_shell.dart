@@ -186,7 +186,7 @@ class _TodayTab extends StatelessWidget {
           icon: Icons.description_outlined,
           title: t('Review {name}', {'name': document.name}),
           subtitle: student.student.name,
-          onTap: () => openStudent(context, store, student.applicationId, tab: 1),
+          onTap: () => openStudent(context, store, student.applicationId, tab: 2),
         ));
       }
       for (final payment in student.payments.where((payment) => payment.status == 'PROCESSING')) {
@@ -195,7 +195,7 @@ class _TodayTab extends StatelessWidget {
           tone: Tone.green,
           title: t('Check payment of {amount}', {'amount': t.money(payment.amountCents, payment.currency)}),
           subtitle: student.student.name,
-          onTap: () => openStudent(context, store, student.applicationId, tab: 2),
+          onTap: () => openStudent(context, store, student.applicationId, tab: 3),
         ));
       }
     }
@@ -617,7 +617,7 @@ class _PaymentsTabState extends State<_PaymentsTab> {
               child: Column(children: [
                 for (var i = 0; i < shown.length; i++) ...[
                   if (i > 0) const Divider(),
-                  _PaymentRow(student: shown[i].$1, payment: shown[i].$2, onTap: () => openStudent(context, widget.store, shown[i].$1.applicationId, tab: 2)),
+                  _PaymentRow(student: shown[i].$1, payment: shown[i].$2, onTap: () => openStudent(context, widget.store, shown[i].$1.applicationId, tab: 3)),
                 ],
               ]),
             ),
