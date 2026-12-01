@@ -68,7 +68,7 @@ function mapLocalUser(user: LocalData["users"][number]): PortalUser {
 }
 
 function mapAssignedStudent(user: LocalData["users"][number]) {
-  return { id: user.id, name: user.name, email: user.email, role: user.role, avatarStorageKey: user.avatarStorageKey };
+  return { id: user.id, name: user.name, email: user.email, role: user.role, avatarStorageKey: user.avatarStorageKey, phone: user.phone, city: user.city, dateOfBirth: user.dateOfBirth };
 }
 
 export type ApplicationStudyDetails = { country: string; university: string; programme?: string; applicationDate: string; studyType: StudyType };
@@ -694,7 +694,7 @@ export async function getAdvisorWorkspace(advisorId = "advisor-001", options: { 
       prisma.auditLog.findMany({ where: { OR: [{ actorId: advisorId }, { actor: { applications: { some: { advisorId } } } }] }, orderBy: { createdAt: "desc" }, take: 8 }),
     ]);
     const students = users.flatMap((student) => student.applications.map((application) => ({
-      student: { id: student.id, name: student.name, email: student.email, role: "student" as const, avatarStorageKey: student.avatarStorageKey ?? undefined },
+      student: { id: student.id, name: student.name, email: student.email, role: "student" as const, avatarStorageKey: student.avatarStorageKey ?? undefined, phone: student.phone ?? undefined, city: student.city ?? undefined, dateOfBirth: formatDateOfBirth(student.dateOfBirth) },
       application: { archivedAt: application.archivedAt?.toISOString(), id: application.id, studentId: student.id, advisorId: application.advisorId ?? "", title: application.title, status: application.status, destination: application.destination, country: application.country ?? undefined, university: application.university ?? undefined, programme: application.programme ?? undefined, applicationDate: formatDateOfBirth(application.applicationDate), studyType: application.studyType ?? undefined, progress: application.phases.length ? Math.round(application.phases.filter((phase) => phase.status === "COMPLETED").length / application.phases.length * 100) : 0 },
       phases: application.phases.slice().sort((left, right) => left.order - right.order).map((phase) => ({ id: phase.id, applicationId: phase.applicationId, name: getStandardApplicationPhaseName(phase.order) ?? phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })),
       documents: application.documents.map((document) => ({ id: document.id, applicationId: document.applicationId, uploadedById: document.uploadedById, name: document.name, storageKey: document.storageKey, mimeType: document.mimeType, sizeBytes: document.sizeBytes, status: document.status, advisorNote: document.advisorNote })),

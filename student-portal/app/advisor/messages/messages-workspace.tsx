@@ -59,7 +59,7 @@ export default function AdvisorMessagesWorkspace({ conversations, currentUser, c
     {selected ? <section className="portal-card messages-chat-panel">
       <div className="messages-chat-heading">
         <button className="icon-button messages-back" type="button" aria-label={t("Back to conversations")} onClick={() => setMobileChatOpen(false)}><Icon name="chevronLeft" /></button>
-        <div className="messages-chat-person"><UserAvatar userId={selected.student.id} name={selected.student.name} hasPhoto={selected.student.hasPhoto} className="small-avatar" /><div><h2>{selected.student.name}</h2><p>{adminView && selected.advisor ? t("With {name}", { name: selected.advisor.name }) : `${selected.student.email} · ${applicationsLabel(t, selected.applicationCount)}`}</p></div></div>
+        <div className="messages-chat-person"><UserAvatar userId={selected.student.id} name={selected.student.name} hasPhoto={selected.student.hasPhoto} className="small-avatar" /><div><h2>{adminView ? selected.student.name : <a className="kanban-student-link" href={`/advisor/students/${encodeURIComponent(selected.student.id)}`}>{selected.student.name}</a>}</h2><p>{adminView && selected.advisor ? t("With {name}", { name: selected.advisor.name }) : `${selected.student.email} · ${applicationsLabel(t, selected.applicationCount)}`}</p></div></div>
       </div>
       {adminView ? <p className="messages-admin-banner"><Icon name="help" size={16} />{taking ? t("You are taking part in this conversation. The student and advisor see your messages.") : t("You are reading as IT admin. Sending a message joins the conversation.")}</p> : null}
       <MessageThread key={selected.studentId} initialMessages={selected.messages} currentUserId={currentUserId} participants={[currentUser, selected.student, ...(selected.advisor ? [selected.advisor] : [])]} applicationId={selected.applicationId} placeholder={t("Write to {name}…", { name: selected.student.name.split(" ")[0] })} onRead={markRead} />
@@ -68,7 +68,7 @@ export default function AdvisorMessagesWorkspace({ conversations, currentUser, c
       <h2>{selected.student.name}</h2>
       <p className="muted-line small">{selected.student.email}</p>
       {studentContext.length ? <ul className="messages-context-list">{studentContext.map((application) => <li key={application.id}><strong>{application.title}</strong><small>{application.university ?? t("University not chosen")}</small><span>{application.currentPhase ? <>{t("Current phase:")} <b>{t.dynamic(application.currentPhase)}</b></> : t("No phase in progress")}</span><div className="progress-bar"><i style={{ width: `${application.progress}%` }} /></div></li>)}</ul> : <p className="muted-line small">{t("No applications yet.")}</p>}
-      <a className="secondary-button" href="/advisor/students">{t("Open in Students")}</a>
+      <a className="secondary-button" href={`/advisor/students/${encodeURIComponent(selected.student.id)}`}>{t("Open profile")}</a>
     </aside> : null}
   </div>;
 }

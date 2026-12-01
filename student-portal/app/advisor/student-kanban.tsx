@@ -117,7 +117,7 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
     const currentPhase = getCurrentPhase(item.phases);
     const progress = item.phases.length ? Math.round(item.phases.filter((phase) => phase.status === "COMPLETED").length / item.phases.length * 100) : item.application?.progress ?? 0;
     return <article key={item.applicationId} className={`kanban-student-card ${draggingStudentId === item.applicationId ? "dragging" : ""}`} draggable={Boolean(currentPhase) && !busyStudentId} tabIndex={currentPhase ? 0 : -1} aria-keyshortcuts="ArrowLeft ArrowRight Home End" aria-label={`${item.student.name}, ${item.application.title}, ${currentPhase ? t("{phase}. Use left and right arrow keys to move phases.", { phase: t.dynamic(currentPhase.name) }) : t("No active phase")}`} onKeyDown={(event) => handleCardKeyDown(event, item)} onDragStart={(event) => { event.dataTransfer.setData("text/plain", item.applicationId); event.dataTransfer.effectAllowed = "move"; setDraggingStudentId(item.applicationId); }} onDragEnd={() => setDraggingStudentId(null)}>
-      <div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(item.student.name)}</span><div><strong>{item.student.name}</strong><small>{item.application.title}</small></div></div>
+      <div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(item.student.name)}</span><div><a className="kanban-student-link" href={`/advisor/students/${encodeURIComponent(item.student.id)}`} draggable={false} title={t("Open profile")}><strong>{item.student.name}</strong></a><small>{item.application.title}</small></div></div>
       <div className="kanban-chips">
         {paymentChip(t, item, currentPhase)}
         {item.documentsToReview ? <span className="chip chip-blue">{t("To review: {count}", { count: item.documentsToReview })}</span> : item.documentsRequested ? <span className="chip chip-orange">{t("Requested: {count}", { count: item.documentsRequested })}</span> : null}
@@ -136,7 +136,7 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
       <section className={`kanban-column kanban-not-started ${mobileTab === "new" ? "is-mobile-active" : ""}`} aria-label={t("Not started")}>
         <header><div><h2>{t("Not started")}</h2><small>{t("No application yet")}</small></div><b>{notStartedCount}</b></header>
         <div className="kanban-column-cards">
-          {notStarted.map((student) => <article className="kanban-student-card is-static" key={student.id}><div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(student.name)}</span><div><strong>{student.name}</strong><small>{student.email}</small></div></div><span className="chip chip-grey">{t("Waiting for an application")}</span></article>)}
+          {notStarted.map((student) => <article className="kanban-student-card is-static" key={student.id}><div className="kanban-student-heading"><span className="avatar small-avatar">{getInitials(student.name)}</span><div><a className="kanban-student-link" href={`/advisor/students/${encodeURIComponent(student.id)}`} title={t("Open profile")}><strong>{student.name}</strong></a><small>{student.email}</small></div></div><span className="chip chip-grey">{t("Waiting for an application")}</span></article>)}
           {unassigned.map(renderCard)}
           {!notStartedCount ? <p className="kanban-empty">{t("Everyone has started")}</p> : null}
         </div>

@@ -91,7 +91,7 @@ Map<String, dynamic> _advisorSample() {
           {'id': 'ph$order-$current', 'name': name, 'order': order, 'status': order < current ? 'COMPLETED' : order == current ? 'CURRENT' : 'LOCKED', 'priceCents': price},
       ];
   Map<String, dynamic> student(String id, String name, String university, int phase, {List<Map<String, dynamic>> documents = const [], List<Map<String, dynamic>> payments = const []}) => {
-        'student': {'id': 's-$id', 'name': name, 'email': '${name.split(' ').first.toLowerCase()}@mail.com'},
+        'student': {'id': 's-$id', 'name': name, 'email': '${name.split(' ').first.toLowerCase()}@mail.com', if (id == '1') ...{'phone': '+212 612 345 678', 'city': 'Casablanca', 'dateOfBirth': '2003-03-14'}},
         'application': {'id': 'app-$id', 'title': 'Italy study application', 'status': 'IN_PROGRESS', 'university': university, 'programme': '', 'studyType': 'MASTER', 'applicationDate': '2026-10-02', 'progress': phase * 25},
         'phases': phases(phase),
         'documents': documents,
@@ -434,7 +434,7 @@ void main() {
       await tester.tap(find.text('Amina Haddad').first);
       await tester.pumpAndSettle();
       await _shot(tester, 'advisor-student-$locale');
-      await tester.tapAt(tester.getCenter(find.byType(Segments).last));
+      await tester.tap(find.descendant(of: find.byType(Segments).last, matching: find.text(locale == 'ar' ? 'المستندات' : 'Documents')));
       await tester.pumpAndSettle();
       await _shot(tester, 'advisor-student-documents-$locale');
       await tester.tap(find.byType(FilledButton).first);
