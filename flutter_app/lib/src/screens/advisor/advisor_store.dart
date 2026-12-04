@@ -80,7 +80,7 @@ class AdvisorStore extends ChangeNotifier {
   Future<void> setArchived(String applicationId, bool archived, {String? reason, String? note}) async {
     await appState.api.post('/api/advisor/applications/${Uri.encodeComponent(applicationId)}/archive', {
       'archived': archived,
-      if (reason != null) 'reason': reason,
+      'reason': ?reason,
       if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
     });
     await load();
