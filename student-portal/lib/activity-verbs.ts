@@ -28,4 +28,5 @@ export const activityVerbs: Record<string, string> = {
   PROFILE_UPDATED_PASSWORD_CHANGED: "changed a password",
   STUDENT_ACCOUNT_CREATED: "created a student account",
   STUDENT_REGISTERED: "registered as a student",
+  STUDENT_DELETED: "deleted a student account",
 };

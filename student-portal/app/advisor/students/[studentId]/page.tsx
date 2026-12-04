@@ -6,6 +6,8 @@ import { ModalButton } from "../../../components/compact-ui";
 import DocumentReview from "../../document-review";
 import RequestDocumentForm from "../../documents/request-document-form";
 import ArchiveApplicationButton from "./archive-application";
+import DeleteStudentButton from "./delete-student";
+import { checkStaffStudentDeletion } from "../../../../lib/account-deletion";
 import { archiveReasonLabel } from "../../../../lib/archive-reasons";
 import { getLocalUser } from "../../../../lib/local-repository";
 import { ageFrom, getAdvisorStudentProfile } from "../../../../lib/advisor-student-profile";
@@ -31,6 +33,7 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
   if (!profile) return layout(<EmptyStateCard icon="students" title={t("Student not found")} description={t("This student is not assigned to you, or the account was deleted.")} actionHref="/advisor/students" actionLabel={t("Back to students")} />);
 
   const { student, applications } = profile;
+  const deletion = await checkStaffStudentDeletion(student.id, { userId: session.userId, role: "advisor_admin" });
   const requestedApplication = typeof query.applicationId === "string" ? query.applicationId : undefined;
   const selected = applications.find((item) => item.application.id === requestedApplication) ?? applications[0];
   const tab: Tab = TABS.find((item) => item === query.tab) ?? "journey";
@@ -172,6 +175,12 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
           <div><dt>{t("Type of study")}</dt><dd>{studyType ? t.dynamic(studyType) : <span className="profile-muted">{t("Not filled")}</span>}</dd></div>
           <div><dt>{t("Date of application")}</dt><dd>{selected.application.applicationDate ? t.date(new Date(`${selected.application.applicationDate.slice(0, 10)}T00:00:00.000Z`), { dateStyle: "medium", timeZone: "UTC" }) : <span className="profile-muted">{t("Not filled")}</span>}</dd></div>
         </dl></section> : null}
+        {"error" in deletion && deletion.error === "NOT_YOURS" ? null : <section className="portal-card side-card delete-student-card">
+          <h2>{t("Delete student")}</h2>
+          {"error" in deletion
+            ? <p>{deletion.error === "HAS_PAYMENTS" ? t("This student has paid or processing payments, so their records are kept. Archive the application instead.") : t("Student not found")}</p>
+            : <><p>{t("For test accounts. Removes the student and all their data for good.")}</p><DeleteStudentButton studentId={student.id} studentName={student.name} studentEmail={student.email} /></>}
+        </section>}
       </aside>
     </div>
   </>);

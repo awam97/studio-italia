@@ -953,3 +953,10 @@
   .archive-reasons { gap: 6px; }
   .portal-modal-form .archive-reasons label { min-height: 40px; padding: 6px 10px; }
 }
+
+/* Advisor: delete a (test) student */
+.delete-student-card p { font-size: 13px; line-height: 1.5; margin: 0; }
+.delete-student-card .delete-student-open { color: var(--red); width: 100%; }
+.delete-student-form p { font-size: 14px; line-height: 1.5; margin: 0; }
+.delete-student-form .danger-button { background: var(--red); border-color: var(--red); color: #fff; }
+.delete-student-form .danger-button:disabled { cursor: not-allowed; opacity: .5; }
