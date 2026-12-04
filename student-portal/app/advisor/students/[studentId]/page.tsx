@@ -5,6 +5,8 @@ import UserAvatar from "../../../components/user-avatar";
 import { ModalButton } from "../../../components/compact-ui";
 import DocumentReview from "../../document-review";
 import RequestDocumentForm from "../../documents/request-document-form";
+import ArchiveApplicationButton from "./archive-application";
+import { archiveReasonLabel } from "../../../../lib/archive-reasons";
 import { getLocalUser } from "../../../../lib/local-repository";
 import { ageFrom, getAdvisorStudentProfile } from "../../../../lib/advisor-student-profile";
 import { documentStatusChip, formatEuro, initialsOf, paymentStatusChip, phasePriceLine } from "../../../../lib/phase-display";
@@ -57,6 +59,8 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
   const recentMessages = profile.messages.slice(-6);
   const unread = profile.messages.filter((message) => message.recipientId === session.userId && !message.read).length;
   const tabs: Array<[Tab, string, number]> = [["journey", t("Journey"), 0], ["documents", t("Documents"), toReview.length], ["payments", t("Payments"), payments.filter((payment) => payment.status === "PROCESSING").length], ["calls", t("Calls"), calls.upcoming.length], ["messages", t("Messages"), unread]];
+  const archivedAt = selected?.application.archivedAt;
+  const archiveReason = archiveReasonLabel(selected?.application.archiveReason);
   const requestOptions = applications.filter((item) => !item.application.archivedAt).map((item) => ({ id: item.application.id, label: item.application.title }));
 
   return layout(<>
@@ -65,12 +69,13 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
       <div className="student-profile-title">
         <h1 className="keep-title">{student.name}</h1>
         <p>
-          {selected?.application.archivedAt ? <span className="chip chip-grey">{t("Archived")}</span> : current ? <span className="chip chip-orange">{t("Phase {order}", { order: current.order })} · {t.dynamic(current.name)}</span> : <span className="chip chip-grey">{t("No application yet")}</span>}
+          {archivedAt ? <span className="chip chip-grey">{archiveReason ? `${t("Archived")} · ${t.dynamic(archiveReason)}` : t("Archived")}</span> : current ? <span className="chip chip-orange">{t("Phase {order}", { order: current.order })} · {t.dynamic(current.name)}</span> : <span className="chip chip-grey">{t("No application yet")}</span>}
           {selected?.application.university ? <small>{selected.application.university}</small> : null}
         </p>
       </div>
       <div className="student-profile-actions">
         <a className="secondary-button" href={`/advisor/messages?studentId=${encodeURIComponent(student.id)}`}><Icon name="messages" size={16} />{t("Message")}</a>
+        {selected ? <ArchiveApplicationButton applicationId={selected.application.id} applicationLabel={selected.application.university ?? selected.application.title} studentName={student.name} archived={Boolean(archivedAt)} /> : null}
         {requestOptions.length ? <ModalButton className="primary-button" icon="plus" label={t("Request document")} title={t("Request a document")}><RequestDocumentForm students={[{ id: student.id, name: student.name, applications: requestOptions }]} /></ModalButton> : null}
       </div>
     </section>
@@ -83,6 +88,14 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
             <small>{item.application.archivedAt ? t("Archived") : t.number(item.application.progress / 100, { style: "percent" })}</small>
           </a>)}
         </nav> : null}
+
+        {archivedAt ? <section className="archive-notice" role="status">
+          <Icon name="archive" size={18} />
+          <div>
+            <strong>{t("Archived on {date}", { date: day(archivedAt) })}</strong>
+            <small>{archiveReason ? t.dynamic(archiveReason) : t("No reason given")}{selected?.application.archiveNote ? ` · “${selected.application.archiveNote}”` : ""}</small>
+          </div>
+        </section> : null}
 
         {selected ? <section className="portal-card profile-tabs-card">
           <nav className="portal-tabs" aria-label={t("Student details")}>{tabs.map(([id, label, count]) => <a key={id} href={href({ tab: id })} className={tab === id ? "active" : ""} aria-current={tab === id ? "page" : undefined}>{label}{count ? <span className="count">{count}</span> : null}</a>)}</nav>

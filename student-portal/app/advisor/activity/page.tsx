@@ -7,6 +7,7 @@ import { initialsOf } from "../../../lib/phase-display";
 import { requireSession } from "../../../lib/session";
 import { getTranslator } from "../../../lib/i18n/server";
 import { activityVerbs as verbs } from "../../../lib/activity-verbs";
+import { archiveReasonLabel } from "../../../lib/archive-reasons";
 import type { MessageKey, Translate } from "../../../lib/i18n/translate";
 
 const types: { value: string; label: MessageKey; entities: string[]; icon: IconName; href: string }[] = [
@@ -53,7 +54,7 @@ export default async function AdvisorActivityPage({ searchParams }: { searchPara
         <h2>{dayLabel(key)}</h2>
         <ul className="activity-list">{items.map((entry) => <li key={entry.id}>
           <span className="today-icon tone-grey"><Icon name={typeOf(entry)?.icon ?? "activity"} size={16} /></span>
-          <p><strong>{describe(t, entry, session.userId)}</strong>{applicationOf(entry) ? <small>{applicationOf(entry)}</small> : null}</p>
+          <p><strong>{describe(t, entry, session.userId)}</strong>{applicationOf(entry) || entry.archiveReason ? <small>{[applicationOf(entry), entry.archiveReason ? t.dynamic(archiveReasonLabel(entry.archiveReason) ?? "") : ""].filter(Boolean).join(" · ")}</small> : null}</p>
           <time dateTime={entry.createdAt}>{time(entry.createdAt)}</time>
           <a className="text-link" href={linkFor(entry)}>{t("Open")}<Icon name="chevronRight" size={14} /></a>
         </li>)}</ul>

@@ -34,6 +34,8 @@ const paths = {
   upload: "M12 16V4M7 9l5-5 5 5M4 20h16",
   drag: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
   copy: "M9 9h11v11H9zM5 15V4h11",
+  archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
+  restore: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5",
   mail: "M3 6h18v12H3zM3 7l9 6 9-6",
   graduation: "M2 10l10-6 10 6-10 6zM6 12v5c3 2 9 2 12 0v-5",
   pin: "M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM10 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0",

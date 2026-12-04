@@ -15,6 +15,9 @@ class AdvisorStudent {
   String get programme => '${application['programme'] ?? ''}';
   String get status => '${application['status'] ?? ''}';
   bool get archived => application['archived'] == true;
+  /// Why it was archived: a code from archiveReasons (empty when none was given).
+  String get archiveReason => '${application['archiveReason'] ?? ''}';
+  String get archiveNote => '${application['archiveNote'] ?? ''}';
   List<Phase> get phases => _list(json['phases']).map(Phase.new).toList()..sort((a, b) => a.order.compareTo(b.order));
   List<StudentDocument> get documents => _list(json['documents']).map(StudentDocument.new).toList();
   List<Payment> get payments => _list(json['payments']).map(Payment.new).toList();
@@ -74,8 +77,12 @@ class AdvisorStore extends ChangeNotifier {
   /// Calls whose time has passed (last 30 days, newest first). BOOKED ones were not marked as held: missed.
   List<Map<String, dynamic>> get pastAppointments => (workspace?['pastAppointments'] as List? ?? const []).whereType<Map<String, dynamic>>().toList();
 
-  Future<void> setArchived(String applicationId, bool archived) async {
-    await appState.api.post('/api/advisor/applications/${Uri.encodeComponent(applicationId)}/archive', {'archived': archived});
+  Future<void> setArchived(String applicationId, bool archived, {String? reason, String? note}) async {
+    await appState.api.post('/api/advisor/applications/${Uri.encodeComponent(applicationId)}/archive', {
+      'archived': archived,
+      if (reason != null) 'reason': reason,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    });
     await load();
   }
   List<Person> get notStarted => (workspace?['notStarted'] as List? ?? const []).whereType<Map<String, dynamic>>().map(Person.new).toList();

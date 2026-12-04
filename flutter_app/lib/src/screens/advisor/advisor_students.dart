@@ -202,6 +202,18 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               if (item.archived) ...[
                 const SizedBox(height: 8),
                 Center(child: StatusChip(t('Archived'), icon: Icons.archive_outlined)),
+                if (archiveReasonLabel(item.archiveReason) != null || item.archiveNote.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      [
+                        if (archiveReasonLabel(item.archiveReason) != null) t(archiveReasonLabel(item.archiveReason)!),
+                        if (item.archiveNote.isNotEmpty) '“${item.archiveNote}”',
+                      ].join(' · '),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                    ),
+                  ),
               ],
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -232,20 +244,130 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   }
 }
 
+/// Why an application is archived; the same codes and English labels as lib/archive-reasons.ts on the website.
+const archiveReasons = <(String, String)>[
+  ('COST', 'The phases cost too much'),
+  ('CHANGED_PLANS', 'Changed plans or postponed'),
+  ('OTHER_COUNTRY', 'Chose another country'),
+  ('OTHER_AGENCY', 'Going with another agency or alone'),
+  ('NOT_ADMITTED', 'Not admitted or no suitable programme'),
+  ('VISA', 'Visa or document problems'),
+  ('NO_RESPONSE', 'Stopped responding'),
+  ('DUPLICATE', 'Duplicate or test application'),
+  ('OTHER', 'Other reason'),
+];
+
+String? archiveReasonLabel(String code) => archiveReasons.where((reason) => reason.$1 == code).firstOrNull?.$2;
+
 Future<void> _setArchived(BuildContext context, AdvisorStore store, AdvisorStudent item, bool archived) async {
   final t = tr(context);
   if (archived) {
-    final ok = await confirmAction(context,
-        title: t('Archive this application?'),
-        message: t('Use this when the student abandons it. It leaves your active students, keeps its history, and the student is told. You can restore it from the Archived filter.'),
-        confirm: t('Archive'));
-    if (!ok || !context.mounted) return;
+    final done = await showFormSheet<bool>(context, title: t('Archive this application'), builder: (sheet) => _ArchiveForm(store: store, item: item));
+    if (done == true && context.mounted) showMessage(context, t('Application archived'));
+    return;
   }
+  final ok = await confirmAction(context,
+      title: t('Restore this application?'),
+      message: t('{name} gets it back in their active applications and is told. Its documents, payments and messages are as they were.', {'name': item.student.name}),
+      confirm: t('Restore'));
+  if (!ok || !context.mounted) return;
   try {
-    await store.setArchived(item.applicationId, archived);
-    if (context.mounted) showMessage(context, t(archived ? 'Application archived' : 'Application restored'));
+    await store.setArchived(item.applicationId, false);
+    if (context.mounted) showMessage(context, t('Application restored'));
   } catch (error) {
     if (context.mounted) showMessage(context, errorText(context, error));
+  }
+}
+
+/// Pick why the application is archived (required) and add an optional note (required for "Other reason").
+class _ArchiveForm extends StatefulWidget {
+  const _ArchiveForm({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  @override
+  State<_ArchiveForm> createState() => _ArchiveFormState();
+}
+
+class _ArchiveFormState extends State<_ArchiveForm> {
+  final _note = TextEditingController();
+  String? _reason;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final t = tr(context);
+    if (_reason == null) {
+      setState(() => _error = t('Choose a reason'));
+      return;
+    }
+    if (_reason == 'OTHER' && _note.text.trim().isEmpty) {
+      setState(() => _error = t('Add a short note about the reason'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.store.setArchived(widget.item.applicationId, true, reason: _reason, note: _note.text);
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final item = widget.item;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          t('{application} leaves your active students. Its history stays, {name} keeps their account and is told, and you can restore it at any time.', {'application': item.university.isEmpty ? t('This application') : item.university, 'name': item.student.name}),
+          style: const TextStyle(color: AppColors.muted, fontSize: 14, height: 1.4),
+        ),
+      ),
+      LabeledField(
+        label: t('Why is it being archived?'),
+        child: Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final reason in archiveReasons)
+            ChoiceChip(
+              label: Text(t(reason.$2)),
+              selected: _reason == reason.$1,
+              onSelected: _busy ? null : (_) => setState(() {
+                _reason = reason.$1;
+                _error = null;
+              }),
+            ),
+        ]),
+      ),
+      LabeledField(
+        label: t(_reason == 'OTHER' ? 'Note' : 'Note (optional)'),
+        child: TextField(
+          controller: _note,
+          enabled: !_busy,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 500,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: t('What did the student say? Anything to remember if they come back…')),
+        ),
+      ),
+      FormError(_error),
+      OrangeButton(label: t('Archive application'), icon: Icons.archive_outlined, busy: _busy, onPressed: _submit),
+    ]);
   }
 }
 

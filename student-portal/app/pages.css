@@ -933,3 +933,23 @@
 .student-profile-layout .detail-list div { gap: 16px; }
 .student-profile-layout .detail-list dt { flex: none; }
 .student-profile-layout .detail-list dd { min-width: 0; overflow-wrap: anywhere; }
+
+/* Advisor: archive an application with a reason */
+.archive-notice { align-items: flex-start; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; display: flex; gap: 10px; padding: 12px 14px; }
+.archive-notice svg { color: var(--muted-2); flex: none; margin-top: 1px; }
+.archive-notice div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.archive-notice strong { font-size: 14px; }
+.archive-notice small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.archive-form-intro { font-size: 14px; line-height: 1.5; margin: 0; }
+.archive-reasons { border: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 0; padding: 0; }
+.archive-reasons legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.portal-modal-form .archive-reasons label { align-items: center; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; flex-direction: row; font-size: 14px; font-weight: 500; gap: 10px; min-height: 44px; padding: 8px 12px; }
+.portal-modal-form .archive-reasons label.is-selected { border-color: var(--orange, #e8743b); box-shadow: 0 0 0 1px var(--orange, #e8743b); }
+.portal-modal-form .archive-reasons input { accent-color: var(--orange, #e8743b); flex: none; margin: 0; min-height: 0; padding: 0; }
+.archive-reasons[aria-invalid] label { border-color: var(--red, #c0392b); }
+.archive-form-error { color: var(--red, #c0392b); font-size: 13px; grid-column: 1 / -1; }
+.archive-form textarea { min-height: 88px; padding: 10px 12px; }
+@media (max-width: 640px) {
+  .archive-reasons { gap: 6px; }
+  .portal-modal-form .archive-reasons label { min-height: 40px; padding: 6px 10px; }
+}
