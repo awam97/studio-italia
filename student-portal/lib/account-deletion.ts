@@ -63,3 +63,54 @@ async function deleteLocalStudent(userId: string): Promise<AccountDeletionResult
   for (const key of keys) await deleteStoredObject(key).catch(() => undefined);
   return { deleted: true };
 }
+
+// Staff delete a student, mainly to clear out test accounts. It removes the same data as the student's own
+// deletion. An advisor can delete only students who are theirs alone (every application is theirs, or the student
+// has none and is assigned to them); the IT admin can delete any student. A student with a paid, processing or
+// refunded payment is never deleted this way, so real payment records can't be wiped by mistake.
+
+export type StaffActor = { userId: string; role: "advisor_admin" | "it_admin" };
+export type StaffDeletionError = "NOT_FOUND" | "NOT_YOURS" | "HAS_PAYMENTS" | "EMAIL_MISMATCH";
+const KEPT_PAYMENT_STATUSES = ["PAID", "PROCESSING", "REFUNDED"];
+
+/** Whether staff may delete this student, and the student's email for the typed confirmation. */
+export async function checkStaffStudentDeletion(studentId: string, actor: StaffActor): Promise<{ email: string; name: string } | { error: Exclude<StaffDeletionError, "EMAIL_MISMATCH"> }> {
+  if (process.env.NODE_ENV === "production") {
+    const student = await prisma.user.findUnique({ where: { id: studentId }, select: { role: true, email: true, name: true, assignedAdvisorId: true, applications: { select: { advisorId: true, payments: { select: { status: true } } } } } });
+    if (!student || student.role !== "STUDENT") return { error: "NOT_FOUND" };
+    if (actor.role === "advisor_admin" && !ownsAlone(actor.userId, student.assignedAdvisorId, student.applications.map((application) => application.advisorId))) return { error: "NOT_YOURS" };
+    if (student.applications.some((application) => application.payments.some((payment) => KEPT_PAYMENT_STATUSES.includes(payment.status)))) return { error: "HAS_PAYMENTS" };
+    return { email: student.email, name: student.name };
+  }
+  const data = await readLocalData();
+  const student = data.users.find((user) => user.id === studentId);
+  if (!student || student.role !== "student") return { error: "NOT_FOUND" };
+  const applications = data.applications.filter((application) => application.studentId === studentId);
+  if (actor.role === "advisor_admin" && !ownsAlone(actor.userId, student.assignedAdvisorId ?? null, applications.map((application) => application.advisorId))) return { error: "NOT_YOURS" };
+  const applicationIds = new Set(applications.map((application) => application.id));
+  if (data.payments.some((payment) => applicationIds.has(payment.applicationId) && KEPT_PAYMENT_STATUSES.includes(payment.status))) return { error: "HAS_PAYMENTS" };
+  return { email: student.email, name: student.name };
+}
+
+function ownsAlone(advisorId: string, assignedAdvisorId: string | null, applicationAdvisorIds: Array<string | null>) {
+  if (applicationAdvisorIds.length) return applicationAdvisorIds.every((id) => id === advisorId);
+  return assignedAdvisorId === advisorId;
+}
+
+/** Deletes a student for staff after `confirmEmail` matches the student's email. */
+export async function deleteStudentByStaff(studentId: string, actor: StaffActor, confirmEmail: string): Promise<{ deleted: true } | { error: StaffDeletionError }> {
+  const check = await checkStaffStudentDeletion(studentId, actor);
+  if ("error" in check) return check;
+  if (confirmEmail.trim().toLowerCase() !== check.email.trim().toLowerCase()) return { error: "EMAIL_MISMATCH" };
+  const result = await deleteStudentAccount(studentId);
+  if ("error" in result) return { error: "NOT_FOUND" };
+  // Keep a trace of who deleted a student, without their personal details.
+  if (process.env.NODE_ENV === "production") {
+    await prisma.auditLog.create({ data: { actorId: actor.userId, action: "STUDENT_DELETED", entity: "User", entityId: studentId } }).catch(() => undefined);
+  } else {
+    const data = await readLocalData();
+    data.auditLogs.push({ id: `audit-${crypto.randomUUID()}`, actorId: actor.userId, action: "STUDENT_DELETED", entity: "User", entityId: studentId, createdAt: new Date().toISOString() });
+    await saveLocalData(data);
+  }
+  return { deleted: true };
+}

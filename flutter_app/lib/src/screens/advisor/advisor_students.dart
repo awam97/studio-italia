@@ -178,10 +178,15 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
           appBar: AppBar(title: Text(t('Students')), actions: [
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded),
-              onSelected: (value) => value == 'archive' ? _setArchived(context, widget.store, item, !item.archived) : showScheduleCallSheet(context, widget.store, item),
+              onSelected: (value) => switch (value) {
+                'archive' => _setArchived(context, widget.store, item, !item.archived),
+                'delete' => _deleteStudent(context, widget.store, item),
+                _ => showScheduleCallSheet(context, widget.store, item),
+              },
               itemBuilder: (context) => [
                 if (!item.archived) PopupMenuItem(value: 'call', child: Text(t('Schedule a call'))),
                 PopupMenuItem(value: 'archive', child: Text(t(item.archived ? 'Restore application' : 'Archive application'))),
+                PopupMenuItem(value: 'delete', child: Text(t('Delete student'), style: const TextStyle(color: AppColors.red))),
               ],
             ),
           ]),
@@ -276,6 +281,100 @@ Future<void> _setArchived(BuildContext context, AdvisorStore store, AdvisorStude
     if (context.mounted) showMessage(context, t('Application restored'));
   } catch (error) {
     if (context.mounted) showMessage(context, errorText(context, error));
+  }
+}
+
+/// Permanently deletes a (test) student after the advisor types their email. Students with paid, processing or
+/// refunded payments are kept (the portal refuses too).
+Future<void> _deleteStudent(BuildContext context, AdvisorStore store, AdvisorStudent item) async {
+  final t = tr(context);
+  final kept = store.studentsIncludingArchived
+      .where((other) => other.student.id == item.student.id)
+      .any((other) => other.payments.any((payment) => const ['PAID', 'PROCESSING', 'REFUNDED'].contains(payment.status)));
+  if (kept) {
+    await confirmAction(context, title: t('Delete student'), message: t('This student has paid or processing payments, so their records are kept. Archive the application instead.'), confirm: t('OK'));
+    return;
+  }
+  final deleted = await showFormSheet<bool>(context, title: t('Delete {name}?', {'name': item.student.name}), builder: (sheet) => _DeleteStudentForm(store: store, item: item));
+  if (deleted == true && context.mounted) {
+    Navigator.of(context).pop();
+    showMessage(context, t('Student deleted'));
+  }
+}
+
+class _DeleteStudentForm extends StatefulWidget {
+  const _DeleteStudentForm({required this.store, required this.item});
+  final AdvisorStore store;
+  final AdvisorStudent item;
+
+  @override
+  State<_DeleteStudentForm> createState() => _DeleteStudentFormState();
+}
+
+class _DeleteStudentFormState extends State<_DeleteStudentForm> {
+  final _email = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  bool get _matches => _email.text.trim().toLowerCase() == widget.item.student.email.trim().toLowerCase();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_matches) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await appState.api.delete('/api/advisor/students/${Uri.encodeComponent(widget.item.student.id)}', {'confirmEmail': _email.text.trim()});
+      await widget.store.load();
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = errorText(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tr(context);
+    final email = widget.item.student.email;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          t('This permanently deletes the account with its applications, documents and files, messages, calls, unpaid payment records and history. It cannot be undone. Use it for test accounts; for a real student who stops, archive the application instead.'),
+          style: const TextStyle(color: AppColors.muted, fontSize: 14, height: 1.4),
+        ),
+      ),
+      LabeledField(
+        label: t('Type {email} to confirm', {'email': email}),
+        child: TextField(
+          controller: _email,
+          enabled: !_busy,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          textDirection: TextDirection.ltr,
+          decoration: InputDecoration(hintText: email),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
+      FormError(_error),
+      FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: AppColors.red, minimumSize: const Size.fromHeight(48)),
+        onPressed: _busy || !_matches ? null : _submit,
+        icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.delete_outline_rounded),
+        label: Text(t('Delete permanently')),
+      ),
+    ]);
   }
 }
 

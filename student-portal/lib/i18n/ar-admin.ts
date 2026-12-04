@@ -507,4 +507,17 @@ export const arAdmin = {
   "Other reason": "سبب آخر",
   "Choose why the application is being archived": "اختر سبب أرشفة الطلب",
   "Add a short note about the reason": "أضف ملاحظة قصيرة عن السبب",
+  // Delete a (test) student
+  "deleted a student account": "حذف حساب طالب",
+  "Delete student": "حذف الطالب",
+  "Delete {name}?": "حذف {name}؟",
+  "Student deleted": "تم حذف الطالب",
+  "Delete permanently": "حذف نهائي",
+  "Type {email} to confirm": "اكتب {email} للتأكيد",
+  "Could not delete the student. Check your connection and try again.": "تعذّر حذف الطالب. تحقّق من اتصالك وحاول مرة أخرى.",
+  "This permanently deletes the account with its applications, documents and files, messages, calls, unpaid payment records and history. It cannot be undone. Use it for test accounts; for a real student who stops, archive the application instead.": "سيؤدي هذا إلى حذف الحساب نهائيًا مع طلباته ومستنداته وملفاته ورسائله ومكالماته وسجلات الدفع غير المدفوعة وسجل نشاطه. لا يمكن التراجع عن ذلك. استخدمه لحسابات الاختبار؛ أما الطالب الحقيقي الذي يتوقف فقم بأرشفة طلبه بدلًا من ذلك.",
+  "For test accounts. Removes the student and all their data for good.": "لحسابات الاختبار. يحذف الطالب وجميع بياناته نهائيًا.",
+  "This student has paid or processing payments, so their records are kept. Archive the application instead.": "لدى هذا الطالب دفعات مدفوعة أو قيد المعالجة، لذلك تُحفظ سجلاته. قم بأرشفة الطلب بدلًا من ذلك.",
+  "This student also works with another advisor. Ask the IT administrator to delete them.": "يعمل هذا الطالب أيضًا مع مستشار آخر. اطلب من مسؤول تقنية المعلومات حذفه.",
+  "Type the student's email exactly to confirm": "اكتب البريد الإلكتروني للطالب كما هو للتأكيد",
 } satisfies Record<string, string>;
