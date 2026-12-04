@@ -520,4 +520,7 @@ export const arAdmin = {
   "This student has paid or processing payments, so their records are kept. Archive the application instead.": "لدى هذا الطالب دفعات مدفوعة أو قيد المعالجة، لذلك تُحفظ سجلاته. قم بأرشفة الطلب بدلًا من ذلك.",
   "This student also works with another advisor. Ask the IT administrator to delete them.": "يعمل هذا الطالب أيضًا مع مستشار آخر. اطلب من مسؤول تقنية المعلومات حذفه.",
   "Type the student's email exactly to confirm": "اكتب البريد الإلكتروني للطالب كما هو للتأكيد",
+  // Archived applications list
+  "No archived applications": "لا توجد طلبات مؤرشفة",
+  "Applications you archive appear here, where you can open, restore or delete them.": "تظهر هنا الطلبات التي تؤرشفها، ويمكنك فتحها أو استعادتها أو حذفها.",
 } satisfies Record<string, string>;
