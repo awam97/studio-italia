@@ -960,3 +960,12 @@
 .delete-student-form p { font-size: 14px; line-height: 1.5; margin: 0; }
 .delete-student-form .danger-button { background: var(--red); border-color: var(--red); color: #fff; }
 .delete-student-form .danger-button:disabled { cursor: not-allowed; opacity: .5; }
+
+/* Advisor: archived applications list (/advisor/students?view=archived) */
+.students-view-tabs { margin-bottom: 16px; }
+.archived-students ul { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.archived-students li { align-items: center; border-bottom: 1px solid var(--soft); display: flex; gap: 12px; padding: 12px 0; }
+.archived-students li:last-child { border-bottom: 0; }
+.archived-students li > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.archived-students small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .archived-students li .secondary-button { display: none; } }
