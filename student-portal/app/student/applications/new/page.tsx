@@ -1,8 +1,9 @@
 import PortalLayout from "../../../components/portal-layout";
 import Icon from "../../../components/portal-icon";
 import ApplicationForm from "../application-form";
-import { getLocalUser, getStandardPhasePrices, getStudentOverview } from "../../../../lib/local-repository";
-import { formatEuro, initialsOf } from "../../../../lib/phase-display";
+import { getLocalUser, getStudentOverview } from "../../../../lib/local-repository";
+import { STANDARD_APPLICATION_PHASES } from "../../../../lib/application-phases";
+import { initialsOf } from "../../../../lib/phase-display";
 import { ITALIAN_UNIVERSITIES } from "../../../../lib/italian-universities";
 import { requireSession } from "../../../../lib/session";
 import { getTranslator } from "../../../../lib/i18n/server";
@@ -17,9 +18,10 @@ export default async function NewApplicationPage({ searchParams }: { searchParam
   const initialStudyType = STUDY_TYPES.find((type) => type.value === query.studyType)?.value;
   const initialProgramme = initialUniversity && typeof query.programmeId === "string" ? getProgrammeOptions(initialUniversity).find((item) => item.id === query.programmeId) : undefined;
   const initialTitle = typeof query.title === "string" && query.title.trim().length >= 2 ? query.title.trim().slice(0, 120) : undefined;
-  const [overview, profile, prices] = await Promise.all([getStudentOverview(session.userId), getLocalUser(session.userId), getStandardPhasePrices().catch(() => [])]);
+  const [overview, profile] = await Promise.all([getStudentOverview(session.userId), getLocalUser(session.userId)]);
   const name = overview?.student?.name ?? profile?.name ?? t("Student");
-  const firstPhase = prices.find((phase) => phase.order === 1);
+  // Students never see phase prices here: each one is shared by the advisor when the phase is confirmed.
+  const firstPhase = STANDARD_APPLICATION_PHASES.find((phase) => phase.order === 1);
   const advisorFirstName = overview?.advisor?.name?.split(" ")[0];
   return <PortalLayout role="student" name={name} initials={initialsOf(name)} active="Applications" applications={overview?.applications} applicationId={overview?.application?.id}>
     <a className="back-link" href="/student/applications"><Icon name="chevronLeft" size={16} />{t("Applications")}</a>
@@ -30,7 +32,7 @@ export default async function NewApplicationPage({ searchParams }: { searchParam
         <h2>{t("What happens next")}</h2>
         <ol className="numbered-steps">
           <li><span>1</span><div><strong>{t("Your advisor is notified")}</strong><small>{advisorFirstName ? t("{name} gets an email and reviews your choice.", { name: advisorFirstName }) : t("Your advisor gets an email and reviews your choice.")}</small></div></li>
-          <li><span>2</span><div><strong>{t("Phase 1 opens")}</strong><small>{firstPhase ? (firstPhase.priceCents > 0 ? t("{phase}, {price}.", { phase: t.dynamic(firstPhase.name), price: formatEuro(firstPhase.priceCents, t) }) : t("{phase}, price confirmed by your advisor.", { phase: t.dynamic(firstPhase.name) })) : t("Profile and eligibility.")}</small></div></li>
+          <li><span>2</span><div><strong>{t("Phase 1 opens")}</strong><small>{firstPhase ? t("{phase}, price confirmed by your advisor.", { phase: t.dynamic(firstPhase.name) }) : t("Profile and eligibility.")}</small></div></li>
           <li><span>3</span><div><strong>{t("Documents are requested")}</strong><small>{t("They appear in your Documents checklist.")}</small></div></li>
         </ol>
         <a className="text-link" href="/student/destinations">{t("Not sure yet? Explore study destinations")}</a>

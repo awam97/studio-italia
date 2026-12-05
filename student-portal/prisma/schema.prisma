@@ -136,6 +136,9 @@ model ApplicationPhase {
   order         Int
   status        PhaseStatus @default(LOCKED)
   priceCents    Int         @default(0)
+  /// When the advisor shared this phase's price with the student. Until then the student
+  /// never receives the price (web, app API, emails) and cannot pay for the phase.
+  priceSharedAt DateTime?
   dueAt         DateTime?
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   payments      Payment[]

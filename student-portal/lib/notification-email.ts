@@ -25,6 +25,7 @@ async function getRecipients(userIds: string[]): Promise<Map<string, Recipient>>
 function linkFor(t: Translate, recipient: Recipient, relatedType?: string) {
   const base = getAppUrl();
   if (relatedType === "Appointment" && recipient.role !== "it_admin") return { label: t("Open calls"), url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/appointments` };
+  if (relatedType === "Payment" && recipient.role !== "it_admin") return { label: t("Open payments"), url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/payments` };
   if (relatedType === "Message" && recipient.role !== "it_admin") return { label: t("Open messages"), url: `${base}/${recipient.role === "student" ? "student" : "advisor"}/messages` };
   return { label: t("Open the portal"), url: `${base}/notifications` };
 }

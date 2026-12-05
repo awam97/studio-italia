@@ -9,9 +9,10 @@ import Icon from "../../components/portal-icon";
 import { formatEuro, paymentStatusChip } from "../../../lib/phase-display";
 import { useT } from "../../components/i18n-provider";
 import type { Translate } from "../../../lib/i18n/translate";
+import SharePriceButton from "./share-price-button";
 
 type Payment = { id: string; phaseId: string; amountCents: number; currency: string; status: string; advisorNote: string; createdAt: string; paidAt?: string; canManage: boolean };
-type Phase = { id: string; name: string; order: number; status: string; priceCents: number };
+type Phase = { id: string; name: string; order: number; status: string; priceCents: number; priceShared: boolean };
 type Application = { id: string; title: string; studentName: string; studentEmail: string; phases: Phase[]; payments: Payment[] };
 
 const shortDate = (t: Translate, iso: string) => t.date(iso, { day: "numeric", month: "short", timeZone: "Europe/Rome" });
@@ -72,17 +73,19 @@ export default function PaymentManager({ application }: { application: Applicati
 
   const phaseRows = application.phases.slice().sort((a, b) => a.order - b.order).map((phase) => ({ phase, phasePayments: payments.filter((payment) => payment.phaseId === phase.id) }));
   const orphanPayments = payments.filter((payment) => !application.phases.some((phase) => phase.id === payment.phaseId));
-  const rows: { key: string; name: string; payment?: Payment; phase?: Phase }[] = [
-    ...phaseRows.flatMap(({ phase, phasePayments }) => phasePayments.length ? phasePayments.map((payment) => ({ key: payment.id, name: t.dynamic(phase.name), payment, phase })) : [{ key: phase.id, name: t.dynamic(phase.name), phase }]),
+  // A phase's price can be shared (or changed) until it is complete or has a live payment.
+  const canShare = (phase: Phase, phasePayments: Payment[]) => phase.status !== "COMPLETED" && !phasePayments.some((payment) => ["REQUIRES_PAYMENT", "PROCESSING", "PAID"].includes(payment.status));
+  const rows: { key: string; name: string; payment?: Payment; phase?: Phase; share?: boolean }[] = [
+    ...phaseRows.flatMap(({ phase, phasePayments }) => phasePayments.length ? phasePayments.map((payment, index) => ({ key: payment.id, name: t.dynamic(phase.name), payment, phase, share: index === 0 && canShare(phase, phasePayments) })) : [{ key: phase.id, name: t.dynamic(phase.name), phase, share: canShare(phase, phasePayments) }]),
     ...orphanPayments.map((payment) => ({ key: payment.id, name: t("Application phase"), payment })),
   ];
 
   return <section className="portal-card advisor-payment-card">
-    <div className="card-heading"><h2 className="heading-with-tip quiet-title">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
+    <div className="card-heading"><h2 className="heading-with-tip quiet-title">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Students only see a phase's price after you share it. You can keep the standard price or set one for this student.")}</p><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
     <ul className="advisor-payment-list">
-      {rows.map(({ key, name, payment, phase }) => {
-        const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : { label: phase?.status === "COMPLETED" ? t("Included") : t("Not due"), tone: "grey" as const };
-        const detail = payment ? payment.status === "PAID" ? t("Paid {date}", { date: shortDate(t, payment.paidAt ?? payment.createdAt) }) : `${t("Created {date}", { date: shortDate(t, payment.createdAt) })}${payment.advisorNote ? ` · ${t("note:")} ${payment.advisorNote}` : ""}` : t("Not created");
+      {rows.map(({ key, name, payment, phase, share }) => {
+        const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : phase?.status === "COMPLETED" ? { label: t("Included"), tone: "grey" as const } : phase?.priceShared ? { label: t("Shared"), tone: "blue" as const } : { label: t("Hidden"), tone: "grey" as const };
+        const detail = payment ? payment.status === "PAID" ? t("Paid {date}", { date: shortDate(t, payment.paidAt ?? payment.createdAt) }) : `${t("Created {date}", { date: shortDate(t, payment.createdAt) })}${payment.advisorNote ? ` · ${t("note:")} ${payment.advisorNote}` : ""}` : phase?.status === "COMPLETED" ? t("Not created") : phase?.priceShared ? t("The student sees this price") : t("The student does not see this price yet");
         const isEditing = payment && editingId === payment.id;
         return <li className="advisor-payment-row" key={key}>
           <div className="advisor-payment-summary">
@@ -90,6 +93,7 @@ export default function PaymentManager({ application }: { application: Applicati
             <strong className="advisor-payment-amount">{formatEuro(payment?.amountCents ?? phase?.priceCents ?? 0, t)}</strong>
             <span className={`chip chip-${chip.tone}`}>{payment?.status === "REQUIRES_PAYMENT" ? t("Unpaid") : t.dynamic(chip.label)}</span>
             <div className="advisor-payment-actions">
+              {share && phase ? <SharePriceButton phaseId={phase.id} phaseName={name} studentName={application.studentName} priceCents={phase.priceCents} shared={phase.priceShared} /> : null}
               {payment?.canManage && !isEditing
                 ? <><button className="secondary-button" type="button" disabled={busyId !== null} onClick={() => edit(payment)}><Icon name="edit" size={14} />{t("Edit")}</button><button className="icon-button danger" type="button" aria-label={t("Delete unpaid record for {name}", { name })} disabled={busyId !== null} onClick={() => { setEditingId(null); void confirm({ title: t("Delete this payment record?"), message: t("The unpaid {amount} record for {name} is removed and {student} is notified. This cannot be undone.", { amount: formatEuro(payment.amountCents, t), name, student: application.studentName }), confirmLabel: t("Delete record"), cancelLabel: t("Keep record"), busyLabel: t("Deleting…"), tone: "danger", icon: "trash", action: () => remove(payment) }); }}><Icon name="trash" size={16} /></button></>
                 : payment && !isEditing ? <span className="muted-label" title={t("Read only")}><Icon name="lock" size={14} /><span className="sr-only">{t("Read only")}</span></span> : null}

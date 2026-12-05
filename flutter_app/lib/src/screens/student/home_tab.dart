@@ -218,6 +218,9 @@ class _NextStep extends StatelessWidget {
     } else if (store.currentPaymentProcessing) {
       title = t('Your payment is processing');
       body = t('We will unlock {phase} once the payment is confirmed.', {'phase': t.server(phase.name)});
+    } else if (!phase.priceShared && store.documentsToUpload.isEmpty) {
+      title = t('{phase} price coming soon', {'phase': t.server(phase.name)});
+      body = t('Your advisor shares the price once this phase is confirmed for you. You will be notified.');
     } else if (store.documentsToUpload.isNotEmpty) {
       title = t('Upload your documents');
       action = t('Open documents');

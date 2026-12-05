@@ -44,6 +44,8 @@ class Phase {
   int get order => _i(json['order']);
   String get status => _s(json['status']); // LOCKED, CURRENT, COMPLETED
   int get priceCents => _i(json['priceCents']);
+  /// False until the advisor shares this phase's price (the server then sends priceCents 0).
+  bool get priceShared => json['priceShared'] != false;
   bool get isCurrent => status == 'CURRENT';
   bool get isDone => status == 'COMPLETED';
 }

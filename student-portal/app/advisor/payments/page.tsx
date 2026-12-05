@@ -21,7 +21,7 @@ export default async function AdvisorPaymentsPage({ searchParams }: { searchPara
     studentId: item.student.id,
     studentName: item.student.name,
     studentEmail: item.student.email,
-    phases: item.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents })),
+    phases: item.phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents, priceShared: phase.priceShared })),
     payments: item.payments.map((payment) => ({ id: payment.id, phaseId: payment.phaseId ?? "", amountCents: payment.amountCents, currency: payment.currency, status: payment.status, advisorNote: payment.advisorNote ?? "", createdAt: payment.createdAt, paidAt: payment.paidAt, canManage: canAdvisorManagePayment(payment) })),
   }));
   const selected = applications.find((application) => application.id === requestedId) ?? applications.find((application) => application.studentId === requestedStudent) ?? applications[0];

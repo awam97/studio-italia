@@ -30,7 +30,7 @@ try {
 
   const clearPrice = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: advisorHeaders, body: JSON.stringify({ priceCents: 0 }) });
   assert(clearPrice.status === 200, "Advisor could not clear the standard price");
-  const submission = await request("/api/student/applications", { method: "POST", headers: studentHeaders, body: JSON.stringify({ country: "Italy", university: "University of Padua", applicationDate: "2027-09-01", studyType: "MASTER" }) });
+  const submission = await request("/api/student/applications", { method: "POST", headers: studentHeaders, body: JSON.stringify({ title: "Padua master application", country: "Italy", university: "Università degli Studi di Padova", applicationDate: "2027-09-01", studyType: "MASTER" }) });
   assert(submission.status === 201, `Student submission failed with HTTP ${submission.status}`);
   const { application } = await submission.json();
   assert(application?.id, "Application ID was not returned");
@@ -38,7 +38,7 @@ try {
   const overviewResponse = await request(`/api/student/overview?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } });
   assert(overviewResponse.status === 200, "Student could not open the new application");
   const overview = await overviewResponse.json();
-  assert(overview.application?.id === application.id && overview.application?.university === "University of Padua" && overview.application?.studyType === "MASTER", "Submitted details were not saved");
+  assert(overview.application?.id === application.id && overview.application?.university === "Università degli Studi di Padova" && overview.application?.studyType === "MASTER", "Submitted details were not saved");
   assert(overview.advisor?.id === previousOverview.advisor?.id, "A second application did not keep the existing advisor");
   assert(overview.applications?.some((item) => item.id === application.id), "Application switcher data is missing the new application");
   assert(overview.phases?.length === 4 && overview.phases.filter((phase) => phase.status === "CURRENT").length === 1, "New application does not have the standard phase journey");
@@ -48,12 +48,41 @@ try {
   const setPrice = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: advisorHeaders, body: JSON.stringify({ priceCents: 15000 }) });
   assert(setPrice.status === 200, "Advisor could not set a standard phase price");
   const updatedOverview = await (await request(`/api/student/overview?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } })).json();
-  assert(updatedOverview.phases?.find((phase) => phase.order === 1)?.priceCents === 15000, "Global pricing did not reach the unpaid application");
+  const hiddenPhase = updatedOverview.phases?.find((phase) => phase.order === 1);
+  assert(hiddenPhase?.priceCents === 0 && hiddenPhase?.priceShared === false, "A phase price reached the student before the advisor shared it");
+  const studentPaymentsBefore = await (await request(`/api/student/payments?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } })).json();
+  assert(studentPaymentsBefore.phases?.every((phase) => phase.priceCents === 0), "The payments API leaked an unshared phase price");
+  assert(!JSON.stringify(updatedOverview).includes("15000") && !JSON.stringify(studentPaymentsBefore).includes("15000"), "The unshared price appears in a student response");
+  const hiddenCheckout = await request("/api/student/payments", { method: "POST", headers: studentHeaders, body: JSON.stringify({ applicationId: application.id }) });
+  assert(hiddenCheckout.status === 409, "A phase could be paid before its price was shared");
+  const studentShare = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: studentHeaders, body: JSON.stringify({ priceCents: 100 }) });
+  assert(studentShare.status === 307 || studentShare.status === 401, "A student reached the share price API");
+  const crossSiteShare = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: { ...advisorHeaders, origin: "https://evil.example" }, body: JSON.stringify({ priceCents: 12000 }) });
+  assert(crossSiteShare.status === 403, "A cross-site price share was accepted");
+  const invalidShare = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: advisorHeaders, body: JSON.stringify({ priceCents: 0 }) });
+  assert(invalidShare.status === 400, "A zero price could be shared");
+  const share = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: advisorHeaders, body: JSON.stringify({ priceCents: 12000 }) });
+  assert(share.status === 200, `Advisor could not share the phase price (HTTP ${share.status})`);
+  const sharedOverview = await (await request(`/api/student/overview?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } })).json();
+  const sharedPhase = sharedOverview.phases?.find((phase) => phase.order === 1);
+  assert(sharedPhase?.priceCents === 12000 && sharedPhase?.priceShared === true, "The shared (student-specific) price did not reach the student");
+  assert(sharedOverview.phases?.filter((phase) => phase.order !== 1).every((phase) => phase.priceCents === 0), "Sharing one phase revealed the other phases");
+  const studentNotifications = await (await request("/api/notifications", { headers: { cookie: studentCookie } })).json();
+  assert(studentNotifications.notifications?.some((item) => item.title === "Phase price shared"), "The student was not notified that the price was shared");
+  const catalogChange = await request("/api/advisor/standard-phases/1", { method: "PATCH", headers: advisorHeaders, body: JSON.stringify({ priceCents: 17000 }) });
+  assert(catalogChange.status === 200, "Advisor could not change the standard price");
+  const afterCatalog = await (await request(`/api/student/overview?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } })).json();
+  assert(afterCatalog.phases?.find((phase) => phase.order === 1)?.priceCents === 12000, "A standard price change overwrote a price already shared with the student");
+  const sharedCheckout = await request("/api/student/payments", { method: "POST", headers: studentHeaders, body: JSON.stringify({ applicationId: application.id }) });
+  assert(sharedCheckout.status === 201, `A shared phase could not be paid (HTTP ${sharedCheckout.status})`);
+  assert((await sharedCheckout.json()).payment?.amountCents === 12000, "Checkout did not use the shared price");
+  const reshareAfterPayment = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: advisorHeaders, body: JSON.stringify({ priceCents: 9000 }) });
+  assert(reshareAfterPayment.status === 409, "The price could be changed after the student started paying");
 
   const advisorStudents = await (await request("/api/advisor/students", { headers: { cookie: advisorCookie } })).json();
   assert(advisorStudents.students?.some((item) => item.application?.id === application.id), "Advisor cannot see the submitted application");
   const advisorNotifications = await (await request("/api/notifications", { headers: { cookie: advisorCookie } })).json();
-  assert(advisorNotifications.notifications?.some((item) => item.title === "New application submitted"), "Advisor was not notified");
+  assert(advisorNotifications.notifications?.some((item) => ["New application submitted", "New application"].includes(item.title)), "Advisor was not notified");
   const advisorId = previousOverview.advisor?.id;
   assert(advisorId, "Demo student has no advisor to test the support photo");
   const originalAdvisor = JSON.parse(originalData).users.find((user) => user.id === advisorId);
@@ -71,7 +100,7 @@ try {
   assert(advisorPhoto.status === 200 && advisorPhoto.headers.get("content-type")?.includes("image/png"), "Student cannot view the assigned advisor photo");
   const unrelatedPhoto = await request("/api/profile/avatar?userId=unrelated-user", { headers: { cookie: studentCookie } });
   assert(unrelatedPhoto.status === 404, "Student could request an unrelated profile photo");
-  console.log("Application flow passed: submission, advisor assignment, standard pricing, checkout guard, notifications, and advisor photo.");
+  console.log("Application flow passed: submission, advisor assignment, standard pricing, hidden prices until shared, checkout guard, notifications, and advisor photo.");
 } finally {
   await writeFile(dataFile, originalData);
   if (uploadedAvatarKey && path.basename(uploadedAvatarKey) === uploadedAvatarKey) await unlink(path.join(avatarDirectory, uploadedAvatarKey));

@@ -21,6 +21,7 @@ export const activityVerbs: Record<string, string> = {
   PAYMENT_STARTED: "started a payment",
   PAYMENT_UPDATED: "updated a payment record",
   PHASE_MOVED: "moved an application to a new phase",
+  PHASE_PRICE_SHARED: "shared a phase price with a student",
   PHASE_PRICES_UPDATED: "updated phase prices",
   STANDARD_PHASE_PRICE_UPDATED: "updated a phase price",
   PROFILE_PHOTO_UPDATED: "updated a profile photo",
