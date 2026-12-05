@@ -598,6 +598,7 @@ export const arStudent = {
   "Appointments can only be cancelled 24 hours in advance": "لا يمكن إلغاء المواعيد إلا قبل 24 ساعة على الأقل",
   "Your document storage quota has been reached": "لقد بلغت الحد الأقصى لمساحة تخزين المستندات",
   "Your advisor has not set a price for this phase yet": "لم يحدد مستشارك سعرًا لهذه المرحلة بعد",
+  "Your advisor has not shared the price for this phase yet": "لم يشارك مستشارك سعر هذه المرحلة بعد",
   "Valid start and end times are required": "يلزم تحديد وقتي بدء وانتهاء صالحين",
   "Unknown university": "جامعة غير معروفة",
   "This document request was not found or is already uploaded": "لم يتم العثور على طلب المستند هذا أو تم رفعه بالفعل",
@@ -635,4 +636,10 @@ export const arStudent = {
   "Checked {date}": "تم التحقق {date}",
   "Official call": "الإعلان الرسمي",
   "Collected automatically from the official pages. Always confirm dates and documents in the official call before applying.": "جُمعت هذه المعلومات تلقائيًا من الصفحات الرسمية. تأكّد دائمًا من المواعيد والمستندات في الإعلان الرسمي قبل التقديم.",
+  // Phase prices shared by the advisor
+  "{phase} price coming soon": "سعر مرحلة {phase} قريبًا",
+  "Your advisor shares the price once this phase is confirmed for you. You will be notified.": "يشارك مستشارك السعر بعد تأكيد هذه المرحلة لك. سيصلك إشعار بذلك.",
+  "Awaiting your advisor": "بانتظار مستشارك",
+  "Price after your advisor confirms": "السعر بعد تأكيد مستشارك",
+  "Not shared yet": "لم تتم مشاركته بعد",
 } satisfies Record<string, string>;

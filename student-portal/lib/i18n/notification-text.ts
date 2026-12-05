@@ -12,6 +12,7 @@ const TEMPLATES: MessageKey[] = [
   "{title} is active again.",
   "Your call with {advisor} on {when} (Rome time) now has a video link.",
   "{phase} pricing was updated for your application.",
+  "Your advisor shared the price for {phase}: {amount}.",
   "{title} is ready for your review.",
   "{name} was removed by the student.",
   "Every phase of {title} is complete.",

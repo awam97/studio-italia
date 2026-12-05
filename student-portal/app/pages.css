@@ -612,7 +612,7 @@
 .advisor-payment-amount { color: var(--ink); font-size: 14px; text-align: end; }
 .advisor-payment-summary .chip { justify-self: start; }
 .advisor-payment-actions { align-items: center; display: flex; gap: 6px; justify-content: flex-end; }
-.advisor-payment-actions .secondary-button, .advisor-payment-actions .danger-button { min-height: 34px; padding: 0 12px; }
+.advisor-payment-actions .secondary-button, .advisor-payment-actions .primary-button, .advisor-payment-actions .danger-button { min-height: 34px; padding: 0 12px; }
 .advisor-payment-actions .icon-button { height: 34px; width: 34px; }
 .advisor-payment-actions .muted-label { align-items: center; display: inline-flex; gap: 4px; }
 .advisor-payment-editor { align-items: end; background: var(--soft); border-radius: 12px; display: grid; gap: 12px; grid-template-columns: 160px minmax(0, 1fr) auto; margin-top: 12px; padding: 14px; }

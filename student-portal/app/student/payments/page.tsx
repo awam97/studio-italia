@@ -30,11 +30,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const paymentsEnabled = process.env.NODE_ENV !== "production" || paymentMode === "stripe";
   const localPaymentMode = paymentsEnabled && paymentMode === "local-test";
   const awaitingPrice = Boolean(currentPhase && !existingPayment && currentPhase.priceCents <= 0);
+  // The advisor has not shared this phase's price yet: no amount and no Pay button.
+  const priceHidden = Boolean(awaitingPrice && currentPhase?.priceShared === false);
   const amountLabel = awaitingPrice ? t("To be confirmed") : formattedAmount;
   const sortedPayments = payments.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const paidCurrentPhase = currentPhase ? payments.some((payment) => payment.phaseId === currentPhase.id && payment.status === "PAID") : false;
-  const stateChip = existingPayment?.status === "PROCESSING" ? { label: t("Processing"), tone: "blue" } : awaitingPrice ? { label: t("Awaiting phase pricing"), tone: "grey" } : currentPhase && !paidCurrentPhase ? { label: t("Payment required"), tone: "orange" } : { label: t("Up to date"), tone: "green" };
+  const stateChip = existingPayment?.status === "PROCESSING" ? { label: t("Processing"), tone: "blue" } : priceHidden ? { label: t("Awaiting your advisor"), tone: "grey" } : awaitingPrice ? { label: t("Awaiting phase pricing"), tone: "grey" } : currentPhase && !paidCurrentPhase ? { label: t("Payment required"), tone: "orange" } : { label: t("Up to date"), tone: "green" };
   const showCheckout = Boolean(currentPhase && !awaitingPrice && !paidCurrentPhase);
 
   return (
@@ -54,8 +56,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           {paymentMode === "stripe" ? <small className="secure-note">{t("Secure checkout · Stripe")}</small> : null}
         </section> : <section className="portal-card pay-card pay-card-state">
           <span className={`chip chip-${stateChip.tone}`}>{stateChip.label}</span>
-          <h2>{awaitingPrice && currentPhase ? t("{phase} has no price yet", { phase: phaseName }) : t("Nothing to pay right now")}</h2>
-          <p className="muted-line">{awaitingPrice ? t("Your advisor sets the price for each phase. You will be notified when it is ready to pay, or your advisor will move you forward directly.") : currentPhase ? t("{phase} is paid. Your advisor is working on it.", { phase: phaseName }) : t("Your current phases are paid or waiting for your advisor.")}</p>
+          <h2>{priceHidden ? t("{phase} price coming soon", { phase: phaseName }) : awaitingPrice && currentPhase ? t("{phase} has no price yet", { phase: phaseName }) : t("Nothing to pay right now")}</h2>
+          <p className="muted-line">{priceHidden ? t("Your advisor shares the price once this phase is confirmed for you. You will be notified.") : awaitingPrice ? t("Your advisor sets the price for each phase. You will be notified when it is ready to pay, or your advisor will move you forward directly.") : currentPhase ? t("{phase} is paid. Your advisor is working on it.", { phase: phaseName }) : t("Your current phases are paid or waiting for your advisor.")}</p>
         </section>}
         <section className="portal-card payment-history-card">
           <h2 className="sr-only">{t("History")}</h2>

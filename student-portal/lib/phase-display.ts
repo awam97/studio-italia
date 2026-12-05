@@ -3,23 +3,27 @@
 import { createTranslator, type Translate } from "./i18n/translate";
 
 const english = createTranslator("en");
-type PhaseLike = { id: string; name: string; order: number; status: string; priceCents: number };
+// priceShared is false until the advisor shares the phase's price; students then get priceCents 0.
+type PhaseLike = { id: string; name: string; order: number; status: string; priceCents: number; priceShared?: boolean };
 type PaymentLike = { id: string; phaseId?: string | null; status: string; amountCents: number; createdAt?: string };
 
 export const formatEuro = (cents: number, t?: Translate) => t && t.locale !== "en" ? t.number(cents / 100, { style: "currency", currency: "EUR" }) : new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
 
-export type PhasePaymentState = "paid" | "processing" | "unpaid" | "unpriced";
+export type PhasePaymentState = "paid" | "processing" | "unpaid" | "unpriced" | "hidden";
 
 export function phasePaymentState(phase: PhaseLike, payments: PaymentLike[]): PhasePaymentState {
   const forPhase = payments.filter((payment) => payment.phaseId === phase.id);
   if (forPhase.some((payment) => payment.status === "PAID")) return "paid";
   if (forPhase.some((payment) => payment.status === "PROCESSING")) return "processing";
+  if (phase.priceShared === false && phase.status !== "COMPLETED") return "hidden";
   if (phase.priceCents <= 0) return "unpriced";
   return "unpaid";
 }
 
 export function phasePriceLine(phase: PhaseLike, payments: PaymentLike[], t: Translate = english) {
   const state = phasePaymentState(phase, payments);
+  // Advisors still get the price of a hidden phase; students only ever receive 0 for it.
+  if (state === "hidden") return phase.priceCents > 0 ? `${formatEuro(phase.priceCents, t)} · ${t("Not shared yet")}` : t("Price after your advisor confirms");
   if (state === "unpriced") return phase.status === "COMPLETED" ? t("Included") : t("Not priced yet");
   const price = formatEuro(payments.find((payment) => payment.phaseId === phase.id && payment.status !== "FAILED" && payment.status !== "REFUNDED")?.amountCents ?? phase.priceCents, t);
   if (state === "paid") return `${price} · ${t("Paid")}`;

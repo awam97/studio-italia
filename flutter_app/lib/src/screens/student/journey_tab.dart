@@ -64,6 +64,7 @@ class _Step extends StatelessWidget {
     final details = <String>[
       if (phase.isDone && payment?.paidAt != null) t('Paid {date}', {'date': t.dayMonth(payment!.paidAt!)}),
       if (phase.priceCents > 0 && !needsPayment) t.money(phase.priceCents),
+      if (!phase.priceShared && !phase.isDone) t('Price after your advisor confirms'),
     ];
 
     return IntrinsicHeight(
