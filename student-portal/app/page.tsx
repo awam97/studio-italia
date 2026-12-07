@@ -120,7 +120,7 @@ export default async function HomePage() {
   return <main className="home-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(t)).replace(/</g, "\\u003c") }} />
     <header className="home-nav">
-      <a className="home-logo" href={home}><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" width={720} height={200} /></a>
+      <a className="home-logo" href={home}><img src="/madavia-logo-color.svg" alt="Madavia" width={387} height={96} /></a>
       <nav aria-label={t("Main")} className="home-nav-links"><a href="#how-it-works">{t("How it works")}</a><a href="#universities">{t("Universities")}</a><a href="#portal">{t("Your portal")}</a></nav>
       <div className="home-nav-actions"><LanguageSwitch className="home-language" /><a className="home-nav-signin" href="/login">{t("Sign in")}</a><a className="home-button home-button-small" href="/register">{t("Create account")}</a></div>
     </header>
@@ -212,7 +212,7 @@ export default async function HomePage() {
     </section>
 
     <footer className="home-footer">
-      <div className="home-footer-brand"><a className="home-logo home-logo-white" href={home}><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" width={720} height={200} /></a><p>{t("Guiding students toward their Italian study future.")}</p></div>
+      <div className="home-footer-brand"><a className="home-logo home-logo-white" href={home}><img src="/madavia-logo-white.svg" alt="Madavia" width={387} height={96} /></a><p>{t("Guiding students toward their Italian study future.")}</p></div>
       <div className="home-footer-column"><strong>{t("Explore")}</strong><a href="#how-it-works">{t("How it works")}</a><a href="#universities">{t("Universities")}</a><a href="#portal">{t("Your portal")}</a></div>
       <div className="home-footer-column"><strong>{t("Account")}</strong><a href="/register">{t("Create account")}</a><a href="/login">{t("Sign in")}</a><a href="/forgot-password">{t("Forgot password")}</a></div>
       <div className="home-footer-column"><strong>{t("Legal")}</strong><a href="/privacy">{t("Privacy policy")}</a><LanguageSwitch className="home-footer-language" /><span>© {new Date().getFullYear()} Studio in Italia</span></div>
