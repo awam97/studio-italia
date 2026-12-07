@@ -25,7 +25,7 @@ export const demoUsers: User[] = [
   },
   {
     id: "it-admin-001",
-    name: "Studio Italia IT Admin",
+    name: "Madavia IT Admin",
     email: "itadmin@studio-italia.local",
     passwordHash: "04c9a90bf73127ce5795265293994343:5fd0809fce4baace678c4ec73b38170bca38d79cc23df4769a74b9031241050a9a7bbbd27928df1122818c93e3fb1f3c64bde051aaa18c0ee4db2d0c9ccd873a",
     role: "it_admin",

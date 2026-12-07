@@ -34,7 +34,7 @@ class HomeTab extends StatelessWidget {
           leading: GestureDetector(
             onTap: () => _pickApplication(context, apps),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: Text(application?.university.isNotEmpty == true ? application!.university : t('Studio Italia'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+              Flexible(child: Text(application?.university.isNotEmpty == true ? application!.university : t('Madavia'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
               const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
             ]),
           )),

@@ -23,7 +23,7 @@ export type PublicSmtpSettings = Omit<SmtpSettings, "password"> & { hasPassword:
 
 const SMTP_KEY = "smtp";
 
-export const DEFAULT_SMTP_SETTINGS: SmtpSettings = { host: "", port: 587, security: "starttls", username: "", password: "", fromName: "Studio Italia", fromEmail: "", notificationEmails: true };
+export const DEFAULT_SMTP_SETTINGS: SmtpSettings = { host: "", port: 587, security: "starttls", username: "", password: "", fromName: "Madavia", fromEmail: "", notificationEmails: true };
 
 function encryptionKey() {
   return createHash("sha256").update(`studio-italia:smtp:${getSessionSecret()}`).digest();

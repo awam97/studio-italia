@@ -1,4 +1,4 @@
-/* Studio Italia redesign (Nov 2026): tokens, portal shell and shared components.
+/* Madavia redesign (Nov 2026): tokens, portal shell and shared components.
    Loaded after globals.css, so rules here win over older page styles. */
 :root {
   --navy: #102b45;

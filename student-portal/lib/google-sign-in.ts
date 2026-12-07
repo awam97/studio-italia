@@ -80,7 +80,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile): Promise<{ 
     try {
       const created = await prisma.$transaction(async (tx) => {
         const user = await tx.user.create({ data: { name: profile.name, email: profile.email, passwordHash, role: "STUDENT" }, select: { id: true } });
-        await tx.notification.create({ data: { userId: user.id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard." } });
+        await tx.notification.create({ data: { userId: user.id, title: "Welcome to Madavia", message: "Start your first study application from your dashboard." } });
         await tx.auditLog.create({ data: { actorId: user.id, action: "STUDENT_REGISTERED_WITH_GOOGLE", entity: "User", entityId: user.id } });
         return user;
       });
@@ -97,7 +97,7 @@ export async function findOrCreateGoogleUser(profile: GoogleProfile): Promise<{ 
   if (existing) return { id: existing.id, role: existing.role, created: false };
   const id = `student-${randomUUID()}`;
   data.users.push({ id, name: profile.name, email: profile.email, role: "student", passwordHash });
-  data.notifications.push({ id: `notification-${randomUUID()}`, userId: id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard.", read: false });
+  data.notifications.push({ id: `notification-${randomUUID()}`, userId: id, title: "Welcome to Madavia", message: "Start your first study application from your dashboard.", read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: id, action: "STUDENT_REGISTERED_WITH_GOOGLE", entity: "User", entityId: id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { id, role: "student", created: true };

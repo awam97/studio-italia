@@ -39,7 +39,7 @@ class StudioItaliaApp extends StatelessWidget {
           final locale = appState.locale.value;
           return MaterialApp(
             scaffoldMessengerKey: Push.messengerKey,
-            title: 'Studio Italia',
+            title: 'Madavia',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(locale),
             locale: Locale(locale),
@@ -89,7 +89,7 @@ class _Offline extends StatelessWidget {
             const SizedBox(height: 36),
             Text(t("You're offline"), style: display(context, 22, color: Colors.white)),
             const SizedBox(height: 8),
-            Text(t('Studio Italia needs an internet connection. Check your connection and try again.'),
+            Text(t('Madavia needs an internet connection. Check your connection and try again.'),
                 textAlign: TextAlign.center, style: const TextStyle(color: AppColors.navyMuted, height: 1.5)),
             const SizedBox(height: 24),
             FilledButton(

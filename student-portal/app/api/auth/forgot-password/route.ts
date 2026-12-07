@@ -25,10 +25,10 @@ export async function POST(request: Request) {
     const { text, html } = renderEmail({
       locale: t.locale,
       heading: t("Reset your password"),
-      paragraphs: [t("Hi {name},", { name: reset.name.split(" ")[0] || reset.name }), t("We received a request to reset the password for your Studio Italia account. The link below works once and expires in 1 hour."), t("If you didn't ask for this, you can ignore this email and your password stays the same.")],
+      paragraphs: [t("Hi {name},", { name: reset.name.split(" ")[0] || reset.name }), t("We received a request to reset the password for your Madavia account. The link below works once and expires in 1 hour."), t("If you didn't ask for this, you can ignore this email and your password stays the same.")],
       action: { label: t("Choose a new password"), url },
     });
-    const result = await sendEmail({ to: reset.email, subject: t("Reset your Studio Italia password"), text, html });
+    const result = await sendEmail({ to: reset.email, subject: t("Reset your Madavia password"), text, html });
     // Without SMTP in local development, print the link so the flow can be tested.
     if (!result.sent && process.env.NODE_ENV !== "production") console.info(`[email] Password reset link for ${reset.email}: ${url}`);
   }

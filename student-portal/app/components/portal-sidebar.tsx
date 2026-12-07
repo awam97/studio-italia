@@ -57,7 +57,7 @@ export default function PortalSidebar({ home, title, active, groups, tabs, count
 
   return <>
     <aside className="portal-sidebar">
-      <a className="portal-brand" href={home} aria-label={t("Studio in Italia home")}><img className="portal-logo" src="/madavia-logo-on-navy.svg" alt="Madavia" width={387} height={96} /></a>
+      <a className="portal-brand" href={home} aria-label={t("Madavia home")}><img className="portal-logo" src="/madavia-logo-on-navy.svg" alt="Madavia" width={387} height={96} /></a>
       <nav className="portal-nav" aria-label={t("{section} navigation", { section: title })}>
         {groups.map((group) => <div className="portal-nav-group" key={group.title}>
           <span className="portal-nav-group-title">{t.dynamic(group.title)}</span>
@@ -69,7 +69,7 @@ export default function PortalSidebar({ home, title, active, groups, tabs, count
           })}
         </div>)}
       </nav>
-      <footer className="portal-footer"><LanguageSwitch className="portal-footer-language" /><span>© 2026 Studio Italia</span></footer>
+      <footer className="portal-footer"><LanguageSwitch className="portal-footer-language" /><span>© 2026 Madavia</span></footer>
     </aside>
 
     <nav className="portal-tabbar" aria-label={t("{section} sections", { section: title })}>

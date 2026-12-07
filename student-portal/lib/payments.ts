@@ -47,7 +47,7 @@ export async function createStripeCheckoutSession(input: {
       price_data: {
         currency: input.currency.toLowerCase(),
         unit_amount: input.amountCents,
-        product_data: { name: `Studio Italia — ${input.phaseName}` },
+        product_data: { name: `Madavia — ${input.phaseName}` },
       },
     }],
     success_url: `${appUrl}/student/payments?payment=success`,
