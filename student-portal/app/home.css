@@ -15,8 +15,8 @@
 .home-button-ghost:hover { background: rgba(255,255,255,.1); }
 
 .home-logo { display: inline-flex; line-height: 0; }
-.home-logo img { filter: brightness(0) saturate(100%) invert(61%) sepia(68%) saturate(1040%) hue-rotate(337deg) brightness(99%) contrast(88%); height: 30px; width: auto; }
-.home-logo-white img { filter: none; height: 26px; }
+.home-logo img { height: 34px; width: auto; }
+.home-logo-white img { height: 30px; }
 
 .home-nav { align-items: center; display: flex; gap: 36px; min-height: 84px; padding: 0 var(--home-gutter); }
 .home-nav .home-logo { margin-inline-end: auto; }
@@ -131,7 +131,7 @@
   .home-page { --home-gutter: 16px; }
   .home-nav { gap: 8px; min-height: 64px; }
   .home-nav-links, .home-nav-actions .home-button { display: none; }
-  .home-logo img { height: 26px; }
+  .home-logo img { height: 28px; }
   .home-nav-signin { border: 1px solid #c8d3de; border-radius: 10px; background: #fff; font-size: 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 14px; }
   .home-hero { gap: 32px; grid-template-columns: 1fr; padding: 24px var(--home-gutter) 0; }
   .home-hero-copy { gap: 18px; }
