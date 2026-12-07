@@ -5,7 +5,7 @@ import { getTranslator } from "../../lib/i18n/server";
 export default async function AuthBrand() {
   const t = await getTranslator();
   return <aside className="auth-brand">
-    <a className="auth-logo" href="/" aria-label={t("Studio in Italia home")}><img src="/Studio-in-Italia-White.png" alt="Studio in Italia" /></a>
+    <a className="auth-logo" href="/" aria-label={t("Studio in Italia home")}><img src="/madavia-logo-on-navy.svg" alt="Madavia" width={387} height={96} /></a>
     <div className="auth-brand-copy">
       <h2>{t("Study in Italy, one clear step at a time.")}</h2>
       <ol className="auth-brand-phases">{STANDARD_APPLICATION_PHASES.map((phase) => <li key={phase.order}><span>{phase.order}</span>{t.dynamic(phase.name)}</li>)}</ol>
