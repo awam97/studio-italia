@@ -25,7 +25,7 @@ export default async function ProfilePage() {
       <ProfileDetailsForm profile={{ name, email: user?.email ?? t("Not available"), dateOfBirth: user?.dateOfBirth, city: user?.city, phone: user?.phone }} />
       {session.role === "student" && <section className="portal-card danger-zone profile-danger-zone">
         <h2>{t("Delete account")}</h2>
-        <p>{t("Permanently delete your student account and all data linked to it.")}</p>
+        <p>Permanently delete your student account and all data linked to it.</p>
         <a className="danger-button" href="/delete-account">{t("Delete my account")}</a>
       </section>}
     </div>
