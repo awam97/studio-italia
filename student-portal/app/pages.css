@@ -90,6 +90,13 @@
 .programme-options li { justify-content: flex-start; }
 .programme-options li > span:last-child { flex: 1; min-width: 0; text-align: start; }
 .application-details-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.intake-profile-fields { display: grid; gap: 14px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 4px; }
+.intake-profile-fields label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.intake-profile-fields label > span { color: var(--ink); font-size: 13px; font-weight: 600; }
+.intake-profile-fields input { background: var(--soft); color: var(--muted); cursor: not-allowed; width: 100%; }
+.application-details-form > .field-label { margin-top: 6px; }
+.application-details-form > .field-label textarea { min-height: 120px; resize: vertical; width: 100%; }
+@media (max-width: 620px) { .intake-profile-fields { grid-template-columns: 1fr; } }
 .what-next-card { display: flex; flex-direction: column; gap: 16px; }
 .numbered-steps { display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }
 .numbered-steps li { display: flex; gap: 12px; }
