@@ -720,6 +720,7 @@
 .danger-zone h2 { color: var(--red); }
 .danger-zone p { color: var(--muted); font-size: 13px; margin: 0; }
 .danger-zone .danger-button { align-self: flex-start; }
+.profile-danger-zone { display: flex; flex-direction: column; gap: 10px; }
 .danger-confirm { background: #fdf2f2; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .danger-confirm p { color: var(--ink); font-weight: 600; }
 .danger-confirm div { display: flex; flex-wrap: wrap; gap: 8px; }
