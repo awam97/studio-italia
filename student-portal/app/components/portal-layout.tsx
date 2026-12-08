@@ -26,7 +26,7 @@ async function getNotificationMenuData() {
 }
 
 const searchPlaceholder = {
-  student: "Search universities and programmes",
+  student: "Search applications and messages",
   advisor: "Search students, universities and programmes",
   it_admin: "Search advisors",
 } as const;
@@ -55,7 +55,7 @@ export default async function PortalLayout({ role, name, initials, active, child
       <div className="portal-main">
         <header className="portal-topbar">
           {role === "student" ? <div className="portal-topbar-application"><ApplicationSwitcher applications={applications} applicationId={applicationId} /></div> : <strong className="portal-topbar-title">{t.dynamic(activeLabel)}</strong>}
-          <GlobalSearch placeholder={t(searchPlaceholder[role])} />
+          <GlobalSearch placeholder={t.dynamic(searchPlaceholder[role])} />
           <div className="portal-user">
             <details className="portal-notification-menu" data-dismiss-outside>
               <summary className="icon-button portal-bell" aria-label={unreadCount ? t("Open notifications, {count} unread", { count: unreadCount }) : t("Open notifications")}>

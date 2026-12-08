@@ -35,7 +35,6 @@ export default async function NewApplicationPage({ searchParams }: { searchParam
           <li><span>2</span><div><strong>{t("Phase 1 opens")}</strong><small>{firstPhase ? t("{phase}, price confirmed by your advisor.", { phase: t.dynamic(firstPhase.name) }) : t("Profile and eligibility.")}</small></div></li>
           <li><span>3</span><div><strong>{t("Documents are requested")}</strong><small>{t("They appear in your Documents checklist.")}</small></div></li>
         </ol>
-        <a className="text-link" href="/student/destinations">{t("Not sure yet? Explore study destinations")}</a>
       </aside>
     </div>
   </PortalLayout>;

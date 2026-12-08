@@ -15,7 +15,6 @@ export const portalNavigation: Record<PortalRole, NavGroup[]> = {
       { label: "Appointments", href: "/student/appointments", icon: "appointments" },
       { label: "Messages", href: "/student/messages", icon: "messages" },
     ] },
-    { title: "Explore", items: [{ label: "Study destinations", href: "/student/destinations", icon: "destinations" }] },
   ],
   advisor: [
     { title: "Work", items: [
