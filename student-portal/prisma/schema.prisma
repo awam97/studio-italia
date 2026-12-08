@@ -103,6 +103,8 @@ model Application {
   programme   String?
   applicationDate DateTime?     @db.Date
   studyType   StudyType?
+  previousStudies String?
+  languageCertifications String?
   /// Set when the student or advisor archives an abandoned application; it leaves the active lists but keeps its history.
   archivedAt  DateTime?
   /// Why it was archived: a code from lib/archive-reasons.ts (e.g. COST, NO_RESPONSE). Cleared on restore; the audit log keeps it.

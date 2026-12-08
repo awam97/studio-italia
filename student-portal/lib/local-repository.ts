@@ -40,7 +40,7 @@ export type PortalMessage = {
 
 export type LocalData = {
   users: Array<PortalUser & { passwordHash?: string; mustChangePassword?: boolean; locale?: string }>;
-  applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number; archivedAt?: string; archiveReason?: string; archiveNote?: string }>;
+  applications: Array<{ id: string; studentId: string; advisorId: string; status: string; title?: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; previousStudies?: string; languageCertifications?: string; progress: number; archivedAt?: string; archiveReason?: string; archiveNote?: string }>;
   documents: Array<{ id: string; applicationId: string; uploadedById?: string; name: string; storageKey?: string; mimeType?: string; sizeBytes?: number; status: string; advisorNote?: string }>;
   notifications: Array<{ id: string; userId: string; title: string; message: string; read: boolean; relatedType?: string; relatedId?: string }>;
   appointments: Array<{ id: string; applicationId: string; studentId: string; advisorId: string; startsAt: string; endsAt: string; status: "BOOKED" | "CANCELLED" | "COMPLETED"; meetingUrl?: string; googleEventId?: string }>;
@@ -74,7 +74,7 @@ function mapAssignedStudent(user: LocalData["users"][number]) {
 
 export type ApplicationStudyDetails = { country: string; university: string; programme?: string; applicationDate: string; studyType: StudyType };
 
-export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; progress: number; currentPhase?: string; archivedAt?: string; archiveReason?: string; archiveNote?: string };
+export type PortalApplication = { id: string; studentId: string; advisorId: string; title: string; status: string; destination: string; country?: string; university?: string; programme?: string; applicationDate?: string; studyType?: string; previousStudies?: string; languageCertifications?: string; progress: number; currentPhase?: string; archivedAt?: string; archiveReason?: string; archiveNote?: string };
 
 function getApplicationTitle(application: { title?: string; destination: string }) {
   return application.title?.trim() || `${application.destination} study application`;
@@ -202,6 +202,7 @@ export async function getStudentApplication(studentId: string, requestedApplicat
 }
 
 export type StudentApplicationInput = { country: string; university: string; applicationDate: string; studyType: StudyType };
+export type StudentIntakeInput = { previousStudies: string; languageCertifications: string };
 
 export async function getStandardPhaseCatalog() {
   if (process.env.NODE_ENV === "production") {
@@ -638,6 +639,34 @@ export async function createStudentApplication(studentId: string, title: string,
   STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: priceFor(phase.order) }));
   if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New application", message: `${student.name} started ${title}. It uses the standard phase prices.`, read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_CREATED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
+  await saveLocalData(data);
+  return { application: { id: applicationId } };
+}
+
+export async function createStudentIntakeApplication(studentId: string, intake: StudentIntakeInput) {
+  const advisorId = await findAdvisorForNewApplication(studentId);
+  const standardPrices = await getStandardPhasePrices();
+  const priceFor = (order: number) => standardPrices.find((price) => price.order === order)?.priceCents ?? 0;
+  const title = "Study application";
+  if (process.env.NODE_ENV === "production") {
+    const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true } });
+    if (!student || student.role !== "STUDENT") return { error: "STUDENT_NOT_FOUND" as const };
+    const application = await prisma.$transaction(async (tx) => {
+      const created = await tx.application.create({ data: { studentId, advisorId, status: "DRAFT", title, destination: "Italy", previousStudies: intake.previousStudies, languageCertifications: intake.languageCertifications, phases: { create: STANDARD_APPLICATION_PHASES.map((phase) => ({ ...phase, status: phase.order === 1 ? "CURRENT" as const : "LOCKED" as const, priceCents: priceFor(phase.order) })) } }, select: { id: true } });
+      if (advisorId) await tx.notification.create({ data: { userId: advisorId, title: "New student intake", message: `${student.name} submitted general information and study history.` } });
+      await tx.auditLog.create({ data: { actorId: studentId, action: "APPLICATION_INTAKE_CREATED", entity: "Application", entityId: created.id } });
+      return created;
+    });
+    return { application };
+  }
+  const data = await readLocalData();
+  const student = data.users.find((user) => user.id === studentId && user.role === "student");
+  if (!student) return { error: "STUDENT_NOT_FOUND" as const };
+  const applicationId = `application-${randomUUID()}`;
+  data.applications.push({ id: applicationId, studentId, advisorId: advisorId ?? "", status: "DRAFT", title, destination: "Italy", previousStudies: intake.previousStudies, languageCertifications: intake.languageCertifications, progress: 0 });
+  STANDARD_APPLICATION_PHASES.forEach((phase) => data.phases.push({ id: `phase-${randomUUID()}`, applicationId, name: phase.name, order: phase.order, status: phase.order === 1 ? "CURRENT" : "LOCKED", priceCents: priceFor(phase.order) }));
+  if (advisorId) data.notifications.push({ id: `notification-${randomUUID()}`, userId: advisorId, title: "New student intake", message: `${student.name} submitted general information and study history.`, read: false });
+  data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: studentId, action: "APPLICATION_INTAKE_CREATED", entity: "Application", entityId: applicationId, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { application: { id: applicationId } };
 }
