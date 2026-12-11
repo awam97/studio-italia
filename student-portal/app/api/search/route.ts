@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const session = await requireSession();
   const query = normalise(new URL(request.url).searchParams.get("q")?.trim() ?? "").slice(0, 80);
   if (query.length < 2) return NextResponse.json({ results: [] });
-  const base = session.role === "student" ? "/student/destinations" : "/advisor/destinations";
+  const base = "/advisor/destinations";
   const results: SearchResult[] = [];
 
   if (session.role === "advisor_admin") {
@@ -33,6 +33,8 @@ export async function GET(request: Request) {
     }
     return NextResponse.json({ results }, { headers: { "cache-control": "no-store" } });
   }
+
+  if (session.role === "student") return NextResponse.json({ results: [] }, { headers: { "cache-control": "no-store" } });
 
   const terms = searchTerms(query);
   for (const university of ITALIAN_UNIVERSITIES.filter((item) => { const text = normalise(`${item.name} ${item.city} ${item.region}`); return text.includes(query) || (terms.length > 0 && terms.every((term) => text.includes(term))); }).slice(0, 6)) {

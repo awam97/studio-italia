@@ -7,12 +7,11 @@ import '../../theme.dart';
 import '../../widgets.dart';
 import '../account_sheet.dart';
 import 'documents_tab.dart';
-import 'explore_tab.dart';
 import 'home_tab.dart';
 import 'journey_tab.dart';
 import 'messages_tab.dart';
 import 'student_store.dart';
-import 'universities.dart';
+import 'new_application.dart';
 
 class StudentShell extends StatefulWidget {
   const StudentShell({super.key});
@@ -65,8 +64,8 @@ class _StudentShellState extends State<StudentShell> with WidgetsBindingObserver
     if (kind == null) return;
     Push.opened.value = null;
     final tab = switch (kind) {
-      'Message' => 4,
-      'Document' => 3,
+      'Message' => 3,
+      'Document' => 2,
       'Appointment' => 0,
       'Application' => 1,
       'Payment' => 1,
@@ -91,7 +90,6 @@ class _StudentShellState extends State<StudentShell> with WidgetsBindingObserver
           body = IndexedStack(index: _tab, children: [
             HomeTab(store: store, goTo: goTo),
             JourneyTab(store: store),
-            const ExploreTab(),
             DocumentsTab(store: store),
             MessagesTab(store: store),
           ]);
@@ -104,7 +102,6 @@ class _StudentShellState extends State<StudentShell> with WidgetsBindingObserver
             destinations: [
               NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: t('Home')),
               NavigationDestination(icon: const Icon(Icons.route_outlined), selectedIcon: const Icon(Icons.route_rounded), label: t('Journey')),
-              NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map_rounded), label: t('Explore')),
               NavigationDestination(
                 icon: Badge(isLabelVisible: toUpload > 0, label: Text('$toUpload'), backgroundColor: AppColors.orange, textColor: AppColors.navy, child: const Icon(Icons.description_outlined)),
                 selectedIcon: const Icon(Icons.description_rounded),

@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // The apps are a native shell around the live portal: every screen, sign-in and payment comes from the website,
 // so a portal release updates the apps without a new store build. APP_START_URL lets a build point at another
 // deployment (for example a preview) without editing this file.
-const startUrl = process.env.APP_START_URL || "https://studioinitalia.net/start";
+const startUrl = process.env.APP_START_URL || "https://madavia.eu/start";
 const startHost = new URL(startUrl).hostname;
 
 const config: CapacitorConfig = {
@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   server: {
     url: startUrl,
     // Pages on these hosts stay inside the app; any other link (Google Meet, university sites) opens in the phone's browser.
-    allowNavigation: Array.from(new Set([startHost, "studioinitalia.net", "*.studioinitalia.net", "checkout.stripe.com", "*.stripe.com"])),
+    allowNavigation: Array.from(new Set([startHost, "madavia.eu", "*.madavia.eu", "studioinitalia.net", "*.studioinitalia.net", "checkout.stripe.com", "*.stripe.com"])),
     errorPath: "offline.html",
   },
   android: {

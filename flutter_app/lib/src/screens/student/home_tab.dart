@@ -8,7 +8,7 @@ import '../../widgets.dart';
 import 'journey_tab.dart';
 import 'student_shell.dart';
 import 'student_store.dart';
-import 'universities.dart';
+import 'new_application.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key, required this.store, required this.goTo});
@@ -34,7 +34,7 @@ class HomeTab extends StatelessWidget {
           leading: GestureDetector(
             onTap: () => _pickApplication(context, apps),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: Text(application?.university.isNotEmpty == true ? application!.university : t('Madavia'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+              Flexible(child: Text(application == null ? t('Madavia') : application.university.isNotEmpty ? application.university : t.server(application.title), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
               const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
             ]),
           )),
@@ -45,12 +45,7 @@ class HomeTab extends StatelessWidget {
           Text(_greeting(t, overview.student.name), style: display(context, 27)),
           const SizedBox(height: 14),
           if (application == null) ...[
-            NoApplicationCard(icon: Icons.school_outlined, message: t('Choose your university and type of study. Your advisor is notified as soon as you create it.')),
-            const SizedBox(height: 14),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: _Row(icon: Icons.map_outlined, tone: Tone.orange, title: t('Explore universities'), subtitle: t('Regions, programmes and scholarships'), onTap: () => goTo(2)),
-            ),
+            NoApplicationCard(icon: Icons.school_outlined, message: t('Tell your advisor about your previous studies and language certificates. They are notified as soon as you send it.')),
           ] else ...[
             if (application.archived) ...[_ArchivedBanner(store: store), const SizedBox(height: 14)],
             _NextStep(store: store, goTo: goTo),
@@ -68,11 +63,12 @@ class HomeTab extends StatelessWidget {
                   icon: Icons.description_outlined,
                   tone: Tone.orange,
                   title: store.documentsToUpload.length == 1 ? t('1 document to upload') : t('{count} documents to upload', {'count': store.documentsToUpload.length}),
-                  onTap: () => goTo(3),
+                  onTap: () => goTo(2),
                 ),
                 const Divider(),
               ],
-              if (application != null)
+              // The university appears once the advisor has chosen it with the student.
+              if (application != null && application.university.isNotEmpty)
                 _Row(
                   icon: Icons.school_outlined,
                   title: application.university,
@@ -80,11 +76,11 @@ class HomeTab extends StatelessWidget {
                     if (application.studyType.isNotEmpty) t(_studyType(application.studyType)),
                     if (application.applicationDate != null) t('applied {date}', {'date': t.dayMonth(application.applicationDate!)}),
                   ].join(' · '),
-                  onTap: () => goTo(2),
+                  onTap: () => goTo(1),
                 ),
               if (overview.advisor != null) ...[
-                if (application != null) const Divider(),
-                _Row(icon: Icons.chat_bubble_outline_rounded, title: overview.advisor!.name, subtitle: t('Your advisor'), onTap: () => goTo(4)),
+                if (application != null && application.university.isNotEmpty) const Divider(),
+                _Row(icon: Icons.chat_bubble_outline_rounded, title: overview.advisor!.name, subtitle: t('Your advisor'), onTap: () => goTo(3)),
               ],
             ]),
           ),
@@ -224,7 +220,7 @@ class _NextStep extends StatelessWidget {
     } else if (store.documentsToUpload.isNotEmpty) {
       title = t('Upload your documents');
       action = t('Open documents');
-      onAction = () => goTo(3);
+      onAction = () => goTo(2);
     } else {
       title = t.server(phase.name);
       body = t('Your advisor is working on this phase.');

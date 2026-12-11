@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
@@ -530,6 +532,9 @@ class StudentProfileDetails extends StatelessWidget {
     final upcoming = store.appointments.where((call) => call['applicationId'] == item.applicationId).toList();
     final past = store.pastAppointments.where((call) => call['applicationId'] == item.applicationId).toList();
     final missing = Text(t('Not filled'), style: const TextStyle(color: AppColors.muted));
+    // What the student wrote when starting the application (JSON from the intake form; plain text from older versions).
+    final studies = _intake(application['previousStudies'], 'fieldOfStudy');
+    final certificate = _intake(application['languageCertifications'], 'type');
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Section(title: t('Personal details'), rows: [
@@ -545,6 +550,21 @@ class StudentProfileDetails extends StatelessWidget {
         _DetailRow(label: t('Type of study'), value: studyType == null ? missing : Text(t(studyType))),
         _DetailRow(label: t('Date of application'), value: applied == null ? missing : Text(t.date(applied))),
       ]),
+      if (studies.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        _Section(title: t('Previous studies'), rows: [
+          for (final (label, key) in [('Education level', 'educationLevel'), ('Country', 'country'), ('University or institution', 'university'), ('Field of study', 'fieldOfStudy'), ('Graduation year', 'graduationYear')])
+            _DetailRow(label: t(label), value: '${studies[key] ?? ''}'.trim().isEmpty ? missing : Text(key == 'educationLevel' || key == 'country' ? t('${studies[key]}') : '${studies[key]}')),
+        ]),
+      ],
+      if (certificate.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        _Section(title: t('Language certifications'), rows: [
+          _DetailRow(label: t('Certificate type'), value: Text(t('${certificate['type'] ?? 'None'}'))),
+          if ('${certificate['level'] ?? ''}'.trim().isNotEmpty) _DetailRow(label: t('Score or level'), value: Text('${certificate['level']}')),
+          if (DateTime.tryParse('${certificate['date'] ?? ''}') != null) _DetailRow(label: t('Issue date'), value: Text(t.date(DateTime.parse('${certificate['date']}')))),
+        ]),
+      ],
       if (others.isNotEmpty) ...[
         const SizedBox(height: 14),
         _Section(title: t('Applications'), rows: [
@@ -563,6 +583,16 @@ class StudentProfileDetails extends StatelessWidget {
         for (final call in past) _callRow(context, call, upcoming: false),
       ]),
     ]);
+  }
+
+  static Map<String, dynamic> _intake(dynamic value, String textKey) {
+    final text = '${value ?? ''}'.trim();
+    if (text.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return {textKey: text};
   }
 
   Widget _callRow(BuildContext context, Map<String, dynamic> call, {required bool upcoming}) {

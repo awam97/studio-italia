@@ -5,6 +5,7 @@ node_modules/
 storage/documents/*
 !storage/documents/830bd943-917f-4e5d-aadc-002465a58645-proof.pdf
 data/*.db
+lib/data/universities-worldwide.csv
 node_modules.*-backup/
 node_modules.*-failed/
 node_modules.partial-recovery/
