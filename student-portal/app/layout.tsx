@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t("Madavia: study in Italy with a personal advisor"), template: `%s · ${SITE_NAME}` },
+    title: { default: t("Madavia: study in Europe with a personal advisor"), template: `%s · ${SITE_NAME}` },
     description: t.dynamic(SITE_DESCRIPTION),
     applicationName: SITE_NAME,
     openGraph: { ...BASE_OPEN_GRAPH, locale: t.locale === "ar" ? "ar_AR" : "en_GB" },

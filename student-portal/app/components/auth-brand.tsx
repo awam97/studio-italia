@@ -7,7 +7,7 @@ export default async function AuthBrand() {
   return <aside className="auth-brand">
     <a className="auth-logo" href="/" aria-label={t("Madavia home")}><img src="/madavia-logo-on-navy.svg" alt="Madavia" width={387} height={96} /></a>
     <div className="auth-brand-copy">
-      <h2>{t("Study in Italy, one clear step at a time.")}</h2>
+      <h2>{t("Study in Europe, one clear step at a time.")}</h2>
       <ol className="auth-brand-phases">{STANDARD_APPLICATION_PHASES.map((phase) => <li key={phase.order}><span>{phase.order}</span>{t.dynamic(phase.name)}</li>)}</ol>
       <ul className="auth-brand-facts"><li>{t("One advisor for every student")}</li><li>{t("Official MUR university data")}</li></ul>
     </div>

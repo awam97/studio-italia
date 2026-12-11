@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <div className="auth-content">
           <span className="eyebrow">Privacy</span>
           <h1>How Madavia uses your data</h1>
-          <p>Madavia is a portal where students and their advisors manage applications to Italian universities. We only use your information to run that service.</p>
+          <p>Madavia is a portal where students and their advisors manage applications to universities in Europe. We only use your information to run that service.</p>
           <h2>What we store</h2>
           <p>Your name, email, profile details, applications, the documents you upload, messages, payments and booked calls. Documents are stored privately and are only visible to you and your advisor.</p>
           <h2>Google account (advisors)</h2>
