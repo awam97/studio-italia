@@ -1,15 +1,15 @@
-TITLE: Studio Italia
-SHORT: Study in Italy with your own advisor: apply, upload documents, pay and talk.
+TITLE: Madavia
+SHORT: Study in Europe with your own advisor: apply, upload documents, pay and talk.
 FULL:
-Studio Italia takes you from "I want to study in Italy" to your visa, with a personal advisor at every step.
+Madavia takes you from "I want to study in Europe" to your visa, with a personal advisor at every step.
 
 Your journey, step by step
 • See where you are: profile and eligibility, university selection, document preparation and visa application.
 • Pay for each step securely by card when you are ready.
 
-Find your university
-• Explore all 100 Italian universities and more than 5,900 programmes, including over 1,300 taught in English.
-• Filter by region, level and language, and start an application in one tap.
+Start your application
+• Tell us about your previous studies and language certificates in a short form.
+• Your advisor reviews it and helps you choose the right university and programme.
 
 Documents without the stress
 • Upload your passport, transcripts and certificates from your camera, photos or files.
@@ -25,4 +25,4 @@ For advisors and administrators
 
 Available in English and Arabic.
 
-You need a Studio Italia account to use the app. Create one in the app or ask your advisor for an invitation.
+You need a Madavia account to use the app. Create one in the app or ask your advisor for an invitation. You can delete your account at any time from the app.

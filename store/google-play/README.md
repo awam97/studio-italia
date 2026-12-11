@@ -1,6 +1,6 @@
 # Google Play store listing
 
-Assets for the Studio Italia listing (package `net.studioinitalia.app`).
+Assets for the Madavia listing (package `net.studioinitalia.app`).
 
 - `icon-512.png`: app icon, from `flutter_app/assets/images/app-icon.png`.
 - `feature-graphic.png`: 1024×500 feature graphic.
