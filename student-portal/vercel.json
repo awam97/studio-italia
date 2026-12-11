@@ -1,4 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/cron/official-calls", "schedule": "0 4 * * *" }]
+  "git": {
+    "deploymentEnabled": {
+      "madavia-preview": false
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/official-calls",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }
