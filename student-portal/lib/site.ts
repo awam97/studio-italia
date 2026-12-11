@@ -10,7 +10,7 @@ function resolveSiteUrl() {
 export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "Madavia";
 export const SITE_BRAND = "Madavia";
-export const SITE_DESCRIPTION = "Apply to Italian universities with a personal advisor. Compare bachelor and master programmes, upload your documents and prepare your study visa in one portal.";
+export const SITE_DESCRIPTION = "Apply to universities across Europe with a personal advisor. Compare bachelor and master programmes, upload your documents and prepare your student visa in one portal.";
 
 // Open Graph settings shared by every page. A page that sets its own openGraph replaces the parent's
 // object entirely, so spread this in rather than writing openGraph from scratch.
@@ -18,7 +18,7 @@ export const BASE_OPEN_GRAPH = {
   type: "website" as const,
   siteName: SITE_BRAND,
   locale: "en_GB",
-  images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Madavia: your Italian degree, with an advisor at every step" }],
+  images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Madavia: your European degree, with an advisor at every step" }],
 };
 
 export function absoluteUrl(path = "/") {

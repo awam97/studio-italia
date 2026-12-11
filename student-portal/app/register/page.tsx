@@ -7,7 +7,7 @@ import { getTranslator } from "../../lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslator();
-  return { title: t("Create your student account"), description: t("Open a student account to apply to Italian universities with a personal advisor.") };
+  return { title: t("Create your student account"), description: t("Open a student account to apply to universities in Europe with a personal advisor.") };
 }
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
