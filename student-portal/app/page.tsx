@@ -71,7 +71,7 @@ const phaseCopy = {
   4: "Prepare your study visa with a checklist and your advisor beside you.",
 } as const;
 
-// Where students can study. Italy has the full university guide in the portal; the others open as their guides are ready.
+// Students can apply anywhere in Europe with their advisor. Italy also has the full university guide in the portal.
 const destinations: { name: Parameters<Translate>[0]; cities: Parameters<Translate>[0] }[] = [
   { name: "Germany", cities: "Berlin, Munich, Heidelberg" },
   { name: "France", cities: "Paris, Lyon, Toulouse" },
@@ -193,8 +193,9 @@ export default async function HomePage() {
         </article>
         <ul className="home-dest-grid">
           {destinations.map((destination) => <li key={destination.name}>
-            <h3>{t(destination.name)}</h3><p>{t(destination.cities)}</p><span className="home-dest-tag">{t("Coming soon")}</span>
+            <h3>{t(destination.name)}</h3><p>{t(destination.cities)}</p>
           </li>)}
+          <li className="home-dest-more"><p>{t("Somewhere else in Europe? Your advisor helps you apply to any country.")}</p><a href="/register">{t("Start your application")} <Arrow /></a></li>
         </ul>
       </div>
     </section>
