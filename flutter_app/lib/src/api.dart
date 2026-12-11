@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 /// The portal the app talks to. Override at build time: --dart-define=API_BASE=https://…
-const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://studioinitalia.net');
+const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://madavia.eu');
 
 const _cookieName = 'studio-italia-session';
 const _cookieKey = 'session-cookie';
