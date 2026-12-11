@@ -17,7 +17,7 @@ on:
       api_base:
         description: "Portal the app talks to"
         required: false
-        default: "https://studioinitalia.net"
+        default: "https://madavia.eu"
   push:
     branches: [main]
     paths: ["flutter_app/**", ".github/workflows/flutter.yml"]
@@ -27,7 +27,7 @@ on:
 
 env:
   FLUTTER_VERSION: "3.50.1"
-  API_BASE: ${{ inputs.api_base || 'https://studioinitalia.net' }}
+  API_BASE: ${{ inputs.api_base || 'https://madavia.eu' }}
   # Push notifications use the Firebase project in flutter_app/lib/src/push.dart. The iOS app id (once an iOS app is
   # added to Firebase) comes from the repository variable FIREBASE_IOS_APP_ID (Settings > Secrets and variables >
   # Actions > Variables). It is not secret.
