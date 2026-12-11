@@ -46,7 +46,7 @@ export async function sendNotificationEmails(items: NotificationEmail[]) {
     const message = translateNotificationMessage(t, item.message, { withMeetLink: !meetingUrl });
     const title = t.dynamic(item.title);
     const { text, html } = renderEmail({ locale: recipient.locale, heading: title, paragraphs: [t("Hi {name},", { name: firstName }), message], action: meetingUrl ? { label: t("Join Google Meet"), url: meetingUrl } : linkFor(t, recipient, item.relatedType) });
-    await sendEmail({ to: recipient.email, subject: item.title.includes("Studio Italia") ? title : t("{title} · Studio Italia", { title }), text, html }, settings);
+    await sendEmail({ to: recipient.email, subject: item.title.includes("Madavia") ? title : t("{title} · Madavia", { title }), text, html }, settings);
   }
 }
 

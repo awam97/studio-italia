@@ -313,7 +313,7 @@ export const arAdmin = {
   "Google account not connected": "لم يتم ربط حساب Google",
   "New calls get a Google Meet link automatically.": "تحصل المكالمات الجديدة على رابط Google Meet تلقائيًا.",
   "That link has expired. Go back to the app and tap Connect Google account again.": "انتهت صلاحية هذا الرابط. عد إلى التطبيق واضغط على ربط حساب Google مرة أخرى.",
-  "You can close this page and go back to the Studio Italia app.": "يمكنك إغلاق هذه الصفحة والعودة إلى تطبيق Studio Italia.",
+  "You can close this page and go back to the Madavia app.": "يمكنك إغلاق هذه الصفحة والعودة إلى تطبيق Madavia.",
   "Google account connected. New calls get a Google Meet link automatically.": "تم ربط حساب Google. تحصل المكالمات الجديدة على رابط Google Meet تلقائيًا.",
   "Google access was not allowed, so nothing changed.": "لم يُسمح بالوصول إلى Google، لذا لم يتغيّر شيء.",
   "Tick “See, edit, share and delete Google Calendar events” on Google's screen, or the portal cannot create Meet links.": "حدّد خيار “See, edit, share and delete Google Calendar events” في شاشة Google، وإلا فلن تتمكن البوابة من إنشاء روابط Meet.",

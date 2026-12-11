@@ -70,8 +70,8 @@ async function createMeetFor(call: CallDetails) {
     requestId: `studio-italia-${call.id}`.slice(0, 60),
     startsAt: call.startsAt,
     endsAt: call.endsAt,
-    summary: `Studio Italia call: ${call.studentName}`,
-    description: `Consulting call between ${call.advisorName} and ${call.studentName} about ${call.applicationTitle}.\n\nBooked through the Studio Italia portal.`,
+    summary: `Madavia call: ${call.studentName}`,
+    description: `Consulting call between ${call.advisorName} and ${call.studentName} about ${call.applicationTitle}.\n\nBooked through the Madavia portal.`,
     attendeeEmails: [call.studentEmail],
   }).catch((error) => { console.error("[google] Could not create the Meet link:", error); return null; });
   if (!created) return null;

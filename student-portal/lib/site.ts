@@ -1,6 +1,6 @@
 // The public address of the site, used for canonical links, the sitemap, robots.txt, social previews
 // and structured data. It is the custom domain; SITE_URL overrides it (for example on a test deployment).
-const DEFAULT_SITE_URL = "https://studioinitalia.net";
+const DEFAULT_SITE_URL = "https://madavia.eu";
 
 function resolveSiteUrl() {
   const configured = process.env.SITE_URL?.trim().replace(/\/+$/, "");
@@ -8,8 +8,8 @@ function resolveSiteUrl() {
 }
 
 export const SITE_URL = resolveSiteUrl();
-export const SITE_NAME = "Studio Italia";
-export const SITE_BRAND = "Studio in Italia";
+export const SITE_NAME = "Madavia";
+export const SITE_BRAND = "Madavia";
 export const SITE_DESCRIPTION = "Apply to Italian universities with a personal advisor. Compare bachelor and master programmes, upload your documents and prepare your study visa in one portal.";
 
 // Open Graph settings shared by every page. A page that sets its own openGraph replaces the parent's
@@ -18,7 +18,7 @@ export const BASE_OPEN_GRAPH = {
   type: "website" as const,
   siteName: SITE_BRAND,
   locale: "en_GB",
-  images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Studio in Italia: your Italian degree, with an advisor at every step" }],
+  images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Madavia: your Italian degree, with an advisor at every step" }],
 };
 
 export function absoluteUrl(path = "/") {

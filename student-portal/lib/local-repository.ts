@@ -461,7 +461,7 @@ export async function createStudentAccount(input: NewStudentAccount) {
     try {
       const user = await prisma.$transaction(async (tx) => {
         const created = await tx.user.create({ data: { name: input.name, email, passwordHash, role: "STUDENT", assignedAdvisorId: input.assignedAdvisorId ?? null, mustChangePassword: Boolean(input.assignedAdvisorId) }, select: { id: true, name: true, email: true } });
-        await tx.notification.create({ data: { userId: created.id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard." } });
+        await tx.notification.create({ data: { userId: created.id, title: "Welcome to Madavia", message: "Start your first study application from your dashboard." } });
         await tx.auditLog.create({ data: { actorId: input.assignedAdvisorId ?? created.id, action: actorLabel, entity: "User", entityId: created.id } });
         return created;
       });
@@ -475,7 +475,7 @@ export async function createStudentAccount(input: NewStudentAccount) {
   if (data.users.some((user) => user.email.toLowerCase() === email)) return { error: "EMAIL_TAKEN" as const };
   const id = `student-${randomUUID()}`;
   data.users.push({ id, name: input.name, email, role: "student", passwordHash, ...(input.assignedAdvisorId ? { assignedAdvisorId: input.assignedAdvisorId, mustChangePassword: true } : {}) });
-  data.notifications.push({ id: `notification-${randomUUID()}`, userId: id, title: "Welcome to Studio Italia", message: "Start your first study application from your dashboard.", read: false });
+  data.notifications.push({ id: `notification-${randomUUID()}`, userId: id, title: "Welcome to Madavia", message: "Start your first study application from your dashboard.", read: false });
   data.auditLogs.push({ id: `audit-${randomUUID()}`, actorId: input.assignedAdvisorId ?? id, action: actorLabel, entity: "User", entityId: id, createdAt: new Date().toISOString() });
   await saveLocalData(data);
   return { user: { id, name: input.name, email } };

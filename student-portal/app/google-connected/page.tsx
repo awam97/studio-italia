@@ -27,7 +27,7 @@ export default async function GoogleConnectedPage({ searchParams }: { searchPara
         <div className="auth-content">
           <h1>{t(notice.title)}</h1>
           <p>{t(notice.text)}</p>
-          <p><strong>{t("You can close this page and go back to the Studio Italia app.")}</strong></p>
+          <p><strong>{t("You can close this page and go back to the Madavia app.")}</strong></p>
         </div>
       </section>
     </main>

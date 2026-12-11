@@ -95,7 +95,7 @@ export default function SmtpSettingsForm({ initial, adminEmail }: { initial: Pub
       </fieldset>
       <fieldset className="settings-section"><legend><strong>{t("Sender")}</strong><small>{t("What students and advisors see in their inbox.")}</small></legend>
         <div className="form-grid">
-          <label>{t("Sender name")}<input type="text" value={form.fromName} onChange={(event) => update("fromName", event.target.value)} placeholder="Studio Italia" /></label>
+          <label>{t("Sender name")}<input type="text" value={form.fromName} onChange={(event) => update("fromName", event.target.value)} placeholder="Madavia" /></label>
           <label>{t("Sender email")}<input type="email" dir="ltr" value={form.fromEmail} onChange={(event) => update("fromEmail", event.target.value)} placeholder="no-reply@yourdomain.com" required /></label>
         </div>
       </fieldset>
