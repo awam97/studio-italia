@@ -17,6 +17,8 @@ import 'package:studio_italia/main.dart';
 import 'package:studio_italia/src/api.dart';
 import 'package:studio_italia/src/app_state.dart';
 import 'package:studio_italia/src/widgets.dart';
+import 'package:studio_italia/src/screens/student/explore_tab.dart';
+import 'package:studio_italia/src/screens/student/new_application.dart';
 import 'package:studio_italia/src/screens/student/official_calls.dart';
 import 'package:studio_italia/src/screens/student/student_shell.dart';
 
@@ -92,7 +94,7 @@ Map<String, dynamic> _advisorSample() {
       ];
   Map<String, dynamic> student(String id, String name, String university, int phase, {List<Map<String, dynamic>> documents = const [], List<Map<String, dynamic>> payments = const []}) => {
         'student': {'id': 's-$id', 'name': name, 'email': '${name.split(' ').first.toLowerCase()}@mail.com', if (id == '1') ...{'phone': '+212 612 345 678', 'city': 'Casablanca', 'dateOfBirth': '2003-03-14'}},
-        'application': {'id': 'app-$id', 'title': 'Italy study application', 'status': 'IN_PROGRESS', 'university': university, 'programme': '', 'studyType': 'MASTER', 'applicationDate': '2026-10-02', 'progress': phase * 25},
+        'application': {'id': 'app-$id', 'title': 'Italy study application', 'status': 'IN_PROGRESS', 'university': university, 'programme': '', 'studyType': 'MASTER', 'applicationDate': '2026-10-02', 'progress': phase * 25, if (id == '1') ...{'previousStudies': '{"educationLevel":"Bachelor","country":"Morocco","university":"Hassan II University","fieldOfStudy":"Computer science","graduationYear":"2025"}', 'languageCertifications': '{"type":"IELTS","level":"6.5","date":"2025-06-12"}'}},
         'phases': phases(phase),
         'documents': documents,
         'payments': payments,
@@ -282,6 +284,12 @@ Future<void> _start(WidgetTester tester, String locale, {bool signedIn = true, S
   if (mustChangePassword) data['/api/auth/me'] = {'session': {'userId': 's1', 'role': 'student', 'mustChangePassword': true}};
   data['/api/universities'] = jsonDecode(File('test/fixtures/universities.json').readAsStringSync());
   data['/api/universities/politecnico-di-milano'] = jsonDecode(File('test/fixtures/politecnico-di-milano.json').readAsStringSync());
+  data['/api/student/study-history'] = {
+    'countries': ['Algeria', 'Egypt', 'Morocco', 'Tunisia', 'Turkey', 'Other'],
+    'educationLevels': ['High school', 'Bachelor', 'Master', 'PhD', 'Other'],
+    'languageCertificates': ['IELTS', 'TOEFL', 'Cambridge English', 'Duolingo English Test', 'Italian language certificate', 'Other', 'None'],
+    'universities': ['Hassan II University', 'Ibn Tofail University', 'Mohammed V University', 'Other institution'],
+  };
   data['/api/profile'] ??= {'user': {'id': 's1', 'name': 'Amina Haddad', 'email': 'amina@example.com', 'role': 'student', 'dateOfBirth': '2003-03-14', 'city': 'Casablanca', 'phone': '+212 612 345 678'}};
   final image = File('assets/images/app-icon.png').readAsBytesSync();
   final client = MockClient((request) async {
@@ -357,15 +365,14 @@ void main() {
       await tester.pumpAndSettle();
       await _shot(tester, 'student-pay-$locale');
       await closeSheet(tester);
+      expect(tabs, findsNWidgets(4));
       await tester.tap(tabs.at(2));
-      await _shot(tester, 'student-explore-$locale');
-      await tester.tap(tabs.at(3));
       await _shot(tester, 'student-documents-$locale');
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       await _shot(tester, 'student-upload-$locale');
       await closeSheet(tester);
-      await tester.tap(tabs.at(4));
+      await tester.tap(tabs.at(3));
       await tester.pump(const Duration(milliseconds: 300));
       await _shot(tester, 'student-messages-$locale');
     });
@@ -375,20 +382,36 @@ void main() {
       expect(find.byType(NoApplicationCard), findsOneWidget);
       await _shot(tester, 'student-none-home-$locale');
       final tabs = find.byType(NavigationDestination);
-      for (final (index, name) in [(1, 'journey'), (3, 'documents'), (4, 'messages')]) {
+      for (final (index, name) in [(1, 'journey'), (2, 'documents'), (3, 'messages')]) {
         await tester.tap(tabs.at(index));
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byType(NoApplicationCard), findsWidgets);
         await _shot(tester, 'student-none-$name-$locale');
       }
-      await tester.tap(tabs.at(2));
-      await _shot(tester, 'student-none-explore-$locale');
       expect(find.byType(FloatingActionButton), findsNothing);
+      await tester.tap(tabs.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(NoApplicationCard), matching: find.byType(FilledButton)));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewApplicationScreen), findsOneWidget);
+      await _shot(tester, 'new-application-$locale');
+      await tester.tap(find.text(locale == 'ar' ? 'بكالوريوس' : 'Bachelor').first);
+      await tester.tap(find.text(locale == 'ar' ? 'اختر الدولة' : 'Select country'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Morocco').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(locale == 'ar' ? 'اختر المؤسسة' : 'Select institution'));
+      await tester.pumpAndSettle();
+      await _shot(tester, 'new-application-institution-$locale');
+      await tester.tap(find.text('Hassan II University').last);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await _shot(tester, 'new-application-studies-$locale');
     });
 
     testWidgets('universities ($locale)', (tester) async {
-      await _start(tester, locale);
-      await tester.tap(find.byType(NavigationDestination).at(2));
+      await _start(tester, locale, role: 'advisor');
+      ExploreTab.open(tester.element(find.byType(NavigationBar)));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.map_outlined).first);
       await tester.pumpAndSettle();
@@ -407,13 +430,6 @@ void main() {
       await tester.tap(find.text(locale == 'ar' ? 'التفاصيل' : 'Details').first);
       await tester.pumpAndSettle();
       await _shot(tester, 'programme-call-$locale');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(FilledButton).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(FilledButton).last);
-      await tester.pumpAndSettle();
-      await _shot(tester, 'new-application-$locale');
     });
 
     testWidgets('profile ($locale)', (tester) async {
