@@ -60,7 +60,7 @@ export default function SharePriceButton({ phaseId, phaseName, studentName, pric
           ? t("{name} already sees {amount}. The new price replaces it and {name} is told.", { name: studentName, amount: formatEuro(priceCents, t) })
           : t("{name} sees this price only after you share it. They can then pay it and get a notification and an email.", { name: studentName })}</p>
         <label><span>{t("Price for {name} (EUR, VAT included)", { name: studentName })}</span><input type="text" inputMode="decimal" autoFocus value={amount} disabled={busy} onChange={(event) => setAmount(event.target.value)} aria-invalid={error ? true : undefined} /></label>
-        {!shared && priceCents > 0 ? <small className="muted-line">{t("Standard price: {amount}. Change it to give this student a different price.", { amount: formatEuro(priceCents, t) })}</small> : null}
+        {!shared && priceCents > 0 ? <small className="muted-line">{t("Price set for this student: {amount}. You can change it before sharing.", { amount: formatEuro(priceCents, t) })}</small> : null}
         {error ? <small className="archive-form-error" role="alert">{error}</small> : null}
         <div className="portal-modal-actions">
           <button className="secondary-button" type="button" disabled={busy} onClick={() => setOpen(false)}>{t("Cancel")}</button>

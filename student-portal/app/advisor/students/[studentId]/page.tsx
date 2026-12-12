@@ -7,6 +7,7 @@ import DocumentReview from "../../document-review";
 import RequestDocumentForm from "../../documents/request-document-form";
 import ArchiveApplicationButton from "./archive-application";
 import DeleteStudentButton from "./delete-student";
+import EditStudentPhasesButton from "./edit-student-phases";
 import { checkStaffStudentDeletion } from "../../../../lib/account-deletion";
 import { archiveReasonLabel } from "../../../../lib/archive-reasons";
 import { getLocalUser } from "../../../../lib/local-repository";
@@ -104,7 +105,7 @@ export default async function AdvisorStudentProfilePage({ params, searchParams }
           <nav className="portal-tabs" aria-label={t("Student details")}>{tabs.map(([id, label, count]) => <a key={id} href={href({ tab: id })} className={tab === id ? "active" : ""} aria-current={tab === id ? "page" : undefined}>{label}{count ? <span className="count">{count}</span> : null}</a>)}</nav>
 
           {tab === "journey" ? <>
-            <div className="student-profile-progress"><div className="progress-bar" role="progressbar" aria-valuenow={selected.application.progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("Journey progress")}><i style={{ width: `${selected.application.progress}%` }} /></div><small>{t("{done} of {total}", { done: phases.filter((phase) => phase.status === "COMPLETED").length, total: phases.length })}</small></div>
+            <div className="student-profile-progress"><div className="progress-bar" role="progressbar" aria-valuenow={selected.application.progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("Journey progress")}><i style={{ width: `${selected.application.progress}%` }} /></div><small>{t("{done} of {total}", { done: phases.filter((phase) => phase.status === "COMPLETED").length, total: phases.length })}</small><EditStudentPhasesButton applicationId={selected.application.id} studentName={student.name} phases={phases.map((phase) => ({ id: phase.id, name: phase.name, order: phase.order, status: phase.status, priceCents: phase.priceCents, priceShared: Boolean(phase.priceShared), paymentStatuses: payments.filter((payment) => payment.phaseId === phase.id).map((payment) => payment.status) }))} /></div>
             <ol className="student-profile-list">
               {phases.map((phase) => <li key={phase.id} className={`is-${phase.status.toLowerCase()}`}>
                 <span className="student-profile-step" aria-hidden="true">{phase.status === "COMPLETED" ? <Icon name="check" size={14} strokeWidth={2.4} /> : phase.order}</span>

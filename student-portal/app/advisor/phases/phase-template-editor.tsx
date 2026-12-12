@@ -86,7 +86,7 @@ export default function PhaseTemplateEditor({ initial, activeCounts = {} }: { in
   return <>
     <section className="portal-card phase-editor-card">
       <div className="card-heading">
-        <h2 className="heading-with-tip quiet-title">{t("Template")}<InfoTip label={t("How phases work")}><p>{t("New applications will copy this template. Existing applications keep their current history.")}</p><p>{t("Drag or use the arrows to reorder. A phase at €0 can't be paid online, so move the student forward on the Students board.")}</p></InfoTip></h2>
+        <h2 className="heading-with-tip quiet-title">{t("Template for new students")}<InfoTip label={t("How phases work")}><p>{t("New applications will copy this template. Existing applications keep their current history.")}</p><p>{t("After that each student has their own phases and prices. To change them for one student, open the student and press Edit phases.")}</p><p>{t("Drag or use the arrows to reorder. A phase at €0 can't be paid online, so move the student forward on the Students board.")}</p></InfoTip></h2>
         <button className="secondary-button" type="button" onClick={add} disabled={busy || drafts.length >= 20}><Icon name="plus" size={16} />{t("Add phase")}</button>
       </div>
       <div className="phase-editor-head" aria-hidden="true"><span /><span>#</span><span>{t("Name")}</span><span>{t("Price (EUR)")}</span><span>{t("State")}</span><span /></div>

@@ -79,6 +79,33 @@ try {
   const reshareAfterPayment = await request(`/api/advisor/phases/${encodeURIComponent(hiddenPhase.id)}/share-price`, { method: "POST", headers: advisorHeaders, body: JSON.stringify({ priceCents: 9000 }) });
   assert(reshareAfterPayment.status === 409, "The price could be changed after the student started paying");
 
+  // Each student has their own phases and prices: the advisor edits this application's list only.
+  const otherApplicationPhases = (previousOverview.phases ?? []).map(({ id, name, order }) => ({ id, name, order }));
+  const before = (await (await request(`/api/advisor/students`, { headers: { cookie: advisorCookie } })).json()).students.find((item) => item.application?.id === application.id).phases.sort((a, b) => a.order - b.order);
+  const phasesUrl = `/api/advisor/applications/${encodeURIComponent(application.id)}/phases`;
+  const asEdit = (phase, patch = {}) => ({ id: phase.id, name: phase.name, priceCents: phase.priceCents, ...patch });
+  const crossSiteEdit = await request(phasesUrl, { method: "PUT", headers: { ...advisorHeaders, origin: "https://evil.example" }, body: JSON.stringify({ phases: before.map((phase) => asEdit(phase)) }) });
+  assert(crossSiteEdit.status === 403, "A cross-site phase edit was accepted");
+  const studentEdit = await request(phasesUrl, { method: "PUT", headers: studentHeaders, body: JSON.stringify({ phases: before.map((phase) => asEdit(phase)) }) });
+  assert(studentEdit.status === 307 || studentEdit.status === 401, "A student reached the phase editor API");
+  const removeCurrent = await request(phasesUrl, { method: "PUT", headers: advisorHeaders, body: JSON.stringify({ phases: before.slice(1).map((phase) => asEdit(phase)) }) });
+  assert(removeCurrent.status === 409, "The current (paid) phase could be removed");
+  const sharedReprice = await request(phasesUrl, { method: "PUT", headers: advisorHeaders, body: JSON.stringify({ phases: before.map((phase, index) => asEdit(phase, index === 0 ? { priceCents: 1 } : {})) }) });
+  assert(sharedReprice.status === 409, "A shared or paid price was changed without telling the student");
+  const moveBeforeCurrent = await request(phasesUrl, { method: "PUT", headers: advisorHeaders, body: JSON.stringify({ phases: [asEdit(before[2]), asEdit(before[0]), asEdit(before[1]), asEdit(before[3])] }) });
+  assert(moveBeforeCurrent.status === 409, "An upcoming phase could jump ahead of the current phase");
+  const edited = await request(phasesUrl, { method: "PUT", headers: advisorHeaders, body: JSON.stringify({ phases: [asEdit(before[0]), asEdit(before[2], { name: "Pre-enrolment on Universitaly", priceCents: 25000 }), asEdit(before[1]), { name: "Arrival and housing", priceCents: 9000 }] }) });
+  assert(edited.status === 200, `Advisor could not edit this student's phases (HTTP ${edited.status})`);
+  const editedPhases = (await edited.json()).phases;
+  assert(editedPhases.length === 4 && editedPhases.map((phase) => phase.name).join("|") === [before[0].name, "Pre-enrolment on Universitaly", before[1].name, "Arrival and housing"].join("|"), "The edited phase list was not saved in the new order");
+  assert(!editedPhases.some((phase) => phase.id === before[3].id), "The removed phase is still there");
+  assert(editedPhases.filter((phase) => phase.status === "CURRENT").length === 1 && editedPhases[0].status === "CURRENT", "Editing phases changed the current phase");
+  const studentAfterEdit = await (await request(`/api/student/overview?applicationId=${encodeURIComponent(application.id)}`, { headers: { cookie: studentCookie } })).json();
+  assert(studentAfterEdit.phases?.map((phase) => phase.name).includes("Arrival and housing"), "The student does not see their own phase names");
+  assert(!JSON.stringify(studentAfterEdit).includes("25000") && !JSON.stringify(studentAfterEdit).includes("9000"), "A price set in the phase editor reached the student before it was shared");
+  const otherAfterEdit = await (await request(`/api/student/overview?applicationId=${encodeURIComponent(previousOverview.application?.id ?? "")}`, { headers: { cookie: studentCookie } })).json();
+  assert(JSON.stringify((otherAfterEdit.phases ?? []).map(({ id, name, order }) => ({ id, name, order }))) === JSON.stringify(otherApplicationPhases), "Editing one student's phases changed another application");
+
   const advisorStudents = await (await request("/api/advisor/students", { headers: { cookie: advisorCookie } })).json();
   assert(advisorStudents.students?.some((item) => item.application?.id === application.id), "Advisor cannot see the submitted application");
   const advisorNotifications = await (await request("/api/notifications", { headers: { cookie: advisorCookie } })).json();
