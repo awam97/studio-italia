@@ -23,7 +23,6 @@ type BoardStudent = {
 };
 type NotStartedStudent = { id: string; name: string; email: string };
 
-const euro = (t: Translate, cents: number) => t.number(cents / 100, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 function getCurrentPhase(phases: BoardPhase[]) {
   return phases.find((phase) => phase.status === "CURRENT") ?? phases.filter((phase) => phase.status !== "COMPLETED").sort((a, b) => a.order - b.order)[0] ?? phases.slice().sort((a, b) => b.order - a.order)[0];
@@ -42,7 +41,7 @@ function paymentChip(t: Translate, item: BoardStudent, phase?: BoardPhase) {
   return <span className="chip chip-orange">{t("Not paid")}</span>;
 }
 
-export default function StudentKanban({ students, notStarted = [], prices = {} }: { students: BoardStudent[]; notStarted?: NotStartedStudent[]; prices?: Record<number, number> }) {
+export default function StudentKanban({ students, notStarted = [] }: { students: BoardStudent[]; notStarted?: NotStartedStudent[] }) {
   const { showToast } = useToast();
   const confirm = useConfirm();
   const t = useT();
@@ -51,9 +50,11 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
   const [busyStudentId, setBusyStudentId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const columns = useMemo(() => {
-    const phaseNames = new Map<number, string>();
-    items.forEach((item) => item.phases.forEach((phase) => phaseNames.set(phase.order, phase.name)));
-    return [...phaseNames.entries()].sort(([left], [right]) => left - right).map(([order, name]) => ({ order, name }));
+    // Each student has their own phases, so a column is a step number. It shows the phase name
+    // when every student at that step calls it the same; otherwise just "Phase N".
+    const phaseNames = new Map<number, Set<string>>();
+    items.forEach((item) => item.phases.forEach((phase) => phaseNames.set(phase.order, (phaseNames.get(phase.order) ?? new Set()).add(phase.name))));
+    return [...phaseNames.entries()].sort(([left], [right]) => left - right).map(([order, names]) => ({ order, name: names.size === 1 ? [...names][0] : "" }));
   }, [items]);
   const [mobileTab, setMobileTab] = useState<number | "new">(columns[0]?.order ?? "new");
   const unassigned = items.filter((item) => !getCurrentPhase(item.phases));
@@ -123,14 +124,14 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
         {item.documentsToReview ? <span className="chip chip-blue">{t("To review: {count}", { count: item.documentsToReview })}</span> : item.documentsRequested ? <span className="chip chip-orange">{t("Requested: {count}", { count: item.documentsRequested })}</span> : null}
       </div>
       <div className="kanban-progress"><div className="progress-bar"><i style={{ width: `${progress}%` }} /></div><small>{t.number(progress / 100, { style: "percent" })}</small></div>
-      {currentPhase && columns.length > 1 ? <label className="kanban-move-to"><span>{t("Move to")}</span><select value={currentPhase.order} disabled={Boolean(busyStudentId)} onChange={(event) => void moveStudent(item.applicationId, Number(event.target.value))}>{columns.map((column) => <option value={column.order} key={column.order}>{t.dynamic(column.name)}</option>)}</select></label> : null}
+      {currentPhase && item.phases.length > 1 ? <label className="kanban-move-to"><span>{t("Move to")}</span><select value={currentPhase.order} disabled={Boolean(busyStudentId)} onChange={(event) => void moveStudent(item.applicationId, Number(event.target.value))}>{item.phases.slice().sort((a, b) => a.order - b.order).map((phase) => <option value={phase.order} key={phase.id}>{phase.order}. {t.dynamic(phase.name)}</option>)}</select></label> : null}
     </article>;
   }
 
   return <div className="student-kanban-wrap">
     <div className="kanban-mobile-tabs portal-tabs" role="tablist" aria-label={t("Phases")}>
       <button type="button" role="tab" aria-selected={mobileTab === "new"} onClick={() => setMobileTab("new")}>{t("Not started")}<span className="count">{notStartedCount}</span></button>
-      {columns.map((column) => <button type="button" role="tab" aria-selected={mobileTab === column.order} key={column.order} onClick={() => setMobileTab(column.order)}>{t.dynamic(column.name)}<span className="count">{items.filter((item) => getCurrentPhase(item.phases)?.order === column.order).length}</span></button>)}
+      {columns.map((column) => <button type="button" role="tab" aria-selected={mobileTab === column.order} key={column.order} onClick={() => setMobileTab(column.order)}>{column.name ? t.dynamic(column.name) : t("Phase {order}", { order: column.order })}<span className="count">{items.filter((item) => getCurrentPhase(item.phases)?.order === column.order).length}</span></button>)}
     </div>
     <div className="student-kanban-board" style={{ ["--kanban-columns" as string]: columns.length + 1 }}>
       <section className={`kanban-column kanban-not-started ${mobileTab === "new" ? "is-mobile-active" : ""}`} aria-label={t("Not started")}>
@@ -143,9 +144,8 @@ export default function StudentKanban({ students, notStarted = [], prices = {} }
       </section>
       {columns.map((column) => {
         const cards = items.filter((item) => getCurrentPhase(item.phases)?.order === column.order);
-        const price = prices[column.order];
-        return <section className={`kanban-column ${mobileTab === column.order ? "is-mobile-active" : ""}`} key={column.order} onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, column.order)} aria-label={t("Phase {order}: {name}", { order: column.order, name: t.dynamic(column.name) })}>
-          <header><div><h2>{t.dynamic(column.name)}</h2><small>{t("Phase {order}", { order: column.order })} · {price ? euro(t, price) : t("Not priced")}</small></div><b>{cards.length}</b></header>
+        return <section className={`kanban-column ${mobileTab === column.order ? "is-mobile-active" : ""}`} key={column.order} onDragOver={(event) => event.preventDefault()} onDrop={(event) => handleDrop(event, column.order)} aria-label={column.name ? t("Phase {order}: {name}", { order: column.order, name: t.dynamic(column.name) }) : t("Phase {order}", { order: column.order })}>
+          <header><div><h2>{column.name ? t.dynamic(column.name) : t("Phase {order}", { order: column.order })}</h2>{column.name ? <small>{t("Phase {order}", { order: column.order })}</small> : <small>{t("Names differ per student")}</small>}</div><b>{cards.length}</b></header>
           <div className="kanban-column-cards">{cards.length ? cards.map(renderCard) : <p className="kanban-empty"><Icon name="drag" size={16} />{t("Drop students here")}</p>}</div>
         </section>;
       })}

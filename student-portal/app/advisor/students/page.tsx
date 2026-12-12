@@ -6,7 +6,7 @@ import InfoTip from "../../components/info-tip";
 import Icon from "../../components/portal-icon";
 import UserAvatar from "../../components/user-avatar";
 import { archiveReasonLabel } from "../../../lib/archive-reasons";
-import { getAdvisorStudentsWithoutApplication, getAdvisorWorkspace, getLocalUser, getStandardPhasePrices } from "../../../lib/local-repository";
+import { getAdvisorStudentsWithoutApplication, getAdvisorWorkspace, getLocalUser } from "../../../lib/local-repository";
 import { requireSession } from "../../../lib/session";
 import { getTranslator } from "../../../lib/i18n/server";
 
@@ -15,7 +15,7 @@ export default async function AdvisorStudentsPage({ searchParams }: { searchPara
   const showArchived = view === "archived";
   const session = await requireSession("advisor_admin");
   const t = await getTranslator();
-  const [workspace, user, pendingStudents, prices] = await Promise.all([getAdvisorWorkspace(session.userId, { includeArchived: true }), getLocalUser(session.userId), getAdvisorStudentsWithoutApplication(session.userId), getStandardPhasePrices().catch(() => [])]);
+  const [workspace, user, pendingStudents] = await Promise.all([getAdvisorWorkspace(session.userId, { includeArchived: true }), getLocalUser(session.userId), getAdvisorStudentsWithoutApplication(session.userId)]);
   const name = user?.name ?? t("Advisor");
   // The board shows active applications; archived ones have their own list (?view=archived).
   const active = workspace.students.filter((item) => !item.application.archivedAt);
@@ -42,6 +42,6 @@ export default async function AdvisorStudentsPage({ searchParams }: { searchPara
         </li>;
       })}</ul>
     </section> : <EmptyStateCard icon="students" title={t("No archived applications")} description={t("Applications you archive appear here, where you can open, restore or delete them.")} />
-    : students.length || pendingStudents.length ? <StudentKanban students={students} notStarted={pendingStudents.map((student) => ({ id: student.id, name: student.name, email: student.email }))} prices={Object.fromEntries(prices.map((phase) => [phase.order, phase.priceCents]))} /> : <EmptyStateCard icon="students" title={t("No students yet")} description={t("Create a student account, or wait for students to register and start an application.")} />}
+    : students.length || pendingStudents.length ? <StudentKanban students={students} notStarted={pendingStudents.map((student) => ({ id: student.id, name: student.name, email: student.email }))} /> : <EmptyStateCard icon="students" title={t("No students yet")} description={t("Create a student account, or wait for students to register and start an application.")} />}
   </PortalLayout>;
 }

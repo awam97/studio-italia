@@ -982,3 +982,31 @@
 .archived-students li > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .archived-students small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .archived-students li .secondary-button { display: none; } }
+
+/* One student's own phases (advisor student page → Edit phases) */
+.student-profile-progress .secondary-button { flex: none; }
+.student-phase-form { gap: 12px; }
+.student-phase-head, .student-phase-row { align-items: center; display: grid; gap: 12px; grid-template-columns: 28px minmax(0, 1fr) 150px 112px; }
+.student-phase-head { border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 0 4px 8px; text-transform: uppercase; }
+.student-phase-list { list-style: none; margin: 0; padding: 0; }
+.student-phase-row { border-bottom: 1px solid var(--line); padding: 10px 4px; }
+.student-phase-order { align-items: center; background: var(--soft); border-radius: 999px; color: var(--ink); display: inline-flex; font-size: 13px; font-weight: 600; height: 28px; justify-content: center; width: 28px; }
+.student-phase-row.is-completed .student-phase-order { background: #e3f3ea; color: var(--green); }
+.student-phase-row.is-current .student-phase-order { background: #fdeedf; color: #b85a12; }
+.student-phase-row.is-new .student-phase-order { background: var(--navy); color: #fff; }
+.portal-modal-form .student-phase-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.student-phase-name input { width: 100%; }
+.student-phase-name small { color: var(--muted); font-size: 12px; }
+.portal-modal-form .student-phase-price { align-items: center; display: flex; flex-direction: row; gap: 0; position: relative; }
+.student-phase-price em { color: var(--muted); font-style: normal; inset-inline-start: 12px; position: absolute; top: 50%; transform: translateY(-50%); }
+.student-phase-price input { padding-inline-start: 28px; text-align: end; width: 100%; }
+.student-phase-row input:disabled { background: var(--soft); color: var(--muted); cursor: not-allowed; }
+.student-phase-fixed { align-items: center; color: #9aa6b4; display: inline-flex; height: 34px; justify-content: center; width: 34px; }
+.student-phase-add { align-self: flex-start; }
+@media (max-width: 640px) {
+  .student-phase-head { display: none; }
+  .student-phase-row { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: 8px; }
+  .student-phase-row .student-phase-name { grid-column: 2 / -1; grid-row: 1; }
+  .student-phase-row .student-phase-price { grid-column: 2; grid-row: 2; }
+  .student-phase-row .phase-row-tools { grid-column: 3; grid-row: 2; }
+}

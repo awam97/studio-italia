@@ -41,14 +41,20 @@ export const APPLICATION_STATUSES = ["IN_PROGRESS", "DRAFT", "COMPLETED", "PAUSE
 export const DOCUMENT_STATUSES = ["APPROVED", "REQUIRED", "PENDING_REVIEW", "REJECTED"] as const;
 
 function phaseCounts(snapshot: DashboardSnapshot, applicationIds: Set<string>) {
-  const counts = STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, count: 0 }));
+  // Students have their own phases, so group them by the name of the phase they are in now.
+  // The standard phases always appear (even at 0) so the chart keeps a familiar shape.
+  const counts: Array<{ order: number; name: string; count: number }> = STANDARD_APPLICATION_PHASES.map((phase) => ({ order: phase.order, name: phase.name, count: 0 }));
   const active = snapshot.applications.filter((application) => applicationIds.has(application.id) && ACTIVE_APPLICATION.has(application.status));
   for (const application of active) {
-    const current = snapshot.phases.filter((phase) => phase.applicationId === application.id && phase.status === "CURRENT").sort((a, b) => b.order - a.order)[0];
-    const bucket = counts.find((item) => item.order === (current?.order ?? 1));
-    if (bucket) bucket.count += 1;
+    const phases = snapshot.phases.filter((phase) => phase.applicationId === application.id);
+    const current = phases.filter((phase) => phase.status === "CURRENT").sort((a, b) => b.order - a.order)[0] ?? phases.sort((a, b) => a.order - b.order)[0];
+    if (!current) continue;
+    const key = current.name.trim().toLowerCase();
+    const bucket = counts.find((item) => item.name.trim().toLowerCase() === key);
+    if (bucket) { bucket.count += 1; bucket.order = Math.min(bucket.order, current.order); }
+    else counts.push({ order: current.order, name: current.name, count: 1 });
   }
-  return counts;
+  return counts.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }
 
 function moneyByMonth(payments: DashboardSnapshot["payments"], months: ReturnType<typeof lastMonths>) {
@@ -171,7 +177,7 @@ export async function loadDashboardSnapshot(advisorId?: string): Promise<Dashboa
       students: students.map((student) => ({ id: student.id, name: student.name, createdAt: iso(student.createdAt), assignedAdvisorId: student.assignedAdvisorId ?? undefined })),
       advisors,
       applications: applications.map((application) => ({ id: application.id, studentId: application.studentId, advisorId: application.advisorId ?? undefined, status: application.status, university: application.university ?? undefined })),
-      phases: applications.flatMap((application) => application.phases.map((phase) => ({ applicationId: application.id, name: STANDARD_APPLICATION_PHASES.find((standard) => standard.order === phase.order)?.name ?? phase.name, order: phase.order, status: phase.status, dueAt: iso(phase.dueAt) }))),
+      phases: applications.flatMap((application) => application.phases.map((phase) => ({ applicationId: application.id, name: phase.name, order: phase.order, status: phase.status, dueAt: iso(phase.dueAt) }))),
       documents: applications.flatMap((application) => application.documents.map((document) => ({ applicationId: application.id, status: document.status, createdAt: iso(document.createdAt) }))),
       payments: applications.flatMap((application) => application.payments.map((payment) => ({ applicationId: application.id, amountCents: payment.amountCents, status: payment.status, paidAt: iso(payment.paidAt) }))),
       unreadMessages,

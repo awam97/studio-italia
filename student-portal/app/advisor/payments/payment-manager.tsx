@@ -81,7 +81,7 @@ export default function PaymentManager({ application }: { application: Applicati
   ];
 
   return <section className="portal-card advisor-payment-card">
-    <div className="card-heading"><h2 className="heading-with-tip quiet-title">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Students only see a phase's price after you share it. You can keep the standard price or set one for this student.")}</p><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
+    <div className="card-heading"><h2 className="heading-with-tip quiet-title">{application.studentName}<InfoTip label={t("About payment records")}><p>{t("Students only see a phase's price after you share it. Each student has their own prices: set them here or with Edit phases on the student's page.")}</p><p>{t("Unpaid records can be edited or deleted. Paid records are read only; refunds are made in Stripe.")}</p></InfoTip></h2></div>
     <ul className="advisor-payment-list">
       {rows.map(({ key, name, payment, phase, share }) => {
         const chip = payment ? paymentStatusChip[payment.status] ?? { label: payment.status.toLowerCase(), tone: "grey" as const } : phase?.status === "COMPLETED" ? { label: t("Included"), tone: "grey" as const } : phase?.priceShared ? { label: t("Shared"), tone: "blue" as const } : { label: t("Hidden"), tone: "grey" as const };
